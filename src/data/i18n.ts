@@ -5,6 +5,7 @@ export interface UiDictionary {
   navDashboard: string;
   navSetup: string;
   navCoding: string;
+  navQuest: string;
   navResumeAts: string;
   navRoadmap: string;
   navCoach: string;
@@ -24,6 +25,7 @@ const EN_DICT: UiDictionary = {
   navDashboard: 'Dashboard',
   navSetup: 'AI Mock Interview',
   navCoding: 'Coding Studio',
+  navQuest: 'Interview Quest',
   navResumeAts: 'Resume ATS',
   navRoadmap: 'Career Roadmap',
   navCoach: 'Answer Coach',
@@ -43,6 +45,7 @@ const TA_DICT: UiDictionary = {
   navDashboard: 'முகப்பு (Dashboard)',
   navSetup: 'AI நேர்காணல் பயிற்சி',
   navCoding: 'குறியீட்டு பயிற்சி',
+  navQuest: 'Interview Quest',
   navResumeAts: 'Resume ATS பகுப்பாய்வு',
   navRoadmap: 'தொழில் வழிகாட்டி',
   navCoach: 'பதில் மேம்பாட்டாளர்',

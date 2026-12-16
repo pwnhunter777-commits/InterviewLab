@@ -7,6 +7,7 @@ import {
   Code2,
   Compass,
   FileSearch,
+  Gamepad2,
   History,
   LayoutDashboard,
   Loader2,
@@ -65,6 +66,9 @@ const CareerRoadmapView = lazy(() =>
 const CodingArenaView = lazy(() =>
   import('./components/CodingArenaView').then((m) => ({ default: m.CodingArenaView }))
 );
+const InterviewQuestView = lazy(() =>
+  import('./components/InterviewQuestView').then((m) => ({ default: m.InterviewQuestView }))
+);
 const AnswerCoachView = lazy(() =>
   import('./components/AnswerCoachView').then((m) => ({ default: m.AnswerCoachView }))
 );
@@ -83,6 +87,7 @@ type AppRoute =
   | 'live'
   | 'report'
   | 'coding'
+  | 'quest'
   | 'resume-ats'
   | 'roadmap'
   | 'coach'
@@ -116,6 +121,7 @@ const VALID_TOP_ROUTES: ReadonlySet<AppRoute> = new Set([
   'dashboard',
   'setup',
   'coding',
+  'quest',
   'resume-ats',
   'roadmap',
   'coach',
@@ -453,6 +459,7 @@ function InterviewLabApp() {
       items: [
         { id: 'setup', label: ui.navSetup, icon: <Play className="w-4 h-4" /> },
         { id: 'coding', label: ui.navCoding, icon: <Code2 className="w-4 h-4" /> },
+        { id: 'quest', label: ui.navQuest, icon: <Gamepad2 className="w-4 h-4" /> },
       ],
     },
     {
@@ -730,6 +737,8 @@ function InterviewLabApp() {
               onNotify={notify}
             />
           )}
+
+          {route === 'quest' && <InterviewQuestView userId={activeUid} />}
 
           {route === 'resume-ats' && (
             <ResumeAnalyzerView
