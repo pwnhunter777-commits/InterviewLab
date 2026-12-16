@@ -10,6 +10,20 @@
         "email": { "type": "string", "minLength": 3, "maxLength": 160 },
         "targetRole": { "type": "string", "minLength": 1, "maxLength": 100 },
         "experienceLevel": { "type": "string", "enum": ["Student", "Fresher", "Mid-Level", "Senior"] },
+        "preferredLanguage": { "type": "string", "enum": ["en", "ta"] },
+        "targetScore": { "type": "integer" },
+        "education": { "type": "string", "maxLength": 200 },
+        "skills": { "type": "array" },
+        "avatarUrl": { "type": "string", "maxLength": 300 },
+        "xp": { "type": "integer" },
+        "level": { "type": "integer" },
+        "weeklyGoalSessions": { "type": "integer" },
+        "preferences": { "type": "object" },
+        "currentStreakDays": { "type": "integer" },
+        "longestStreakDays": { "type": "integer" },
+        "lastPracticeDate": { "type": "string", "maxLength": 20 },
+        "badges": { "type": "array" },
+        "resumeSummary": { "type": ["object", "null"] },
         "createdAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
@@ -52,7 +66,7 @@
       "type": "object",
       "properties": {
         "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
-        "mode": { "type": "string", "enum": ["demo", "pro"] },
+        "mode": { "type": "string", "enum": ["demo", "pro", "timed_mock"] },
         "categoryId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
         "categoryName": { "type": "string", "minLength": 1, "maxLength": 80 },
         "status": { "type": "string", "enum": ["in_progress", "completed"] },
@@ -66,6 +80,15 @@
         "summaryFeedback": { "type": "string", "maxLength": 2000 },
         "topStrengths": { "type": "array" },
         "topImprovements": { "type": "array" },
+        "totalFillerCount": { "type": "number" },
+        "avgFillerRatePer100": { "type": "number" },
+        "language": { "type": "string", "enum": ["en", "ta"] },
+        "rolePackId": { "type": "string", "maxLength": 64 },
+        "personality": { "type": "string", "enum": ["hr", "technical", "friendly", "strict", "senior_manager"] },
+        "difficultyTier": { "type": "string", "enum": ["Beginner", "Intermediate", "Advanced"] },
+        "targetDurationMin": { "type": "integer" },
+        "companyStyleId": { "type": "string", "maxLength": 64 },
+        "companyStyleName": { "type": "string", "maxLength": 80 },
         "createdAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
@@ -114,13 +137,33 @@
         "keywordScore": { "type": "number" },
         "communicationScore": { "type": "number" },
         "overallQuestionScore": { "type": "number" },
+        "grammarScore": { "type": "number" },
+        "vocabularyScore": { "type": "number" },
+        "confidenceScore": { "type": "number" },
+        "structureScore": { "type": "number" },
+        "answerQualityScore": { "type": "number" },
         "matchedKeywords": { "type": "array" },
         "missingKeywords": { "type": "array" },
         "aiFeedback": { "type": "string", "maxLength": 2500 },
+        "technicalFeedback": { "type": "string", "maxLength": 1200 },
+        "communicationFeedback": { "type": "string", "maxLength": 1200 },
         "strengths": { "type": "array" },
         "improvements": { "type": "array" },
         "measurementNotes": { "type": "string", "maxLength": 600 },
         "recordingRef": { "type": "string", "maxLength": 300 },
+        "isFollowUp": { "type": "boolean" },
+        "parentQuestionId": { "type": "string", "maxLength": 128 },
+        "fillerCount": { "type": "number" },
+        "fillerRatePer100": { "type": "number" },
+        "modelAnswer": { "type": "string", "maxLength": 1800 },
+        "improvedAnswer": { "type": "string", "maxLength": 2000 },
+        "star": { "type": ["object", "null"] },
+        "codeLanguage": { "type": "string", "maxLength": 30 },
+        "submittedCode": { "type": "string", "maxLength": 12000 },
+        "codeReviewNote": { "type": "string", "maxLength": 1500 },
+        "mistakesExplanation": { "type": "string", "maxLength": 1200 },
+        "betterSolution": { "type": "string", "maxLength": 1500 },
+        "betterSolutionCode": { "type": "string", "maxLength": 6000 },
         "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": [
@@ -153,6 +196,130 @@
         "recordingRef",
         "createdAt"
       ]
+    },
+    "ResumeAtsAnalysis": {
+      "title": "ResumeAtsAnalysis",
+      "description": "Structured ATS compatibility & job description match evaluation.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "fileName": { "type": "string", "maxLength": 120 },
+        "fileType": { "type": "string", "enum": ["pdf", "docx", "text"] },
+        "targetRole": { "type": "string", "maxLength": 100 },
+        "jobDescriptionSnippet": { "type": "string", "maxLength": 450 },
+        "atsScore": { "type": "number" },
+        "roleMatchScore": { "type": "number" },
+        "matchedKeywords": { "type": "array" },
+        "missingKeywords": { "type": "array" },
+        "formattingIssues": { "type": "array" },
+        "skills": { "type": "array" },
+        "education": { "type": "string", "maxLength": 400 },
+        "experience": { "type": "string", "maxLength": 600 },
+        "projects": { "type": "array" },
+        "strengths": { "type": "array" },
+        "weaknesses": { "type": "array" },
+        "improvedSummary": { "type": "string", "maxLength": 1200 },
+        "suggestions": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "fileName", "fileType", "targetRole", "atsScore", "roleMatchScore", "createdAt"]
+    },
+    "CareerRoadmap": {
+      "title": "CareerRoadmap",
+      "description": "Personalized multi-week career preparation roadmap with interactive checklist progress.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "targetRole": { "type": "string", "maxLength": 100 },
+        "currentEducation": { "type": "string", "maxLength": 200 },
+        "currentSkills": { "type": "array" },
+        "experienceLevel": { "type": "string", "enum": ["Student", "Fresher", "Mid-Level", "Senior"] },
+        "careerInterests": { "type": "string", "maxLength": 400 },
+        "durationWeeks": { "type": "integer" },
+        "overview": { "type": "string", "maxLength": 1000 },
+        "recommendedProjects": { "type": "array" },
+        "weeks": { "type": "array" },
+        "progressPercent": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "targetRole", "experienceLevel", "durationWeeks", "weeks", "progressPercent", "createdAt", "updatedAt"]
+    },
+    "CodingSubmission": {
+      "title": "CodingSubmission",
+      "description": "Coding studio attempt with execution results and AI static analysis.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "questionId": { "type": "string" },
+        "questionTitle": { "type": "string", "maxLength": 120 },
+        "questionPrompt": { "type": "string", "maxLength": 1000 },
+        "language": { "type": "string", "enum": ["python", "javascript", "java", "c", "cpp"] },
+        "code": { "type": "string", "maxLength": 12000 },
+        "executionMode": { "type": "string", "enum": ["browser_js_worker", "external_sandbox", "ai_static_review"] },
+        "passedCount": { "type": "integer" },
+        "totalCount": { "type": "integer" },
+        "runtimeMs": { "type": "number" },
+        "memoryKb": { "type": "number" },
+        "score": { "type": "number" },
+        "timeComplexity": { "type": "string", "maxLength": 120 },
+        "spaceComplexity": { "type": "string", "maxLength": 120 },
+        "aiFeedback": { "type": "string", "maxLength": 2400 },
+        "betterSolutionCode": { "type": "string", "maxLength": 6000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "questionId", "questionTitle", "language", "code", "executionMode", "score", "aiFeedback", "createdAt"]
+    },
+    "CoachSession": {
+      "title": "CoachSession",
+      "description": "Saved AI Answer Improvement Coach revision session.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "questionPrompt": { "type": "string", "maxLength": 800 },
+        "draftAnswer": { "type": "string", "maxLength": 6000 },
+        "useStar": { "type": "boolean" },
+        "language": { "type": "string", "enum": ["en", "ta"] },
+        "qualityScore": { "type": "number" },
+        "grammarFixes": { "type": "array" },
+        "missingPoints": { "type": "array" },
+        "rewrittenAnswer": { "type": "string", "maxLength": 2400 },
+        "whyStronger": { "type": "string", "maxLength": 1000 },
+        "starBreakdown": { "type": ["object", "null"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "questionPrompt", "draftAnswer", "qualityScore", "rewrittenAnswer", "whyStronger", "createdAt"]
+    },
+    "CertificateRecord": {
+      "title": "CertificateRecord",
+      "description": "Non-accredited InterviewLab practice-completion certificate record.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "studentName": { "type": "string", "maxLength": 100 },
+        "programName": { "type": "string", "maxLength": 140 },
+        "score": { "type": "number" },
+        "completionDate": { "type": "string", "maxLength": 30 },
+        "milestoneKey": { "type": "string", "maxLength": 64 },
+        "issuedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "studentName", "programName", "score", "completionDate", "milestoneKey", "issuedAt"]
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Opt-in community benchmark summary without PII.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "displayName": { "type": "string", "maxLength": 60 },
+        "targetRole": { "type": "string", "maxLength": 80 },
+        "xp": { "type": "integer" },
+        "level": { "type": "integer" },
+        "readinessScore": { "type": "number" },
+        "streakDays": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "targetRole", "xp", "level", "readinessScore", "streakDays", "updatedAt"]
     }
   },
   "firestore": {
@@ -175,6 +342,30 @@
     "/sessions/{sessionId}/responses/{responseId}": {
       "schema": { "$ref": "#/entities/SessionResponse" },
       "description": "Per-question recorded response telemetry and AI evaluation nested under a session."
+    },
+    "/resumeAnalyses/{analysisId}": {
+      "schema": { "$ref": "#/entities/ResumeAtsAnalysis" },
+      "description": "Saved ATS resume analyses owned by a candidate."
+    },
+    "/careerRoadmaps/{roadmapId}": {
+      "schema": { "$ref": "#/entities/CareerRoadmap" },
+      "description": "Saved personalized career roadmaps owned by a candidate."
+    },
+    "/codingSubmissions/{submissionId}": {
+      "schema": { "$ref": "#/entities/CodingSubmission" },
+      "description": "Saved coding problem attempts owned by a candidate."
+    },
+    "/coachSessions/{coachId}": {
+      "schema": { "$ref": "#/entities/CoachSession" },
+      "description": "Saved AI Answer Coach revisions owned by a candidate."
+    },
+    "/certificates/{certId}": {
+      "schema": { "$ref": "#/entities/CertificateRecord" },
+      "description": "Practice-completion certificate records owned by a candidate."
+    },
+    "/leaderboardEntries/{entryId}": {
+      "schema": { "$ref": "#/entities/LeaderboardEntry" },
+      "description": "Opt-in community leaderboard entries without email or PII."
     }
   }
 }

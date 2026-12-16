@@ -1,5 +1,11 @@
-import { FaceLandmarker, FilesetResolver } from '@mediapipe/tasks-vision';
+import type { FaceLandmarker } from '@mediapipe/tasks-vision';
 import { MeasuredTelemetry, VoiceClarityLabel } from '../types/interview';
+
+const MEDIAPIPE_CDN_WASM = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3/wasm';
+const MEDIAPIPE_CDN_MODEL =
+  'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
+const MEDIAPIPE_LOCAL_WASM = '/mediapipe-wasm';
+const MEDIAPIPE_LOCAL_MODEL = '/mediapipe-wasm/face_landmarker.task';
 
 export interface LiveAudioSnapshot {
   db: number;
@@ -34,6 +40,9 @@ export class AudioTelemetryTracker {
     try {
       const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       this.audioCtx = new AudioCtx();
+      if (this.audioCtx.state === 'suspended') {
+        this.audioCtx.resume().catch(() => {});
+      }
       this.analyser = this.audioCtx.createAnalyser();
       this.analyser.fftSize = 1024;
       this.source = this.audioCtx.createMediaStreamSource(stream);
@@ -189,28 +198,30 @@ export class VisualCueTracker {
     if (this.initPromise) return this.initPromise;
 
     this.initPromise = (async () => {
-      const origConsoleError = console.error;
-      console.error = (...args: unknown[]) => {
-        const first = typeof args[0] === 'string' ? args[0] : '';
-        if (first.includes('INFO: Created TensorFlow Lite XNNPACK delegate for CPU')) {
-          console.info(...args);
-          return;
-        }
-        origConsoleError(...args);
-      };
-
       try {
-        const vision = await FilesetResolver.forVisionTasks('/mediapipe-wasm');
-        this.landmarker = await FaceLandmarker.createFromOptions(vision, {
-          baseOptions: {
-            modelAssetPath: '/mediapipe-wasm/face_landmarker.task',
-            delegate: 'CPU',
-          },
-          runningMode: 'VIDEO',
-          numFaces: 1,
-          outputFaceBlendshapes: false,
-          outputFacialTransformationMatrixes: false,
-        });
+        const { FaceLandmarker, FilesetResolver } = await import('@mediapipe/tasks-vision');
+        const createLandmarker = async (wasmUrl: string, modelUrl: string) => {
+          const vision = await FilesetResolver.forVisionTasks(wasmUrl);
+          return FaceLandmarker.createFromOptions(vision, {
+            baseOptions: {
+              modelAssetPath: modelUrl,
+              delegate: 'CPU',
+            },
+            runningMode: 'VIDEO',
+            numFaces: 1,
+            outputFaceBlendshapes: false,
+            outputFacialTransformationMatrixes: false,
+          });
+        };
+
+        try {
+          // Prefer bundled static WASM/model first for fast offline-safe startup
+          this.landmarker = await createLandmarker(MEDIAPIPE_LOCAL_WASM, MEDIAPIPE_LOCAL_MODEL);
+        } catch {
+          // Fallback to CDN if local assets are unavailable
+          this.landmarker = await createLandmarker(MEDIAPIPE_CDN_WASM, MEDIAPIPE_CDN_MODEL);
+        }
+
         this.modelReady = true;
         this.modelFailed = false;
         return true;
@@ -220,7 +231,6 @@ export class VisualCueTracker {
         this.modelFailed = true;
         return false;
       } finally {
-        console.error = origConsoleError;
         this.initPromise = null;
       }
     })();
@@ -263,21 +273,7 @@ export class VisualCueTracker {
     this.timerId = window.setInterval(() => {
       if (myRun !== this.runId || !this.landmarker || videoEl.readyState < 2 || videoEl.videoWidth === 0) return;
       try {
-        const prevErr = console.error;
-        console.error = (...args: unknown[]) => {
-          const first = typeof args[0] === 'string' ? args[0] : '';
-          if (first.includes('INFO: Created TensorFlow Lite XNNPACK delegate for CPU')) {
-            console.info(...args);
-            return;
-          }
-          prevErr(...args);
-        };
-        let result;
-        try {
-          result = this.landmarker.detectForVideo(videoEl, performance.now());
-        } finally {
-          console.error = prevErr;
-        }
+        const result = this.landmarker.detectForVideo(videoEl, performance.now());
         this.totalFrames += 1;
         const landmarks = result.faceLandmarks?.[0];
         if (!landmarks || landmarks.length < 400) {

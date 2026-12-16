@@ -26,7 +26,7 @@ export default defineConfig(() => {
           description:
             'AI-Based Mock Interview System with live webcam and audio analysis, speech transcription, and rubric scoring.',
           theme_color: '#0f172a',
-          background_color: '#f8fafc',
+          background_color: '#060b16',
           display: 'standalone',
           start_url: '/',
           scope: '/',
@@ -127,6 +127,40 @@ export default defineConfig(() => {
     resolve: {
       alias: {
         '@': path.resolve(import.meta.dirname, '.'),
+      },
+    },
+    build: {
+      rollupOptions: {
+        output: {
+          manualChunks(id) {
+            if (!id.includes('node_modules')) return undefined;
+            if (id.includes('/react-dom/') || id.includes('/react/') || id.includes('/scheduler/')) {
+              return 'vendor-react';
+            }
+            if (id.includes('/motion/') || id.includes('framer-motion')) {
+              return 'vendor-motion';
+            }
+            if (id.includes('@firebase/firestore') || id.includes('/firebase/firestore')) {
+              return 'vendor-firestore';
+            }
+            if (id.includes('/firebase/') || id.includes('@firebase/')) {
+              return 'vendor-firebase-core';
+            }
+            if (id.includes('@codemirror/lang-') || id.includes('@lezer/')) {
+              return 'vendor-codemirror-langs';
+            }
+            if (id.includes('@codemirror/') || id.includes('@uiw/')) {
+              return 'vendor-codemirror-core';
+            }
+            if (id.includes('@mediapipe/')) {
+              return 'vendor-mediapipe';
+            }
+            if (id.includes('jspdf') || id.includes('fflate')) {
+              return 'vendor-pdf';
+            }
+            return undefined;
+          },
+        },
       },
     },
     server: {

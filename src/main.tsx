@@ -3,6 +3,12 @@ import { registerSW } from 'virtual:pwa-register';
 import App from './App.tsx';
 import './index.css';
 
+declare global {
+  interface Window {
+    __applyPwaUpdate?: () => void;
+  }
+}
+
 if (import.meta.env.DEV && 'serviceWorker' in navigator) {
   navigator.serviceWorker
     .getRegistrations()
@@ -15,7 +21,15 @@ if (import.meta.env.DEV && 'serviceWorker' in navigator) {
       // ignore cleanup failures
     });
 } else {
-  registerSW({ immediate: true });
+  const updateSW = registerSW({
+    immediate: true,
+    onNeedRefresh() {
+      window.__applyPwaUpdate = () => {
+        void updateSW(true);
+      };
+      window.dispatchEvent(new CustomEvent('interviewlab-sw-update'));
+    },
+  });
 }
 
 createRoot(document.getElementById('root')!).render(<App />);

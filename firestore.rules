@@ -34,15 +34,105 @@ service cloud.firestore {
       return arr is list && arr.size() <= maxLen && (arr.size() == 0 || arr[0] is string);
     }
 
+    function isValidRoleCompatibility(rc) {
+      return rc == null || (
+        rc is map
+        && rc.keys().hasAll(['score', 'summary'])
+        && rc.keys().hasOnly(['score', 'summary'])
+        && rc.score is number && rc.score >= 0 && rc.score <= 100
+        && rc.summary is string && rc.summary.size() <= 300
+      );
+    }
+
+    function isValidResumeSummary(val) {
+      return val == null || (
+        val is map
+        && val.keys().hasOnly([
+          'fileName', 'parsedAt', 'targetRoleEvaluated', 'skills', 'missingSkills',
+          'projects', 'education', 'experience', 'strengths', 'weaknesses',
+          'roleCompatibility', 'suggestedFocusAreas', 'improvementSuggestions'
+        ])
+        && (!('fileName' in val) || (val.fileName is string && val.fileName.size() <= 120))
+        && (!('parsedAt' in val) || (val.parsedAt is string && val.parsedAt.size() <= 60))
+        && (!('targetRoleEvaluated' in val) || (val.targetRoleEvaluated is string && val.targetRoleEvaluated.size() <= 100))
+        && (!('skills' in val) || isValidStringList(val.skills, 25))
+        && (!('missingSkills' in val) || isValidStringList(val.missingSkills, 15))
+        && (!('projects' in val) || (val.projects is list && val.projects.size() <= 6))
+        && (!('education' in val) || (val.education is string && val.education.size() <= 400))
+        && (!('experience' in val) || (val.experience is string && val.experience.size() <= 600))
+        && (!('strengths' in val) || isValidStringList(val.strengths, 6))
+        && (!('weaknesses' in val) || isValidStringList(val.weaknesses, 6))
+        && (!('roleCompatibility' in val) || isValidRoleCompatibility(val.roleCompatibility))
+        && (!('suggestedFocusAreas' in val) || isValidStringList(val.suggestedFocusAreas, 8))
+        && (!('improvementSuggestions' in val) || isValidStringList(val.improvementSuggestions, 6))
+      );
+    }
+
+    function isValidUserPreferences(pref) {
+      return pref == null || (
+        pref is map
+        && pref.keys().hasOnly([
+          'theme', 'defaultPersonality', 'defaultDifficultyTier',
+          'defaultDurationMin', 'notificationsEnabled', 'leaderboardOptIn'
+        ])
+        && (!('theme' in pref) || pref.theme in ['dark', 'light'])
+        && (!('defaultPersonality' in pref) || pref.defaultPersonality in ['hr', 'technical', 'friendly', 'strict', 'senior_manager'])
+        && (!('defaultDifficultyTier' in pref) || pref.defaultDifficultyTier in ['Beginner', 'Intermediate', 'Advanced'])
+        && (!('defaultDurationMin' in pref) || (pref.defaultDurationMin is int && pref.defaultDurationMin >= 5 && pref.defaultDurationMin <= 60))
+        && (!('notificationsEnabled' in pref) || pref.notificationsEnabled is bool)
+        && (!('leaderboardOptIn' in pref) || pref.leaderboardOptIn is bool)
+      );
+    }
+
+    function isValidStarItem(item) {
+      return item is map
+        && item.keys().hasAll(['met', 'note'])
+        && item.keys().hasOnly(['met', 'note'])
+        && item.met is bool
+        && item.note is string && item.note.size() <= 300;
+    }
+
+    function isValidStarBreakdown(star) {
+      return star == null || (
+        star is map
+        && star.keys().hasAll(['situation', 'task', 'action', 'result'])
+        && star.keys().hasOnly(['situation', 'task', 'action', 'result'])
+        && isValidStarItem(star.situation)
+        && isValidStarItem(star.task)
+        && isValidStarItem(star.action)
+        && isValidStarItem(star.result)
+      );
+    }
+
     function isValidUserProfile(data) {
       return data.keys().hasAll(['uid', 'displayName', 'email', 'targetRole', 'experienceLevel', 'createdAt', 'updatedAt'])
-        && data.keys().hasOnly(['uid', 'displayName', 'email', 'targetRole', 'experienceLevel', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'uid', 'displayName', 'email', 'targetRole', 'experienceLevel',
+          'preferredLanguage', 'targetScore', 'education', 'skills', 'avatarUrl',
+          'xp', 'level', 'weeklyGoalSessions', 'preferences',
+          'currentStreakDays', 'longestStreakDays',
+          'lastPracticeDate', 'badges', 'resumeSummary', 'createdAt', 'updatedAt'
+        ])
         && isValidId(data.uid)
         && data.uid == request.auth.uid
         && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100
         && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
         && data.targetRole is string && data.targetRole.size() >= 1 && data.targetRole.size() <= 100
         && data.experienceLevel in ['Student', 'Fresher', 'Mid-Level', 'Senior']
+        && (!('preferredLanguage' in data) || data.preferredLanguage in ['en', 'ta'])
+        && (!('targetScore' in data) || (data.targetScore is int && data.targetScore >= 0 && data.targetScore <= 100))
+        && (!('education' in data) || (data.education is string && data.education.size() <= 200))
+        && (!('skills' in data) || isValidStringList(data.skills, 25))
+        && (!('avatarUrl' in data) || (data.avatarUrl is string && data.avatarUrl.size() <= 300))
+        && (!('xp' in data) || (data.xp is int && data.xp >= 0 && data.xp <= 1000000))
+        && (!('level' in data) || (data.level is int && data.level >= 1 && data.level <= 100))
+        && (!('weeklyGoalSessions' in data) || (data.weeklyGoalSessions is int && data.weeklyGoalSessions >= 1 && data.weeklyGoalSessions <= 30))
+        && (!('preferences' in data) || isValidUserPreferences(data.preferences))
+        && (!('currentStreakDays' in data) || (data.currentStreakDays is int && data.currentStreakDays >= 0 && data.currentStreakDays <= 3650))
+        && (!('longestStreakDays' in data) || (data.longestStreakDays is int && data.longestStreakDays >= 0 && data.longestStreakDays <= 3650))
+        && (!('lastPracticeDate' in data) || (data.lastPracticeDate is string && data.lastPracticeDate.size() <= 20))
+        && (!('badges' in data) || isValidStringList(data.badges, 16))
+        && (!('resumeSummary' in data) || isValidResumeSummary(data.resumeSummary))
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
     }
@@ -85,11 +175,13 @@ service cloud.firestore {
           'userId', 'mode', 'categoryId', 'categoryName', 'status', 'questionCount',
           'overallScore', 'relevanceScore', 'clarityScore', 'keywordCoverageScore',
           'avgWpm', 'totalDurationSec', 'summaryFeedback', 'topStrengths', 'topImprovements',
+          'totalFillerCount', 'avgFillerRatePer100', 'language', 'rolePackId',
+          'personality', 'difficultyTier', 'targetDurationMin', 'companyStyleId', 'companyStyleName',
           'createdAt', 'updatedAt'
         ])
         && isValidId(data.userId)
         && data.userId == request.auth.uid
-        && data.mode in ['demo', 'pro']
+        && data.mode in ['demo', 'pro', 'timed_mock']
         && isValidId(data.categoryId)
         && data.categoryName is string && data.categoryName.size() >= 1 && data.categoryName.size() <= 80
         && data.status in ['in_progress', 'completed']
@@ -103,6 +195,15 @@ service cloud.firestore {
         && data.summaryFeedback is string && data.summaryFeedback.size() <= 2000
         && isValidStringList(data.topStrengths, 6)
         && isValidStringList(data.topImprovements, 6)
+        && (!('totalFillerCount' in data) || (data.totalFillerCount is number && data.totalFillerCount >= 0 && data.totalFillerCount <= 5000))
+        && (!('avgFillerRatePer100' in data) || (data.avgFillerRatePer100 is number && data.avgFillerRatePer100 >= 0 && data.avgFillerRatePer100 <= 100))
+        && (!('language' in data) || data.language in ['en', 'ta'])
+        && (!('rolePackId' in data) || (data.rolePackId is string && data.rolePackId.size() <= 64))
+        && (!('personality' in data) || data.personality in ['hr', 'technical', 'friendly', 'strict', 'senior_manager'])
+        && (!('difficultyTier' in data) || data.difficultyTier in ['Beginner', 'Intermediate', 'Advanced'])
+        && (!('targetDurationMin' in data) || (data.targetDurationMin is int && data.targetDurationMin >= 5 && data.targetDurationMin <= 60))
+        && (!('companyStyleId' in data) || (data.companyStyleId is string && data.companyStyleId.size() <= 64))
+        && (!('companyStyleName' in data) || (data.companyStyleName is string && data.companyStyleName.size() <= 80))
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
     }
@@ -122,9 +223,15 @@ service cloud.firestore {
           'transcriptSource', 'speakingDurationSec', 'wordCount', 'wpm', 'pauseCount',
           'avgSilenceRatio', 'voiceClarityLabel', 'voiceClarityDb', 'eyeContactRatio',
           'eyeContactStatus', 'facePresenceRatio', 'relevanceScore', 'keywordScore',
-          'communicationScore', 'overallQuestionScore', 'matchedKeywords',
-          'missingKeywords', 'aiFeedback', 'strengths', 'improvements',
-          'measurementNotes', 'recordingRef', 'createdAt'
+          'communicationScore', 'overallQuestionScore',
+          'grammarScore', 'vocabularyScore', 'confidenceScore', 'structureScore', 'answerQualityScore',
+          'matchedKeywords', 'missingKeywords', 'aiFeedback', 'technicalFeedback', 'communicationFeedback',
+          'strengths', 'improvements', 'measurementNotes', 'recordingRef',
+          'isFollowUp', 'parentQuestionId', 'fillerCount', 'fillerRatePer100',
+          'modelAnswer', 'improvedAnswer', 'star',
+          'codeLanguage', 'submittedCode', 'codeReviewNote',
+          'mistakesExplanation', 'betterSolution', 'betterSolutionCode',
+          'createdAt'
         ])
         && isValidId(data.userId)
         && data.userId == request.auth.uid
@@ -148,14 +255,190 @@ service cloud.firestore {
         && data.keywordScore is number && data.keywordScore >= 0 && data.keywordScore <= 100
         && data.communicationScore is number && data.communicationScore >= 0 && data.communicationScore <= 100
         && data.overallQuestionScore is number && data.overallQuestionScore >= 0 && data.overallQuestionScore <= 100
+        && (!('grammarScore' in data) || (data.grammarScore is number && data.grammarScore >= 0 && data.grammarScore <= 100))
+        && (!('vocabularyScore' in data) || (data.vocabularyScore is number && data.vocabularyScore >= 0 && data.vocabularyScore <= 100))
+        && (!('confidenceScore' in data) || (data.confidenceScore is number && data.confidenceScore >= 0 && data.confidenceScore <= 100))
+        && (!('structureScore' in data) || (data.structureScore is number && data.structureScore >= 0 && data.structureScore <= 100))
+        && (!('answerQualityScore' in data) || (data.answerQualityScore is number && data.answerQualityScore >= 0 && data.answerQualityScore <= 100))
         && isValidStringList(data.matchedKeywords, 15)
         && isValidStringList(data.missingKeywords, 15)
         && data.aiFeedback is string && data.aiFeedback.size() <= 2500
+        && (!('technicalFeedback' in data) || (data.technicalFeedback is string && data.technicalFeedback.size() <= 1200))
+        && (!('communicationFeedback' in data) || (data.communicationFeedback is string && data.communicationFeedback.size() <= 1200))
         && isValidStringList(data.strengths, 6)
         && isValidStringList(data.improvements, 6)
         && data.measurementNotes is string && data.measurementNotes.size() <= 600
         && data.recordingRef is string && data.recordingRef.size() <= 300
+        && (!('isFollowUp' in data) || data.isFollowUp is bool)
+        && (!('parentQuestionId' in data) || (data.parentQuestionId is string && data.parentQuestionId.size() <= 128))
+        && (!('fillerCount' in data) || (data.fillerCount is number && data.fillerCount >= 0 && data.fillerCount <= 2000))
+        && (!('fillerRatePer100' in data) || (data.fillerRatePer100 is number && data.fillerRatePer100 >= 0 && data.fillerRatePer100 <= 100))
+        && (!('modelAnswer' in data) || (data.modelAnswer is string && data.modelAnswer.size() <= 1800))
+        && (!('improvedAnswer' in data) || (data.improvedAnswer is string && data.improvedAnswer.size() <= 2000))
+        && (!('star' in data) || isValidStarBreakdown(data.star))
+        && (!('codeLanguage' in data) || (data.codeLanguage is string && data.codeLanguage.size() <= 30))
+        && (!('submittedCode' in data) || (data.submittedCode is string && data.submittedCode.size() <= 12000))
+        && (!('codeReviewNote' in data) || (data.codeReviewNote is string && data.codeReviewNote.size() <= 1500))
+        && (!('mistakesExplanation' in data) || (data.mistakesExplanation is string && data.mistakesExplanation.size() <= 1200))
+        && (!('betterSolution' in data) || (data.betterSolution is string && data.betterSolution.size() <= 1500))
+        && (!('betterSolutionCode' in data) || (data.betterSolutionCode is string && data.betterSolutionCode.size() <= 6000))
         && data.createdAt is timestamp;
+    }
+
+    function isValidResumeAtsAnalysis(data) {
+      return data.keys().hasAll([
+          'userId', 'fileName', 'fileType', 'targetRole', 'atsScore', 'roleMatchScore',
+          'matchedKeywords', 'missingKeywords', 'formattingIssues', 'skills',
+          'education', 'experience', 'projects', 'strengths', 'weaknesses',
+          'improvedSummary', 'suggestions', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'fileName', 'fileType', 'targetRole', 'jobDescriptionSnippet',
+          'atsScore', 'roleMatchScore', 'matchedKeywords', 'missingKeywords',
+          'formattingIssues', 'skills', 'education', 'experience', 'projects',
+          'strengths', 'weaknesses', 'improvedSummary', 'suggestions', 'createdAt'
+        ])
+        && isValidId(data.userId)
+        && data.userId == request.auth.uid
+        && data.fileName is string && data.fileName.size() <= 120
+        && data.fileType in ['pdf', 'docx', 'text']
+        && data.targetRole is string && data.targetRole.size() <= 100
+        && (!('jobDescriptionSnippet' in data) || (data.jobDescriptionSnippet is string && data.jobDescriptionSnippet.size() <= 450))
+        && data.atsScore is number && data.atsScore >= 0 && data.atsScore <= 100
+        && data.roleMatchScore is number && data.roleMatchScore >= 0 && data.roleMatchScore <= 100
+        && isValidStringList(data.matchedKeywords, 20)
+        && isValidStringList(data.missingKeywords, 20)
+        && isValidStringList(data.formattingIssues, 8)
+        && isValidStringList(data.skills, 25)
+        && data.education is string && data.education.size() <= 400
+        && data.experience is string && data.experience.size() <= 600
+        && data.projects is list && data.projects.size() <= 6
+        && isValidStringList(data.strengths, 6)
+        && isValidStringList(data.weaknesses, 6)
+        && data.improvedSummary is string && data.improvedSummary.size() <= 1200
+        && isValidStringList(data.suggestions, 8)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidCareerRoadmap(data) {
+      return data.keys().hasAll([
+          'userId', 'targetRole', 'currentEducation', 'currentSkills',
+          'experienceLevel', 'careerInterests', 'durationWeeks', 'overview',
+          'recommendedProjects', 'weeks', 'progressPercent', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'targetRole', 'currentEducation', 'currentSkills',
+          'experienceLevel', 'careerInterests', 'durationWeeks', 'overview',
+          'recommendedProjects', 'weeks', 'progressPercent', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.userId)
+        && data.userId == request.auth.uid
+        && data.targetRole is string && data.targetRole.size() >= 1 && data.targetRole.size() <= 100
+        && data.currentEducation is string && data.currentEducation.size() <= 200
+        && isValidStringList(data.currentSkills, 20)
+        && data.experienceLevel in ['Student', 'Fresher', 'Mid-Level', 'Senior']
+        && data.careerInterests is string && data.careerInterests.size() <= 400
+        && data.durationWeeks is int && data.durationWeeks >= 2 && data.durationWeeks <= 16
+        && data.overview is string && data.overview.size() <= 1000
+        && isValidStringList(data.recommendedProjects, 5)
+        && data.weeks is list && data.weeks.size() >= 1 && data.weeks.size() <= 16
+        && data.progressPercent is number && data.progressPercent >= 0 && data.progressPercent <= 100
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCodingSubmission(data) {
+      return data.keys().hasAll([
+          'userId', 'questionId', 'questionTitle', 'questionPrompt', 'language',
+          'code', 'executionMode', 'passedCount', 'totalCount', 'score',
+          'timeComplexity', 'spaceComplexity', 'aiFeedback', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'questionId', 'questionTitle', 'questionPrompt', 'language',
+          'code', 'executionMode', 'passedCount', 'totalCount', 'runtimeMs',
+          'memoryKb', 'score', 'timeComplexity', 'spaceComplexity', 'aiFeedback',
+          'betterSolutionCode', 'createdAt'
+        ])
+        && isValidId(data.userId)
+        && data.userId == request.auth.uid
+        && isValidId(data.questionId)
+        && data.questionTitle is string && data.questionTitle.size() <= 120
+        && data.questionPrompt is string && data.questionPrompt.size() <= 1000
+        && data.language in ['python', 'javascript', 'java', 'c', 'cpp']
+        && data.code is string && data.code.size() <= 12000
+        && data.executionMode in ['browser_js_worker', 'external_sandbox', 'ai_static_review']
+        && data.passedCount is int && data.passedCount >= 0 && data.passedCount <= 50
+        && data.totalCount is int && data.totalCount >= 0 && data.totalCount <= 50
+        && (!('runtimeMs' in data) || (data.runtimeMs is number && data.runtimeMs >= 0 && data.runtimeMs <= 60000))
+        && (!('memoryKb' in data) || (data.memoryKb is number && data.memoryKb >= 0 && data.memoryKb <= 1000000))
+        && data.score is number && data.score >= 0 && data.score <= 100
+        && data.timeComplexity is string && data.timeComplexity.size() <= 120
+        && data.spaceComplexity is string && data.spaceComplexity.size() <= 120
+        && data.aiFeedback is string && data.aiFeedback.size() <= 2400
+        && (!('betterSolutionCode' in data) || (data.betterSolutionCode is string && data.betterSolutionCode.size() <= 6000))
+        && data.createdAt is timestamp;
+    }
+
+    function isValidCoachSession(data) {
+      return data.keys().hasAll([
+          'userId', 'questionPrompt', 'draftAnswer', 'useStar', 'language',
+          'qualityScore', 'grammarFixes', 'missingPoints', 'rewrittenAnswer',
+          'whyStronger', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'questionPrompt', 'draftAnswer', 'useStar', 'language',
+          'qualityScore', 'grammarFixes', 'missingPoints', 'rewrittenAnswer',
+          'whyStronger', 'starBreakdown', 'createdAt'
+        ])
+        && isValidId(data.userId)
+        && data.userId == request.auth.uid
+        && data.questionPrompt is string && data.questionPrompt.size() <= 800
+        && data.draftAnswer is string && data.draftAnswer.size() <= 6000
+        && data.useStar is bool
+        && data.language in ['en', 'ta']
+        && data.qualityScore is number && data.qualityScore >= 0 && data.qualityScore <= 100
+        && isValidStringList(data.grammarFixes, 5)
+        && isValidStringList(data.missingPoints, 5)
+        && data.rewrittenAnswer is string && data.rewrittenAnswer.size() <= 2400
+        && data.whyStronger is string && data.whyStronger.size() <= 1000
+        && (!('starBreakdown' in data) || isValidStarBreakdown(data.starBreakdown))
+        && data.createdAt is timestamp;
+    }
+
+    function isValidCertificateRecord(data) {
+      return data.keys().hasAll([
+          'userId', 'studentName', 'programName', 'score', 'completionDate', 'milestoneKey', 'issuedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'studentName', 'programName', 'score', 'completionDate', 'milestoneKey', 'issuedAt'
+        ])
+        && isValidId(data.userId)
+        && data.userId == request.auth.uid
+        && data.studentName is string && data.studentName.size() >= 1 && data.studentName.size() <= 100
+        && data.programName is string && data.programName.size() >= 2 && data.programName.size() <= 140
+        && data.score is number && data.score >= 0 && data.score <= 100
+        && data.completionDate is string && data.completionDate.size() <= 30
+        && data.milestoneKey is string && data.milestoneKey.size() >= 2 && data.milestoneKey.size() <= 64
+        && data.issuedAt is timestamp;
+    }
+
+    function isValidLeaderboardEntry(data, entryId) {
+      return data.keys().hasAll([
+          'uid', 'displayName', 'targetRole', 'xp', 'level', 'readinessScore', 'streakDays', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'displayName', 'targetRole', 'xp', 'level', 'readinessScore', 'streakDays', 'updatedAt'
+        ])
+        && isValidId(data.uid)
+        && data.uid == request.auth.uid
+        && entryId == request.auth.uid
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 60
+        && data.targetRole is string && data.targetRole.size() >= 1 && data.targetRole.size() <= 80
+        && data.xp is int && data.xp >= 0 && data.xp <= 1000000
+        && data.level is int && data.level >= 1 && data.level <= 100
+        && data.readinessScore is number && data.readinessScore >= 0 && data.readinessScore <= 100
+        && data.streakDays is int && data.streakDays >= 0 && data.streakDays <= 3650
+        && data.updatedAt is timestamp;
     }
 
     match /users/{userId} {
@@ -172,7 +455,13 @@ service cloud.firestore {
         && incoming().uid == existing().uid
         && incoming().createdAt == existing().createdAt
         && incoming().updatedAt == request.time
-        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'targetRole', 'experienceLevel', 'updatedAt']);
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'email', 'targetRole', 'experienceLevel', 'preferredLanguage',
+          'targetScore', 'education', 'skills', 'avatarUrl', 'xp', 'level',
+          'weeklyGoalSessions', 'preferences',
+          'currentStreakDays', 'longestStreakDays', 'lastPracticeDate',
+          'badges', 'resumeSummary', 'updatedAt'
+        ]);
       allow delete: if false;
     }
 
@@ -238,7 +527,7 @@ service cloud.firestore {
           incoming().diff(existing()).affectedKeys().hasOnly([
             'status', 'questionCount', 'overallScore', 'relevanceScore', 'clarityScore',
             'keywordCoverageScore', 'avgWpm', 'totalDurationSec', 'summaryFeedback',
-            'topStrengths', 'topImprovements', 'updatedAt'
+            'topStrengths', 'topImprovements', 'totalFillerCount', 'avgFillerRatePer100', 'updatedAt'
           ])
         );
       allow delete: if isValidId(sessionId) && isVerified() && (existing().userId == request.auth.uid || isAdmin());
@@ -269,6 +558,83 @@ service cloud.firestore {
             isAdmin()
           );
       }
+    }
+
+    match /resumeAnalyses/{analysisId} {
+      allow get: if isValidId(analysisId) && isVerified() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow list: if isVerified() && resource.data.userId == request.auth.uid;
+      allow create: if isValidId(analysisId)
+        && isVerified()
+        && isValidResumeAtsAnalysis(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(analysisId) && isVerified() && (existing().userId == request.auth.uid || isAdmin());
+    }
+
+    match /careerRoadmaps/{roadmapId} {
+      allow get: if isValidId(roadmapId) && isVerified() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow list: if isVerified() && resource.data.userId == request.auth.uid;
+      allow create: if isValidId(roadmapId)
+        && isVerified()
+        && isValidCareerRoadmap(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(roadmapId)
+        && isVerified()
+        && isValidCareerRoadmap(incoming())
+        && (existing().userId == request.auth.uid || isAdmin())
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['weeks', 'progressPercent', 'updatedAt']);
+      allow delete: if isValidId(roadmapId) && isVerified() && (existing().userId == request.auth.uid || isAdmin());
+    }
+
+    match /codingSubmissions/{submissionId} {
+      allow get: if isValidId(submissionId) && isVerified() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow list: if isVerified() && resource.data.userId == request.auth.uid;
+      allow create: if isValidId(submissionId)
+        && isVerified()
+        && isValidCodingSubmission(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(submissionId) && isVerified() && (existing().userId == request.auth.uid || isAdmin());
+    }
+
+    match /coachSessions/{coachId} {
+      allow get: if isValidId(coachId) && isVerified() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow list: if isVerified() && resource.data.userId == request.auth.uid;
+      allow create: if isValidId(coachId)
+        && isVerified()
+        && isValidCoachSession(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(coachId) && isVerified() && (existing().userId == request.auth.uid || isAdmin());
+    }
+
+    match /certificates/{certId} {
+      allow get: if isValidId(certId) && isVerified() && (resource == null || resource.data.userId == request.auth.uid || isAdmin());
+      allow list: if isVerified() && resource.data.userId == request.auth.uid;
+      allow create: if isValidId(certId)
+        && isVerified()
+        && isValidCertificateRecord(incoming())
+        && incoming().issuedAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(certId) && isVerified() && (existing().userId == request.auth.uid || isAdmin());
+    }
+
+    match /leaderboardEntries/{entryId} {
+      allow get, list: if isVerified();
+      allow create: if isValidId(entryId)
+        && isOwner(entryId)
+        && isValidLeaderboardEntry(incoming(), entryId)
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(entryId)
+        && isOwner(entryId)
+        && isValidLeaderboardEntry(incoming(), entryId)
+        && incoming().uid == existing().uid
+        && incoming().updatedAt == request.time;
+      allow delete: if isValidId(entryId) && (isOwner(entryId) || isAdmin());
     }
   }
 }
