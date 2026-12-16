@@ -3,6 +3,8 @@ import type { NextFunction, Request, Response } from 'express';
 import {
   DailyUsageTracker,
   escapePromptDelimiters,
+  generateContentWithFallback,
+  getThinkingConfigForModel,
   parseGeminiJsonSafe,
   reconcileEvaluationScores,
   UserRateLimiter,
@@ -147,6 +149,73 @@ describe('server/interviewSecurity', () => {
       withTimeoutAndRetry(clientErrFn, { timeoutMs: 2000, maxRetries: 2, baseDelayMs: 50 })
     ).rejects.toThrow('Bad request');
     expect(clientErrFn).toHaveBeenCalledTimes(1);
+  });
+
+  it('aborts timed-out operations and caps timeout retries to avoid stacked waits', async () => {
+    const signals: AbortSignal[] = [];
+    await expect(
+      withTimeoutAndRetry(
+        (signal) => {
+          signals.push(signal);
+          return new Promise(() => {});
+        },
+        { timeoutMs: 1000, maxRetries: 3, baseDelayMs: 50 }
+      )
+    ).rejects.toThrow('AI request timed out after 1s.');
+
+    expect(signals.length).toBe(2);
+    expect(signals.every((s) => s.aborted)).toBe(true);
+  });
+
+  it('selects ThinkingLevel config only for Gemini 3/4 non-lite models', () => {
+    expect(getThinkingConfigForModel('gemini-4-hydrogen', 'LOW')).toEqual({
+      thinkingConfig: { thinkingLevel: 'LOW' },
+    });
+    expect(getThinkingConfigForModel('gemini-4-neon', 'MEDIUM')).toEqual({
+      thinkingConfig: { thinkingLevel: 'MEDIUM' },
+    });
+    expect(getThinkingConfigForModel('gemini-3.5-flash-lite', 'LOW')).toEqual({});
+    expect(getThinkingConfigForModel('gemini-2.5-flash', 'LOW')).toEqual({});
+  });
+
+  it('falls back to gemini-3.5-flash-lite on 503/timeout without falling back on 400 errors', async () => {
+    const generateContent = vi
+      .fn()
+      .mockRejectedValueOnce(Object.assign(new Error('503 UNAVAILABLE'), { status: 503 }))
+      .mockResolvedValueOnce({ text: '{"ok":true}' });
+    const fakeAi = { models: { generateContent } } as unknown as import('@google/genai').GoogleGenAI;
+
+    const okRes = await generateContentWithFallback({
+      ai: fakeAi,
+      primaryModel: 'gemini-4-hydrogen',
+      fallbackModel: 'gemini-3.5-flash-lite',
+      contents: 'Evaluate code',
+      thinkingLevel: 'LOW',
+      primaryTimeoutMs: 1000,
+      fallbackTimeoutMs: 1000,
+    });
+    expect(okRes.text).toBe('{"ok":true}');
+    expect(generateContent).toHaveBeenCalledTimes(2);
+    expect(generateContent.mock.calls[0][0].model).toBe('gemini-4-hydrogen');
+    expect(generateContent.mock.calls[0][0].config.thinkingConfig?.thinkingLevel).toBe('LOW');
+    expect(generateContent.mock.calls[1][0].model).toBe('gemini-3.5-flash-lite');
+    expect(generateContent.mock.calls[1][0].config.thinkingConfig).toBeUndefined();
+
+    const badReqAi = {
+      models: {
+        generateContent: vi.fn().mockRejectedValue(Object.assign(new Error('Invalid argument'), { status: 400 })),
+      },
+    } as unknown as import('@google/genai').GoogleGenAI;
+
+    await expect(
+      generateContentWithFallback({
+        ai: badReqAi,
+        primaryModel: 'gemini-4-hydrogen',
+        fallbackModel: 'gemini-3.5-flash-lite',
+        contents: 'Bad payload',
+      })
+    ).rejects.toThrow('Invalid argument');
+    expect((badReqAi.models.generateContent as ReturnType<typeof vi.fn>)).toHaveBeenCalledTimes(1);
   });
 });
 

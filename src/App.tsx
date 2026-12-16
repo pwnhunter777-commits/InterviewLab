@@ -339,8 +339,8 @@ function InterviewLabApp() {
 
   if (!authReady) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-[#060B16] flex items-center justify-center">
-        <div className="text-sm text-slate-600 dark:text-slate-400">
+      <div className="min-h-screen bg-canvas flex items-center justify-center">
+        <div className="text-sm text-muted">
           Initializing InterviewLab...
         </div>
       </div>
@@ -360,8 +360,8 @@ function InterviewLabApp() {
 
   if (profileLoading) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-[#060B16] flex items-center justify-center">
-        <div className="text-sm text-slate-600 dark:text-slate-400">
+      <div className="min-h-screen bg-canvas flex items-center justify-center">
+        <div className="text-sm text-muted">
           Loading candidate workspace...
         </div>
       </div>
@@ -370,22 +370,22 @@ function InterviewLabApp() {
 
   if (profileError) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-[#060B16] flex items-center justify-center px-4">
-        <div className="max-w-md w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 space-y-4">
+      <div className="min-h-screen bg-canvas flex items-center justify-center px-4">
+        <div className="max-w-md w-full bg-surface border border-line rounded-xl p-6 space-y-4">
           <div className="flex items-start gap-3">
-            <AlertCircle className="w-5 h-5 text-red-500 dark:text-red-400 shrink-0 mt-0.5" />
+            <AlertCircle className="w-5 h-5 text-accent shrink-0 mt-0.5" />
             <div>
-              <h1 className="text-base font-bold text-slate-900 dark:text-slate-100">
+              <h1 className="text-base font-bold text-ink">
                 Unable to Load Profile
               </h1>
-              <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">{profileError}</p>
+              <p className="text-xs text-muted mt-1">{profileError}</p>
             </div>
           </div>
           <div className="flex items-center gap-3 pt-2">
             <button
               type="button"
               onClick={() => loadProfileAndWorkspace(activeUid)}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 min-h-[40px] text-xs font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-500 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 min-h-[40px] text-xs font-semibold text-on-accent bg-accent rounded-lg hover:opacity-90 cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               Retry
@@ -393,7 +393,7 @@ function InterviewLabApp() {
             <button
               type="button"
               onClick={handleSignOut}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 min-h-[40px] text-xs font-medium text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 min-h-[40px] text-xs font-medium text-ink border border-line rounded-lg hover:bg-canvas cursor-pointer"
             >
               <LogOut className="w-3.5 h-3.5" />
               Sign Out
@@ -406,14 +406,14 @@ function InterviewLabApp() {
 
   if (!profile) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-[#060B16] text-slate-900 dark:text-slate-100">
-        <header className="border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 sm:px-6 py-4 flex items-center justify-between">
-          <span className="text-lg font-bold tracking-tight text-slate-900 dark:text-white font-display">
+      <div className="min-h-screen bg-canvas text-ink">
+        <header className="border-b border-line bg-surface px-4 sm:px-6 py-4 flex items-center justify-between">
+          <span className="text-lg font-bold tracking-tight text-ink font-display">
             InterviewLab
           </span>
           <button
             onClick={handleSignOut}
-            className="text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+            className="text-xs font-medium text-muted hover:text-ink px-3 py-2 rounded-lg hover:bg-canvas cursor-pointer"
           >
             Sign Out
           </button>
@@ -436,22 +436,6 @@ function InterviewLabApp() {
   }
 
   const ui = getUiDict(profile.preferredLanguage || 'en');
-
-  const routeLabel: Record<AppRoute, string> = {
-    dashboard: 'Workspace / Overview',
-    setup: 'Studio / AI Mock Interview Setup',
-    live: 'Studio / Live Mock Interview',
-    report: 'Reports / Session Performance',
-    coding: 'Studio / Algorithmic Coding Arena',
-    'resume-ats': 'Career Tools / Resume ATS Analyzer',
-    roadmap: 'Career Tools / AI Career Roadmap',
-    coach: 'Career Tools / Answer Improvement Coach',
-    questions: 'Curriculum / Question Bank',
-    history: 'Progress / Interview History',
-    readiness: 'Progress / Placement Readiness & XP',
-    certificates: 'Progress / Practice Certificates',
-    profile: 'Account / Candidate Profile & Settings',
-  };
 
   const navGroups: NavGroup<AppRoute>[] = [
     {
@@ -499,7 +483,7 @@ function InterviewLabApp() {
     (itemId === 'history' && route === 'report');
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-[#060B16] text-slate-900 dark:text-slate-100 flex print:bg-white print:text-slate-900">
+    <div className="min-h-screen bg-canvas text-ink flex print:bg-surface print:text-ink">
       <AppSidebar
         navItems={navItems}
         navGroups={navGroups}
@@ -517,19 +501,16 @@ function InterviewLabApp() {
       />
 
       <div className="flex-1 lg:pl-[252px] flex flex-col min-w-0">
-        <header className="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 px-4 sm:px-6 py-3 flex items-center justify-between gap-4 print:hidden">
+        <header className="sticky top-0 z-30 bg-surface/95 backdrop-blur border-b border-line px-4 sm:px-6 py-3 flex items-center justify-between gap-4 print:hidden">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
-              className="lg:hidden p-2 min-h-[44px] min-w-[44px] flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+              className="lg:hidden p-2 min-h-[44px] min-w-[44px] flex items-center justify-center text-muted hover:text-ink rounded-lg hover:bg-canvas cursor-pointer"
               aria-label="Open menu"
             >
               <Menu className="w-5 h-5" />
             </button>
-            <span className="text-xs font-medium text-slate-500 dark:text-slate-400 truncate">
-              {routeLabel[route]}
-            </span>
           </div>
 
           <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
@@ -538,7 +519,7 @@ function InterviewLabApp() {
               <button
                 type="button"
                 onClick={() => handleLaunchSetup('pro')}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] text-xs font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-500 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] text-xs font-semibold text-on-accent bg-accent rounded-lg hover:opacity-90 transition-opacity whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>{ui.newInterview}</span>
@@ -552,17 +533,17 @@ function InterviewLabApp() {
           {toastMessage && (
             <div
               role="status"
-              className="mb-5 p-3.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-300 dark:border-emerald-800 text-xs text-emerald-800 dark:text-emerald-200 flex items-center justify-between gap-4 print:hidden"
+              className="mb-5 p-3.5 rounded-lg bg-accent/10 border border-accent/40 text-xs text-ink flex items-center justify-between gap-4 print:hidden"
             >
               <div className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                <CheckCircle2 className="w-4 h-4 text-accent shrink-0" />
                 <span>{toastMessage}</span>
               </div>
               <button
                 type="button"
                 onClick={() => setToastMessage(null)}
                 aria-label="Dismiss notification"
-                className="text-emerald-700 dark:text-emerald-300 hover:text-emerald-900 dark:hover:text-white cursor-pointer shrink-0"
+                className="text-muted hover:text-ink cursor-pointer shrink-0"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -570,12 +551,12 @@ function InterviewLabApp() {
           )}
 
           {workspaceError && (
-            <div className="mb-6 p-3.5 rounded-lg bg-red-50 dark:bg-red-950/60 border border-red-300 dark:border-red-800 text-xs text-red-800 dark:text-red-200 flex items-center justify-between gap-4">
+            <div className="mb-6 p-3.5 rounded-lg bg-surface border border-ink/40 text-xs text-ink flex items-center justify-between gap-4">
               <span>{workspaceError}</span>
               <button
                 type="button"
                 onClick={() => setWorkspaceError(null)}
-                className="font-semibold text-red-700 dark:text-red-300 hover:underline cursor-pointer shrink-0"
+                className="font-semibold text-accent hover:underline cursor-pointer shrink-0"
               >
                 Dismiss
               </button>
@@ -626,8 +607,8 @@ function InterviewLabApp() {
 
           <Suspense
             fallback={
-              <div className="py-16 flex items-center justify-center gap-2 text-sm text-slate-500 dark:text-slate-400">
-                <Loader2 className="w-4 h-4 animate-spin text-blue-500" />
+              <div className="py-16 flex items-center justify-center gap-2 text-sm text-muted">
+                <Loader2 className="w-4 h-4 animate-spin text-accent" />
                 <span>Loading workspace view...</span>
               </div>
             }
@@ -675,25 +656,25 @@ function InterviewLabApp() {
                   }}
                 />
               ) : (
-                <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-8 text-center space-y-4">
-                  <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
+                <div className="bg-surface border border-line rounded-xl p-8 text-center space-y-4">
+                  <h2 className="text-base font-bold text-ink">
                     No Active Interview Session
                   </h2>
-                  <p className="text-xs text-slate-600 dark:text-slate-400">
+                  <p className="text-xs text-muted">
                     Configure a new mock interview session before entering the Live Studio.
                   </p>
                   <div className="flex items-center justify-center gap-3">
                     <button
                       type="button"
                       onClick={() => handleLaunchSetup('pro')}
-                      className="px-4 py-2 text-xs font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-500 cursor-pointer"
+                      className="px-4 py-2 text-xs font-semibold text-on-accent bg-accent rounded-lg hover:opacity-90 cursor-pointer"
                     >
                       Configure Interview
                     </button>
                     <button
                       type="button"
                       onClick={() => navigateTo('dashboard')}
-                      className="px-4 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                      className="px-4 py-2 text-xs font-medium text-ink border border-line rounded-lg hover:bg-canvas cursor-pointer"
                     >
                       Back to Dashboard
                     </button>
@@ -712,25 +693,25 @@ function InterviewLabApp() {
                   onStartNew={() => handleLaunchSetup('pro')}
                 />
               ) : (
-                <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-8 text-center space-y-4">
-                  <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
+                <div className="bg-surface border border-line rounded-xl p-8 text-center space-y-4">
+                  <h2 className="text-base font-bold text-ink">
                     Report Not Loaded
                   </h2>
-                  <p className="text-xs text-slate-600 dark:text-slate-400">
+                  <p className="text-xs text-muted">
                     Select any completed interview from History to open its full performance report.
                   </p>
                   <div className="flex items-center justify-center gap-3">
                     <button
                       type="button"
                       onClick={() => navigateTo('history')}
-                      className="px-4 py-2 text-xs font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-500 cursor-pointer"
+                      className="px-4 py-2 text-xs font-semibold text-on-accent bg-accent rounded-lg hover:opacity-90 cursor-pointer"
                     >
                       View History
                     </button>
                     <button
                       type="button"
                       onClick={() => navigateTo('dashboard')}
-                      className="px-4 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                      className="px-4 py-2 text-xs font-medium text-ink border border-line rounded-lg hover:bg-canvas cursor-pointer"
                     >
                       Back to Dashboard
                     </button>

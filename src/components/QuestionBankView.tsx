@@ -309,27 +309,24 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-xl font-bold text-slate-900 dark:text-white">
+          <h1 className="text-xl font-bold text-ink">
             Interview Question Bank
           </h1>
-          <p className="text-sm text-slate-600 dark:text-slate-400 mt-0.5">
-            Browse curated tracks or add custom categories and prompts for your target roles.
-          </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3 shrink-0">
           <button
             type="button"
             onClick={openCreateCategory}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] text-xs font-medium text-ink bg-surface border border-line rounded-lg hover:bg-canvas cursor-pointer"
           >
-            <FolderPlus className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
+            <FolderPlus className="w-3.5 h-3.5 text-accent" />
             <span>New Category</span>
           </button>
           <button
             type="button"
             onClick={openCreateQuestion}
-            className="inline-flex items-center gap-1.5 px-4 py-2 min-h-[40px] text-xs font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-500 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-2 min-h-[40px] text-xs font-semibold text-on-accent bg-accent rounded-lg hover:opacity-90 cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Add Question</span>
@@ -338,12 +335,12 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
       </div>
 
       {errorMsg && (
-        <div className="p-3.5 rounded-lg bg-red-50 dark:bg-red-950/60 border border-red-300 dark:border-red-800 text-xs text-red-800 dark:text-red-200 flex items-center justify-between gap-4">
+        <div className="p-3.5 rounded-lg bg-canvas border border-line text-xs text-ink flex items-center justify-between gap-4">
           <span>{errorMsg}</span>
           <button
             type="button"
             onClick={() => setErrorMsg(null)}
-            className="font-semibold hover:underline cursor-pointer shrink-0"
+            className="font-semibold text-accent hover:underline cursor-pointer shrink-0"
           >
             Dismiss
           </button>
@@ -351,7 +348,7 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
       )}
 
       {noticeMsg && (
-        <div className="p-3.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-300 dark:border-emerald-800 text-xs text-emerald-800 dark:text-emerald-200 flex items-center justify-between gap-4">
+        <div className="p-3.5 rounded-lg bg-accent/10 border border-accent/40 text-xs text-accent flex items-center justify-between gap-4">
           <span>{noticeMsg}</span>
           <button
             type="button"
@@ -364,8 +361,8 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
       )}
 
       {categories.some((c) => !c.isBuiltIn) && (
-        <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5">
-          <h2 className="text-sm font-semibold text-slate-900 dark:text-white mb-3">
+        <section className="bg-surface border border-line rounded-xl p-5">
+          <h2 className="text-sm font-semibold text-ink mb-3">
             Your Custom Categories
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -374,13 +371,13 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
               .map((cat) => (
                 <div
                   key={cat.id}
-                  className="p-3.5 bg-slate-50 dark:bg-[#162033] border border-slate-200 dark:border-slate-800 rounded-lg flex items-start justify-between gap-3"
+                  className="p-3.5 bg-canvas border border-line rounded-lg flex items-start justify-between gap-3"
                 >
                   <div className="min-w-0">
-                    <p className="text-sm font-medium text-slate-900 dark:text-slate-100 truncate">
+                    <p className="text-sm font-medium text-ink truncate">
                       {cat.name}
                     </p>
-                    <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5 line-clamp-2">
+                    <p className="text-xs text-muted mt-0.5 line-clamp-2">
                       {cat.description}
                     </p>
                   </div>
@@ -389,7 +386,7 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                     onClick={() => handleDeleteCategory(cat)}
                     title="Delete custom category"
                     aria-label={`Delete custom category ${cat.name}`}
-                    className="p-2 text-slate-400 hover:text-red-500 dark:hover:text-red-400 cursor-pointer shrink-0"
+                    className="p-2 text-muted hover:text-ink cursor-pointer shrink-0"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
@@ -400,16 +397,16 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
       )}
 
       {/* Search & Filter Toolbar */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 flex flex-col md:flex-row md:items-center gap-3">
+      <div className="bg-surface border border-line rounded-xl p-4 flex flex-col md:flex-row md:items-center gap-3">
         <div className="relative flex-1">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-muted absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             aria-label="Search prompts or keywords"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search prompts or keywords..."
-            className="w-full pl-9 pr-3 py-2 min-h-[40px] text-sm text-slate-900 dark:text-slate-100 border border-slate-300 dark:border-slate-700 rounded-lg bg-slate-50 dark:bg-[#162033] placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-blue-500 focus:outline-none"
+            className="w-full pl-9 pr-3 py-2 min-h-[40px] text-sm text-ink border border-line rounded-lg bg-canvas placeholder:text-muted focus:border-accent focus:outline-none"
           />
         </div>
 
@@ -417,7 +414,7 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
           aria-label="Filter by category"
           value={selectedCategory}
           onChange={(e) => setSelectedCategory(e.target.value)}
-          className="px-3 py-2 min-h-[40px] text-sm border border-slate-300 dark:border-slate-700 rounded-lg bg-slate-50 dark:bg-[#162033] text-slate-900 dark:text-slate-100 focus:border-blue-500 focus:outline-none"
+          className="px-3 py-2 min-h-[40px] text-sm border border-line rounded-lg bg-canvas text-ink focus:border-accent focus:outline-none"
         >
           <option value="all">All Categories ({questions.length})</option>
           {categories.map((c) => (
@@ -427,7 +424,7 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
           ))}
         </select>
 
-        <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-[#162033] border border-slate-200 dark:border-slate-800 rounded-lg shrink-0">
+        <div className="flex items-center gap-1 p-1 bg-canvas border border-line rounded-lg shrink-0">
           {['all', 'Easy', 'Medium', 'Hard'].map((diff) => (
             <button
               key={diff}
@@ -435,8 +432,8 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
               onClick={() => setDifficultyFilter(diff)}
               className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer ${
                 difficultyFilter === diff
-                  ? 'bg-blue-600 text-white'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
+                  ? 'bg-accent text-on-accent'
+                  : 'text-muted hover:text-ink'
               }`}
             >
               {diff === 'all' ? 'All' : diff}
@@ -446,13 +443,13 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
       </div>
 
       {/* Questions List */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl divide-y divide-slate-200 dark:divide-slate-800">
+      <div className="bg-surface border border-line rounded-xl divide-y divide-line">
         {filteredQuestions.length === 0 ? (
           <div className="p-10 text-center">
-            <p className="text-sm font-medium text-slate-800 dark:text-slate-200">
+            <p className="text-sm font-medium text-ink">
               No matching questions found
             </p>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+            <p className="text-xs text-muted mt-1">
               Try clearing filters or create a custom question for this track.
             </p>
           </div>
@@ -463,11 +460,11 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
               className="p-5 flex flex-col sm:flex-row sm:items-start justify-between gap-4"
             >
               <div className="space-y-1.5 min-w-0">
-                <p className="text-xs text-slate-500 dark:text-slate-400">
-                  {getCategoryName(q.categoryId)} · {q.difficulty} ·{' '}
+                <p className="text-xs text-muted">
+                  {getCategoryName(q.categoryId)}, {q.difficulty},{' '}
                   {q.isBuiltIn ? 'Built-in Curated' : 'Custom Question'}
                 </p>
-                <p className="text-sm font-semibold text-slate-900 dark:text-slate-100 leading-snug">
+                <p className="text-sm font-semibold text-ink leading-snug">
                   {q.prompt}
                 </p>
               </div>
@@ -478,7 +475,7 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                     type="button"
                     onClick={() => handleDuplicateQuestion(q)}
                     disabled={duplicatingId === q.id}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[38px] text-xs font-medium text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-[#162033] border border-slate-300 dark:border-slate-700 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800 disabled:opacity-60 whitespace-nowrap cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[38px] text-xs font-medium text-ink bg-canvas border border-line rounded-lg hover:bg-surface disabled:opacity-60 whitespace-nowrap cursor-pointer"
                   >
                     <Copy className="w-3.5 h-3.5" />
                     <span>{duplicatingId === q.id ? 'Duplicating...' : 'Duplicate to my bank'}</span>
@@ -491,7 +488,7 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                     onClick={() => openEditQuestion(q)}
                     title="Edit question"
                     aria-label="Edit custom question"
-                    className="p-2 min-h-[38px] min-w-[38px] flex items-center justify-center text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                    className="p-2 min-h-[38px] min-w-[38px] flex items-center justify-center text-muted hover:text-ink rounded-lg hover:bg-canvas cursor-pointer"
                   >
                     <Pencil className="w-4 h-4" />
                   </button>
@@ -500,7 +497,7 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                     onClick={() => handleDeleteQuestion(q)}
                     title="Delete question"
                     aria-label="Delete custom question"
-                    className="p-2 min-h-[38px] min-w-[38px] flex items-center justify-center text-slate-500 dark:text-slate-400 hover:text-red-600 dark:hover:text-red-400 rounded-lg hover:bg-red-50 dark:hover:bg-red-950/60 cursor-pointer"
+                    className="p-2 min-h-[38px] min-w-[38px] flex items-center justify-center text-muted hover:text-ink rounded-lg hover:bg-canvas cursor-pointer"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
@@ -514,31 +511,31 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
       {/* Create Category Modal */}
       {showCatModal && (
         <div
-          className="fixed inset-0 z-50 bg-slate-950/65 dark:bg-slate-950/75 flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-ink/50 flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="cat-modal-title"
         >
           <div
             ref={catModalRef}
-            className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl max-w-md w-full p-6 space-y-4 shadow-xl"
+            className="bg-surface border border-line rounded-xl max-w-md w-full p-6 space-y-4 shadow-xl"
           >
             <div className="flex items-center justify-between">
-              <h2 id="cat-modal-title" className="text-base font-bold text-slate-900 dark:text-white">
+              <h2 id="cat-modal-title" className="text-base font-bold text-ink">
                 Create Custom Category
               </h2>
               <button
                 type="button"
                 aria-label="Close category modal"
                 onClick={() => setShowCatModal(false)}
-                className="text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer p-1"
+                className="text-muted hover:text-ink cursor-pointer p-1"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             {catModalError && (
-              <div className="p-3 rounded-lg bg-red-50 dark:bg-red-950/60 border border-red-300 dark:border-red-800 text-xs text-red-800 dark:text-red-200">
+              <div className="p-3 rounded-lg bg-canvas border border-line text-xs text-ink">
                 {catModalError}
               </div>
             )}
@@ -547,7 +544,7 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
               <div>
                 <label
                   htmlFor="cat-name-input"
-                  className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1"
+                  className="block text-xs font-medium text-ink mb-1"
                 >
                   Category Name
                 </label>
@@ -560,13 +557,13 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                   value={catName}
                   onChange={(e) => setCatName(e.target.value)}
                   placeholder="e.g. Cloud & DevOps Engineering"
-                  className="w-full px-3 py-2 min-h-[42px] text-sm text-slate-900 dark:text-slate-100 bg-slate-50 dark:bg-[#162033] border border-slate-300 dark:border-slate-700 rounded-lg placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-blue-500 focus:outline-none"
+                  className="w-full px-3 py-2 min-h-[42px] text-sm text-ink bg-canvas border border-line rounded-lg placeholder:text-muted focus:border-accent focus:outline-none"
                 />
               </div>
               <div>
                 <label
                   htmlFor="cat-desc-input"
-                  className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1"
+                  className="block text-xs font-medium text-ink mb-1"
                 >
                   Description
                 </label>
@@ -578,14 +575,14 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                   value={catDesc}
                   onChange={(e) => setCatDesc(e.target.value)}
                   placeholder="Topics covered in this interview track..."
-                  className="w-full px-3 py-2 text-sm text-slate-900 dark:text-slate-100 bg-slate-50 dark:bg-[#162033] border border-slate-300 dark:border-slate-700 rounded-lg placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-blue-500 focus:outline-none"
+                  className="w-full px-3 py-2 text-sm text-ink bg-canvas border border-line rounded-lg placeholder:text-muted focus:border-accent focus:outline-none"
                 />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label
                     htmlFor="cat-focus-input"
-                    className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1"
+                    className="block text-xs font-medium text-ink mb-1"
                   >
                     Difficulty Focus
                   </label>
@@ -596,13 +593,13 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                     maxLength={60}
                     value={catFocus}
                     onChange={(e) => setCatFocus(e.target.value)}
-                    className="w-full px-3 py-2 min-h-[42px] text-sm text-slate-900 dark:text-slate-100 bg-slate-50 dark:bg-[#162033] border border-slate-300 dark:border-slate-700 rounded-lg focus:border-blue-500 focus:outline-none"
+                    className="w-full px-3 py-2 min-h-[42px] text-sm text-ink bg-canvas border border-line rounded-lg focus:border-accent focus:outline-none"
                   />
                 </div>
                 <div>
                   <label
                     htmlFor="cat-time-input"
-                    className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1"
+                    className="block text-xs font-medium text-ink mb-1"
                   >
                     Default Time (sec)
                   </label>
@@ -614,7 +611,7 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                     max={600}
                     value={catTime}
                     onChange={(e) => setCatTime(e.target.value)}
-                    className="w-full px-3 py-2 min-h-[42px] text-sm text-slate-900 dark:text-slate-100 bg-slate-50 dark:bg-[#162033] border border-slate-300 dark:border-slate-700 rounded-lg focus:border-blue-500 focus:outline-none font-mono tabular-nums"
+                    className="w-full px-3 py-2 min-h-[42px] text-sm text-ink bg-canvas border border-line rounded-lg focus:border-accent focus:outline-none font-mono tabular-nums"
                   />
                 </div>
               </div>
@@ -622,14 +619,14 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowCatModal(false)}
-                  className="px-4 py-2 min-h-[40px] text-xs font-medium text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                  className="px-4 py-2 min-h-[40px] text-xs font-medium text-ink border border-line rounded-lg hover:bg-canvas cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-4 py-2 min-h-[40px] text-xs font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-500 disabled:opacity-60 cursor-pointer"
+                  className="px-4 py-2 min-h-[40px] text-xs font-semibold text-on-accent bg-accent rounded-lg hover:opacity-90 disabled:opacity-60 cursor-pointer"
                 >
                   {saving ? 'Saving...' : 'Create Category'}
                 </button>
@@ -642,31 +639,31 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
       {/* Create / Edit Question Modal */}
       {showQModal && (
         <div
-          className="fixed inset-0 z-50 bg-slate-950/65 dark:bg-slate-950/75 flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-ink/50 flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="q-modal-title"
         >
           <div
             ref={qModalRef}
-            className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl max-w-lg w-full p-6 space-y-4 max-h-[92vh] overflow-y-auto shadow-xl"
+            className="bg-surface border border-line rounded-xl max-w-lg w-full p-6 space-y-4 max-h-[92vh] overflow-y-auto shadow-xl"
           >
             <div className="flex items-center justify-between">
-              <h2 id="q-modal-title" className="text-base font-bold text-slate-900 dark:text-white">
+              <h2 id="q-modal-title" className="text-base font-bold text-ink">
                 {editingQId ? 'Edit Custom Question' : 'Add Custom Question'}
               </h2>
               <button
                 type="button"
                 aria-label="Close question modal"
                 onClick={() => setShowQModal(false)}
-                className="text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer p-1"
+                className="text-muted hover:text-ink cursor-pointer p-1"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             {qModalError && (
-              <div className="p-3 rounded-lg bg-red-50 dark:bg-red-950/60 border border-red-300 dark:border-red-800 text-xs text-red-800 dark:text-red-200">
+              <div className="p-3 rounded-lg bg-canvas border border-line text-xs text-ink">
                 {qModalError}
               </div>
             )}
@@ -676,7 +673,7 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                 <div>
                   <label
                     htmlFor="q-category-select"
-                    className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1"
+                    className="block text-xs font-medium text-ink mb-1"
                   >
                     Category
                   </label>
@@ -684,7 +681,7 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                     id="q-category-select"
                     value={qCategory}
                     onChange={(e) => setQCategory(e.target.value)}
-                    className="w-full px-3 py-2 min-h-[42px] text-sm text-slate-900 dark:text-slate-100 bg-slate-50 dark:bg-[#162033] border border-slate-300 dark:border-slate-700 rounded-lg focus:border-blue-500 focus:outline-none"
+                    className="w-full px-3 py-2 min-h-[42px] text-sm text-ink bg-canvas border border-line rounded-lg focus:border-accent focus:outline-none"
                   >
                     {categories.map((c) => (
                       <option key={c.id} value={c.id}>
@@ -696,7 +693,7 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                 <div>
                   <label
                     htmlFor="q-difficulty-select"
-                    className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1"
+                    className="block text-xs font-medium text-ink mb-1"
                   >
                     Difficulty
                   </label>
@@ -704,7 +701,7 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                     id="q-difficulty-select"
                     value={qDifficulty}
                     onChange={(e) => setQDifficulty(e.target.value as DifficultyLevel)}
-                    className="w-full px-3 py-2 min-h-[42px] text-sm text-slate-900 dark:text-slate-100 bg-slate-50 dark:bg-[#162033] border border-slate-300 dark:border-slate-700 rounded-lg focus:border-blue-500 focus:outline-none"
+                    className="w-full px-3 py-2 min-h-[42px] text-sm text-ink bg-canvas border border-line rounded-lg focus:border-accent focus:outline-none"
                   >
                     <option value="Easy">Easy</option>
                     <option value="Medium">Medium</option>
@@ -716,7 +713,7 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
               <div>
                 <label
                   htmlFor="q-prompt-input"
-                  className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1"
+                  className="block text-xs font-medium text-ink mb-1"
                 >
                   Interview Prompt
                 </label>
@@ -729,14 +726,14 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                   value={qPrompt}
                   onChange={(e) => setQPrompt(e.target.value)}
                   placeholder="Write the exact question the interviewer will ask..."
-                  className="w-full px-3 py-2 text-sm text-slate-900 dark:text-slate-100 bg-slate-50 dark:bg-[#162033] border border-slate-300 dark:border-slate-700 rounded-lg placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-blue-500 focus:outline-none"
+                  className="w-full px-3 py-2 text-sm text-ink bg-canvas border border-line rounded-lg placeholder:text-muted focus:border-accent focus:outline-none"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="q-keywords-input"
-                  className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1"
+                  className="block text-xs font-medium text-ink mb-1"
                 >
                   Expected Keywords (comma-separated, up to 12)
                 </label>
@@ -746,14 +743,14 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                   value={qKeywords}
                   onChange={(e) => setQKeywords(e.target.value)}
                   placeholder="e.g. caching, TTL, invalidation, latency"
-                  className="w-full px-3 py-2 min-h-[42px] text-sm text-slate-900 dark:text-slate-100 bg-slate-50 dark:bg-[#162033] border border-slate-300 dark:border-slate-700 rounded-lg placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-blue-500 focus:outline-none"
+                  className="w-full px-3 py-2 min-h-[42px] text-sm text-ink bg-canvas border border-line rounded-lg placeholder:text-muted focus:border-accent focus:outline-none"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="q-guide-input"
-                  className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1"
+                  className="block text-xs font-medium text-ink mb-1"
                 >
                   Ideal Answer Reference Guide
                 </label>
@@ -765,7 +762,7 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                   value={qGuide}
                   onChange={(e) => setQGuide(e.target.value)}
                   placeholder="Key points that define a strong answer..."
-                  className="w-full px-3 py-2 text-sm text-slate-900 dark:text-slate-100 bg-slate-50 dark:bg-[#162033] border border-slate-300 dark:border-slate-700 rounded-lg placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-blue-500 focus:outline-none"
+                  className="w-full px-3 py-2 text-sm text-ink bg-canvas border border-line rounded-lg placeholder:text-muted focus:border-accent focus:outline-none"
                 />
               </div>
 
@@ -773,14 +770,14 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowQModal(false)}
-                  className="px-4 py-2 min-h-[40px] text-xs font-medium text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                  className="px-4 py-2 min-h-[40px] text-xs font-medium text-ink border border-line rounded-lg hover:bg-canvas cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-4 py-2 min-h-[40px] text-xs font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-500 disabled:opacity-60 cursor-pointer"
+                  className="px-4 py-2 min-h-[40px] text-xs font-semibold text-on-accent bg-accent rounded-lg hover:opacity-90 disabled:opacity-60 cursor-pointer"
                 >
                   {saving ? 'Saving...' : 'Save Question'}
                 </button>

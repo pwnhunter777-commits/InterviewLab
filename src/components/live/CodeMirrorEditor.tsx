@@ -6,7 +6,6 @@ import { python } from '@codemirror/lang-python';
 import { javascript } from '@codemirror/lang-javascript';
 import { java } from '@codemirror/lang-java';
 import { cpp } from '@codemirror/lang-cpp';
-import { oneDark } from '@codemirror/theme-one-dark';
 import type { CodingLanguage } from '../../types/interview';
 
 export type { CodingLanguage };
@@ -52,7 +51,6 @@ export const CodeMirrorEditor: React.FC<CodeMirrorEditorProps> = ({
       doc: value,
       extensions: [
         basicSetup,
-        oneDark,
         getLanguageExtension(language),
         EditorView.editable.of(!disabled),
         EditorView.lineWrapping,
@@ -61,6 +59,37 @@ export const CodeMirrorEditor: React.FC<CodeMirrorEditorProps> = ({
             fontSize: '13px',
             minHeight: '260px',
             maxHeight: '420px',
+            backgroundColor: 'var(--bg)',
+            color: 'var(--text-main)',
+          },
+          '.cm-content': {
+            caretColor: 'var(--accent)',
+          },
+          '.cm-line, .cm-line span': {
+            color: 'var(--text-main)',
+          },
+          '.cm-cursor, .cm-dropCursor': {
+            borderLeftColor: 'var(--accent)',
+          },
+          '&.cm-focused .cm-selectionBackground, .cm-selectionBackground, ::selection': {
+            backgroundColor: 'color-mix(in srgb, var(--accent) 22%, transparent)',
+          },
+          '.cm-activeLine': {
+            backgroundColor: 'color-mix(in srgb, var(--card) 70%, transparent)',
+          },
+          '.cm-gutters': {
+            backgroundColor: 'var(--card)',
+            color: 'var(--text-secondary)',
+            borderRight: '1px solid var(--border)',
+          },
+          '.cm-activeLineGutter': {
+            backgroundColor: 'color-mix(in srgb, var(--accent) 14%, transparent)',
+            color: 'var(--text-main)',
+          },
+          '.cm-panels': {
+            backgroundColor: 'var(--card)',
+            color: 'var(--text-main)',
+            borderColor: 'var(--border)',
           },
           '.cm-scroller': {
             overflow: 'auto',
@@ -100,7 +129,7 @@ export const CodeMirrorEditor: React.FC<CodeMirrorEditorProps> = ({
   return (
     <div
       ref={hostRef}
-      className="rounded-lg overflow-hidden border border-slate-300 dark:border-slate-700 bg-[#282c34]"
+      className="rounded-lg overflow-hidden border border-line bg-canvas"
       aria-label="Coding solution editor"
     />
   );

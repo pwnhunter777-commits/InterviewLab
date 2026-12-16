@@ -482,5 +482,67 @@ describe('server/careerRoutes validation & sandbox guardrails', () => {
       }),
     });
     expect(coachRes.status).toBe(502);
+
+    const hintEmptyRes = await fetch(`${base}/coding-hint`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        questionPrompt: 'Find two indices adding up to target.',
+        codeLanguage: 'javascript',
+        submittedCode: 'function twoSum() {}',
+        hintLevel: 1,
+      }),
+    });
+    expect(hintEmptyRes.status).toBe(502);
+  });
+
+  it('passes thinkingConfig.LOW and abortSignal on /coding-hint and returns structured hint', async () => {
+    const app = express();
+    app.use(express.json());
+    const generateContent = vi.fn().mockResolvedValue({
+      text: JSON.stringify({
+        hint: 'Track previously seen numbers in a Map for O(1) complement checks.',
+        focusArea: 'Hash Map Lookup',
+      }),
+    });
+    const mockAi = { models: { generateContent } } as unknown as GoogleGenAI;
+
+    app.use(
+      '/api/interview',
+      createCareerRouter({
+        geminiModel: 'gemini-4-hydrogen',
+        getGeminiClient: () => mockAi,
+        consumeDailyQuotaOrRespond: () => true,
+        cleanStrList: () => [],
+      })
+    );
+
+    const server = http.createServer(app);
+    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+    openServers.push(server);
+    const addr = server.address();
+    const port = typeof addr === 'object' && addr ? addr.port : 0;
+    const base = `http://127.0.0.1:${port}/api/interview`;
+
+    const res = await fetch(`${base}/coding-hint`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        questionPrompt: 'Two Sum: find two indices summing to target.',
+        codeLanguage: 'javascript',
+        submittedCode: 'function twoSum(nums, target) {}',
+        hintLevel: 1,
+      }),
+    });
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as { hint: string; focusArea: string };
+    expect(body.hint).toContain('Map');
+    expect(body.focusArea).toBe('Hash Map Lookup');
+
+    const callArg = generateContent.mock.calls[0][0] as {
+      config: { thinkingConfig?: { thinkingLevel?: string }; abortSignal?: AbortSignal };
+    };
+    expect(callArg.config.thinkingConfig?.thinkingLevel).toBe('LOW');
+    expect(callArg.config.abortSignal).toBeDefined();
   });
 });

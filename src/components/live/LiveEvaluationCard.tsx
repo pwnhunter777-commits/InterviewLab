@@ -20,10 +20,10 @@ export const LiveEvaluationCard: React.FC<LiveEvaluationCardProps> = ({
 
   const starEntries = evaluation.star
     ? ([
-        ['S · Situation', evaluation.star.situation],
-        ['T · Task', evaluation.star.task],
-        ['A · Action', evaluation.star.action],
-        ['R · Result', evaluation.star.result],
+        ['S: Situation', evaluation.star.situation],
+        ['T: Task', evaluation.star.task],
+        ['A: Action', evaluation.star.action],
+        ['R: Result', evaluation.star.result],
       ] as const)
     : null;
 
@@ -35,41 +35,41 @@ export const LiveEvaluationCard: React.FC<LiveEvaluationCardProps> = ({
     evaluation.answerQualityScore !== undefined;
 
   return (
-    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 sm:p-6 space-y-4">
-      <div className="flex items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
+    <div className="bg-surface border border-line rounded-xl p-5 sm:p-6 space-y-4">
+      <div className="flex items-center justify-between gap-4 border-b border-line pb-4">
         <div className="min-w-0">
-          <h3 className="text-base font-bold text-slate-900 dark:text-white">Question Evaluation</h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          <h3 className="text-base font-bold text-ink">Question Evaluation</h3>
+          <p className="text-xs text-muted mt-0.5">
             {evaluation.measurementNotes}
           </p>
         </div>
-        <span className="text-2xl font-bold font-mono tabular-nums text-blue-600 dark:text-blue-400 shrink-0">
+        <span className="text-2xl font-bold font-mono tabular-nums text-accent shrink-0">
           {evaluation.overallQuestionScore}/100
         </span>
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-center py-2 border-b border-slate-200 dark:border-slate-800">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-center py-2 border-b border-line">
         <div>
-          <p className="text-xs text-slate-500 dark:text-slate-400">Relevance</p>
-          <p className="text-base font-semibold font-mono tabular-nums text-slate-900 dark:text-slate-100 mt-0.5">
+          <p className="text-xs text-muted">Relevance</p>
+          <p className="text-base font-semibold font-mono tabular-nums text-ink mt-0.5">
             {evaluation.relevanceScore}%
           </p>
         </div>
         <div>
-          <p className="text-xs text-slate-500 dark:text-slate-400">Keywords</p>
-          <p className="text-base font-semibold font-mono tabular-nums text-slate-900 dark:text-slate-100 mt-0.5">
+          <p className="text-xs text-muted">Keywords</p>
+          <p className="text-base font-semibold font-mono tabular-nums text-ink mt-0.5">
             {evaluation.keywordScore}%
           </p>
         </div>
         <div>
-          <p className="text-xs text-slate-500 dark:text-slate-400">Communication</p>
-          <p className="text-base font-semibold font-mono tabular-nums text-slate-900 dark:text-slate-100 mt-0.5">
+          <p className="text-xs text-muted">Communication</p>
+          <p className="text-base font-semibold font-mono tabular-nums text-ink mt-0.5">
             {evaluation.communicationScore}%
           </p>
         </div>
         <div>
-          <p className="text-xs text-slate-500 dark:text-slate-400">Filler Words</p>
-          <p className="text-base font-semibold font-mono tabular-nums text-slate-900 dark:text-slate-100 mt-0.5">
+          <p className="text-xs text-muted">Filler Words</p>
+          <p className="text-base font-semibold font-mono tabular-nums text-ink mt-0.5">
             {fillerStats
               ? `${fillerStats.fillerCount} (${fillerStats.fillerRatePer100Words}/100w)`
               : '—'}
@@ -78,75 +78,75 @@ export const LiveEvaluationCard: React.FC<LiveEvaluationCardProps> = ({
       </div>
 
       {hasExtendedScores && (
-        <div className="p-3 rounded-lg bg-slate-50 dark:bg-[#162033] border border-slate-200 dark:border-slate-800 space-y-2">
+        <div className="p-3 rounded-lg bg-canvas border border-line space-y-2">
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 text-center text-xs">
             {evaluation.grammarScore !== undefined && (
               <div>
-                <p className="text-slate-500 dark:text-slate-400">Grammar</p>
-                <p className="font-mono font-semibold tabular-nums text-slate-900 dark:text-slate-100 mt-0.5">
+                <p className="text-muted">Grammar</p>
+                <p className="font-mono font-semibold tabular-nums text-ink mt-0.5">
                   {evaluation.grammarScore}%
                 </p>
               </div>
             )}
             {evaluation.vocabularyScore !== undefined && (
               <div>
-                <p className="text-slate-500 dark:text-slate-400">Vocabulary</p>
-                <p className="font-mono font-semibold tabular-nums text-slate-900 dark:text-slate-100 mt-0.5">
+                <p className="text-muted">Vocabulary</p>
+                <p className="font-mono font-semibold tabular-nums text-ink mt-0.5">
                   {evaluation.vocabularyScore}%
                 </p>
               </div>
             )}
             {evaluation.confidenceScore !== undefined && (
               <div>
-                <p className="text-slate-500 dark:text-slate-400">Verbal Fluency</p>
-                <p className="font-mono font-semibold tabular-nums text-slate-900 dark:text-slate-100 mt-0.5">
+                <p className="text-muted">Verbal Fluency</p>
+                <p className="font-mono font-semibold tabular-nums text-ink mt-0.5">
                   {evaluation.confidenceScore}%
                 </p>
               </div>
             )}
             {evaluation.structureScore !== undefined && (
               <div>
-                <p className="text-slate-500 dark:text-slate-400">Structure</p>
-                <p className="font-mono font-semibold tabular-nums text-slate-900 dark:text-slate-100 mt-0.5">
+                <p className="text-muted">Structure</p>
+                <p className="font-mono font-semibold tabular-nums text-ink mt-0.5">
                   {evaluation.structureScore}%
                 </p>
               </div>
             )}
             {evaluation.answerQualityScore !== undefined && (
               <div>
-                <p className="text-slate-500 dark:text-slate-400">Answer Quality</p>
-                <p className="font-mono font-semibold tabular-nums text-slate-900 dark:text-slate-100 mt-0.5">
+                <p className="text-muted">Answer Quality</p>
+                <p className="font-mono font-semibold tabular-nums text-ink mt-0.5">
                   {evaluation.answerQualityScore}%
                 </p>
               </div>
             )}
           </div>
-          <p className="text-[11px] text-slate-500 dark:text-slate-400 text-center">
+          <p className="text-[11px] text-muted text-center">
             Verbal fluency score reflects transcript structure and measured speech pace/pauses—never facial emotion claims.
           </p>
         </div>
       )}
 
-      <p className="text-sm text-slate-800 dark:text-slate-200 leading-relaxed">
+      <p className="text-sm text-ink leading-relaxed">
         {evaluation.aiFeedback}
       </p>
 
       {(evaluation.technicalFeedback || evaluation.communicationFeedback) && (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
           {evaluation.technicalFeedback && (
-            <div className="p-3 rounded-lg bg-slate-50 dark:bg-[#162033] border border-slate-200 dark:border-slate-800 space-y-1">
-              <p className="font-semibold text-blue-600 dark:text-blue-400">Technical Accuracy</p>
-              <p className="text-slate-700 dark:text-slate-300 leading-relaxed">
+            <div className="p-3 rounded-lg bg-canvas border border-line space-y-1">
+              <p className="font-semibold text-accent">Technical Accuracy</p>
+              <p className="text-muted leading-relaxed">
                 {evaluation.technicalFeedback}
               </p>
             </div>
           )}
           {evaluation.communicationFeedback && (
-            <div className="p-3 rounded-lg bg-slate-50 dark:bg-[#162033] border border-slate-200 dark:border-slate-800 space-y-1">
-              <p className="font-semibold text-emerald-600 dark:text-emerald-400">
+            <div className="p-3 rounded-lg bg-canvas border border-line space-y-1">
+              <p className="font-semibold text-accent">
                 Communication Delivery
               </p>
-              <p className="text-slate-700 dark:text-slate-300 leading-relaxed">
+              <p className="text-muted leading-relaxed">
                 {evaluation.communicationFeedback}
               </p>
             </div>
@@ -155,70 +155,70 @@ export const LiveEvaluationCard: React.FC<LiveEvaluationCardProps> = ({
       )}
 
       {evaluation.evaluationDisclaimer && (
-        <div className="p-4 rounded-lg bg-slate-50 dark:bg-[#162033] border border-slate-200 dark:border-slate-700 space-y-2.5 text-xs">
-          <p className="font-semibold text-amber-600 dark:text-amber-400">
+        <div className="p-4 rounded-lg bg-canvas border border-line space-y-2.5 text-xs">
+          <p className="font-semibold text-ink">
             {evaluation.evaluationDisclaimer}
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             {evaluation.timeComplexity && (
-              <p className="text-slate-700 dark:text-slate-300">
-                <span className="font-semibold text-slate-900 dark:text-slate-100">
+              <p className="text-muted">
+                <span className="font-semibold text-ink">
                   Time Complexity:
                 </span>{' '}
-                <span className="font-mono text-blue-700 dark:text-blue-300">
+                <span className="font-mono text-accent">
                   {evaluation.timeComplexity}
                 </span>
               </p>
             )}
             {evaluation.spaceComplexity && (
-              <p className="text-slate-700 dark:text-slate-300">
-                <span className="font-semibold text-slate-900 dark:text-slate-100">
+              <p className="text-muted">
+                <span className="font-semibold text-ink">
                   Space Complexity:
                 </span>{' '}
-                <span className="font-mono text-blue-700 dark:text-blue-300">
+                <span className="font-mono text-accent">
                   {evaluation.spaceComplexity}
                 </span>
               </p>
             )}
           </div>
           {evaluation.correctness && (
-            <p className="text-slate-700 dark:text-slate-300">
-              <span className="font-semibold text-slate-900 dark:text-slate-100">Correctness:</span>{' '}
+            <p className="text-muted">
+              <span className="font-semibold text-ink">Correctness:</span>{' '}
               {evaluation.correctness}
             </p>
           )}
           {evaluation.edgeCases && (
-            <p className="text-slate-700 dark:text-slate-300">
-              <span className="font-semibold text-slate-900 dark:text-slate-100">Edge Cases:</span>{' '}
+            <p className="text-muted">
+              <span className="font-semibold text-ink">Edge Cases:</span>{' '}
               {evaluation.edgeCases}
             </p>
           )}
           {evaluation.styleFeedback && (
-            <p className="text-slate-700 dark:text-slate-300">
-              <span className="font-semibold text-slate-900 dark:text-slate-100">Style:</span>{' '}
+            <p className="text-muted">
+              <span className="font-semibold text-ink">Style:</span>{' '}
               {evaluation.styleFeedback}
             </p>
           )}
           {evaluation.mistakesExplanation && (
-            <div className="pt-1 border-t border-slate-200 dark:border-slate-800">
-              <p className="font-semibold text-amber-700 dark:text-amber-300 mb-0.5">
+            <div className="pt-1 border-t border-line">
+              <p className="font-semibold text-ink mb-0.5">
                 Mistakes &amp; Missing Cases
               </p>
-              <p className="text-slate-700 dark:text-slate-300 leading-relaxed">
+              <p className="text-muted leading-relaxed">
                 {evaluation.mistakesExplanation}
               </p>
             </div>
           )}
           {evaluation.betterSolution && (
-            <div className="pt-1 border-t border-slate-200 dark:border-slate-800 space-y-1.5">
-              <p className="font-semibold text-emerald-600 dark:text-emerald-400">
+            <div className="pt-1 border-t border-line space-y-1.5">
+              <p className="font-semibold text-accent">
                 Optimal Solution Strategy
               </p>
-              <p className="text-slate-700 dark:text-slate-300 leading-relaxed">
+              <p className="text-muted leading-relaxed">
                 {evaluation.betterSolution}
               </p>
               {evaluation.betterSolutionCode && (
-                <pre className="p-3 rounded-lg bg-slate-950 border border-slate-800 text-[11px] font-mono text-slate-100 overflow-x-auto leading-relaxed">
+                <pre className="p-3 rounded-lg bg-surface border border-line text-[11px] font-mono text-ink overflow-x-auto leading-relaxed">
                   {evaluation.betterSolutionCode}
                 </pre>
               )}
@@ -228,21 +228,21 @@ export const LiveEvaluationCard: React.FC<LiveEvaluationCardProps> = ({
       )}
 
       {starEntries && (
-        <div className="p-3.5 rounded-lg bg-slate-50 dark:bg-[#162033] border border-slate-200 dark:border-slate-800 space-y-2">
-          <p className="text-xs font-semibold text-slate-900 dark:text-slate-100">
+        <div className="p-3.5 rounded-lg bg-canvas border border-line space-y-2">
+          <p className="text-xs font-semibold text-ink">
             STAR Behavioral Check
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
             {starEntries.map(([label, item]) => (
               <div key={label} className="flex items-start gap-2">
                 {item.met ? (
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+                  <CheckCircle2 className="w-3.5 h-3.5 text-accent shrink-0 mt-0.5" />
                 ) : (
-                  <CircleDashed className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+                  <CircleDashed className="w-3.5 h-3.5 text-muted shrink-0 mt-0.5" />
                 )}
                 <div>
-                  <span className="font-semibold text-slate-900 dark:text-slate-100">{label}:</span>{' '}
-                  <span className="text-slate-700 dark:text-slate-300">
+                  <span className="font-semibold text-ink">{label}:</span>{' '}
+                  <span className="text-muted">
                     {item.note || (item.met ? 'Covered' : 'Missing')}
                   </span>
                 </div>
@@ -256,16 +256,16 @@ export const LiveEvaluationCard: React.FC<LiveEvaluationCardProps> = ({
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs pt-1">
         <div>
-          <p className="font-semibold text-emerald-600 dark:text-emerald-400 mb-1.5">Strengths</p>
-          <ul className="space-y-1 text-slate-700 dark:text-slate-300 list-disc pl-4">
+          <p className="font-semibold text-accent mb-1.5">Strengths</p>
+          <ul className="space-y-1 text-muted">
             {evaluation.strengths.map((s, i) => (
               <li key={i}>{s}</li>
             ))}
           </ul>
         </div>
         <div>
-          <p className="font-semibold text-amber-600 dark:text-amber-400 mb-1.5">Improvements</p>
-          <ul className="space-y-1 text-slate-700 dark:text-slate-300 list-disc pl-4">
+          <p className="font-semibold text-ink mb-1.5">Improvements</p>
+          <ul className="space-y-1 text-muted">
             {evaluation.improvements.map((s, i) => (
               <li key={i}>{s}</li>
             ))}
@@ -274,11 +274,11 @@ export const LiveEvaluationCard: React.FC<LiveEvaluationCardProps> = ({
       </div>
 
       {(evaluation.modelAnswer || evaluation.improvedAnswer) && (
-        <div className="pt-2 border-t border-slate-200 dark:border-slate-800">
+        <div className="pt-2 border-t border-line">
           <button
             type="button"
             onClick={() => setShowSampleAnswers((v) => !v)}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 dark:text-blue-400 hover:text-blue-500 dark:hover:text-blue-300 cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-accent hover:opacity-85 cursor-pointer"
           >
             {showSampleAnswers ? (
               <ChevronUp className="w-3.5 h-3.5" />
@@ -295,21 +295,21 @@ export const LiveEvaluationCard: React.FC<LiveEvaluationCardProps> = ({
           {showSampleAnswers && (
             <div className="mt-3 space-y-3 text-xs">
               {evaluation.improvedAnswer && (
-                <div className="p-3.5 rounded-lg bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-900">
-                  <p className="font-semibold text-blue-700 dark:text-blue-300 mb-1">
+                <div className="p-3.5 rounded-lg bg-accent/10 border border-accent/40">
+                  <p className="font-semibold text-accent mb-1">
                     Rewritten Version of Your Answer
                   </p>
-                  <p className="text-slate-800 dark:text-slate-200 leading-relaxed">
+                  <p className="text-ink leading-relaxed">
                     {evaluation.improvedAnswer}
                   </p>
                 </div>
               )}
               {evaluation.modelAnswer && (
-                <div className="p-3.5 rounded-lg bg-slate-50 dark:bg-[#162033] border border-slate-200 dark:border-slate-800">
-                  <p className="font-semibold text-slate-900 dark:text-slate-100 mb-1">
+                <div className="p-3.5 rounded-lg bg-canvas border border-line">
+                  <p className="font-semibold text-ink mb-1">
                     Model Benchmark Answer
                   </p>
-                  <p className="text-slate-700 dark:text-slate-200 leading-relaxed">
+                  <p className="text-muted leading-relaxed">
                     {evaluation.modelAnswer}
                   </p>
                 </div>

@@ -2,7 +2,6 @@ import React, { useMemo, useState } from 'react';
 import {
   AlertCircle,
   CheckSquare,
-  Compass,
   Loader2,
   LogIn,
   Square,
@@ -121,16 +120,13 @@ export const CareerRoadmapView: React.FC<CareerRoadmapViewProps> = ({
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-bold text-slate-900 dark:text-slate-100">
+        <h1 className="text-xl font-bold text-ink">
           AI Career Roadmap Generator
         </h1>
-        <p className="text-sm text-slate-600 dark:text-slate-400 mt-0.5">
-          Build a week-by-week preparation schedule with projects, interview drills, and trackable progress.
-        </p>
       </div>
 
       {!isFirebaseAuthenticated && (
-        <div className="p-4 rounded-xl bg-blue-50 dark:bg-blue-950/50 border border-blue-200 dark:border-blue-800/80 text-xs text-blue-900 dark:text-blue-200 flex flex-wrap items-center justify-between gap-3">
+        <div className="p-4 rounded-xl bg-accent/10 border border-accent/40 text-xs text-ink flex flex-wrap items-center justify-between gap-3">
           <span>
             Google Sign-In is required to generate new AI roadmaps. Existing saved roadmaps remain checkable offline.
           </span>
@@ -138,7 +134,7 @@ export const CareerRoadmapView: React.FC<CareerRoadmapViewProps> = ({
             type="button"
             onClick={onGoogleSignIn}
             disabled={signingIn}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-500 disabled:opacity-60 whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-on-accent bg-accent rounded-lg hover:opacity-90 disabled:opacity-60 whitespace-nowrap shrink-0 cursor-pointer"
           >
             <LogIn className="w-3.5 h-3.5" />
             <span>{signingIn ? 'Signing in...' : 'Sign in with Google'}</span>
@@ -147,15 +143,15 @@ export const CareerRoadmapView: React.FC<CareerRoadmapViewProps> = ({
       )}
 
       {error && (
-        <div className="p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-xs text-rose-800 dark:text-rose-200 flex items-center justify-between gap-3">
+        <div className="p-3.5 rounded-xl bg-canvas border border-line text-xs text-ink flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <AlertCircle className="w-4 h-4 shrink-0" />
+            <AlertCircle className="w-4 h-4 shrink-0 text-accent" />
             <span>{error}</span>
           </div>
           <button
             type="button"
             onClick={() => setError(null)}
-            className="font-semibold hover:underline cursor-pointer"
+            className="font-semibold text-accent hover:underline cursor-pointer"
           >
             Dismiss
           </button>
@@ -166,16 +162,16 @@ export const CareerRoadmapView: React.FC<CareerRoadmapViewProps> = ({
         {/* Form */}
         <form
           onSubmit={handleGenerate}
-          className="lg:col-span-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 sm:p-6 space-y-4 h-fit"
+          className="lg:col-span-4 bg-surface border border-line rounded-xl p-5 sm:p-6 space-y-4 h-fit"
         >
-          <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+          <h2 className="text-base font-semibold text-ink">
             Generate Plan
           </h2>
 
           <div>
             <label
               htmlFor="rm-role"
-              className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1"
+              className="block text-xs font-medium text-ink mb-1"
             >
               Target Job Role
             </label>
@@ -185,14 +181,14 @@ export const CareerRoadmapView: React.FC<CareerRoadmapViewProps> = ({
               required
               value={targetRole}
               onChange={(e) => setTargetRole(e.target.value)}
-              className="w-full px-3 py-2 min-h-[40px] text-sm bg-slate-50 dark:bg-[#162033] border border-slate-300 dark:border-slate-700 rounded-lg text-slate-900 dark:text-slate-100 focus:border-blue-500 focus:outline-none"
+              className="w-full px-3 py-2 min-h-[40px] text-sm bg-canvas border border-line rounded-lg text-ink focus:border-accent focus:outline-none"
             />
           </div>
 
           <div>
             <label
               htmlFor="rm-edu"
-              className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1"
+              className="block text-xs font-medium text-ink mb-1"
             >
               Education / Degree
             </label>
@@ -202,14 +198,14 @@ export const CareerRoadmapView: React.FC<CareerRoadmapViewProps> = ({
               required
               value={education}
               onChange={(e) => setEducation(e.target.value)}
-              className="w-full px-3 py-2 min-h-[40px] text-sm bg-slate-50 dark:bg-[#162033] border border-slate-300 dark:border-slate-700 rounded-lg text-slate-900 dark:text-slate-100 focus:border-blue-500 focus:outline-none"
+              className="w-full px-3 py-2 min-h-[40px] text-sm bg-canvas border border-line rounded-lg text-ink focus:border-accent focus:outline-none"
             />
           </div>
 
           <div>
             <label
               htmlFor="rm-skills"
-              className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1"
+              className="block text-xs font-medium text-ink mb-1"
             >
               Current Skills (comma-separated)
             </label>
@@ -218,7 +214,7 @@ export const CareerRoadmapView: React.FC<CareerRoadmapViewProps> = ({
               rows={2}
               value={skillsInput}
               onChange={(e) => setSkillsInput(e.target.value)}
-              className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-[#162033] border border-slate-300 dark:border-slate-700 rounded-lg text-slate-900 dark:text-slate-100 focus:border-blue-500 focus:outline-none"
+              className="w-full px-3 py-2 text-xs bg-canvas border border-line rounded-lg text-ink focus:border-accent focus:outline-none"
             />
           </div>
 
@@ -226,7 +222,7 @@ export const CareerRoadmapView: React.FC<CareerRoadmapViewProps> = ({
             <div>
               <label
                 htmlFor="rm-exp"
-                className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1"
+                className="block text-xs font-medium text-ink mb-1"
               >
                 Level
               </label>
@@ -234,7 +230,7 @@ export const CareerRoadmapView: React.FC<CareerRoadmapViewProps> = ({
                 id="rm-exp"
                 value={experienceLevel}
                 onChange={(e) => setExperienceLevel(e.target.value as ExperienceLevel)}
-                className="w-full px-2.5 py-2 min-h-[40px] text-xs bg-slate-50 dark:bg-[#162033] border border-slate-300 dark:border-slate-700 rounded-lg text-slate-900 dark:text-slate-100 focus:border-blue-500 focus:outline-none"
+                className="w-full px-2.5 py-2 min-h-[40px] text-xs bg-canvas border border-line rounded-lg text-ink focus:border-accent focus:outline-none"
               >
                 <option value="Student">Student</option>
                 <option value="Fresher">Fresher</option>
@@ -245,7 +241,7 @@ export const CareerRoadmapView: React.FC<CareerRoadmapViewProps> = ({
             <div>
               <label
                 htmlFor="rm-weeks"
-                className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1"
+                className="block text-xs font-medium text-ink mb-1"
               >
                 Duration (Weeks)
               </label>
@@ -253,7 +249,7 @@ export const CareerRoadmapView: React.FC<CareerRoadmapViewProps> = ({
                 id="rm-weeks"
                 value={durationWeeks}
                 onChange={(e) => setDurationWeeks(Number(e.target.value))}
-                className="w-full px-2.5 py-2 min-h-[40px] text-xs bg-slate-50 dark:bg-[#162033] border border-slate-300 dark:border-slate-700 rounded-lg text-slate-900 dark:text-slate-100 focus:border-blue-500 focus:outline-none font-mono"
+                className="w-full px-2.5 py-2 min-h-[40px] text-xs bg-canvas border border-line rounded-lg text-ink focus:border-accent focus:outline-none font-mono"
               >
                 {[2, 4, 6, 8, 10, 12].map((w) => (
                   <option key={w} value={w}>
@@ -267,7 +263,7 @@ export const CareerRoadmapView: React.FC<CareerRoadmapViewProps> = ({
           <div>
             <label
               htmlFor="rm-interests"
-              className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1"
+              className="block text-xs font-medium text-ink mb-1"
             >
               Career Focus / Interests
             </label>
@@ -276,14 +272,14 @@ export const CareerRoadmapView: React.FC<CareerRoadmapViewProps> = ({
               type="text"
               value={interests}
               onChange={(e) => setInterests(e.target.value)}
-              className="w-full px-3 py-2 min-h-[40px] text-xs bg-slate-50 dark:bg-[#162033] border border-slate-300 dark:border-slate-700 rounded-lg text-slate-900 dark:text-slate-100 focus:border-blue-500 focus:outline-none"
+              className="w-full px-3 py-2 min-h-[40px] text-xs bg-canvas border border-line rounded-lg text-ink focus:border-accent focus:outline-none"
             />
           </div>
 
           <button
             type="submit"
             disabled={generating || !isFirebaseAuthenticated}
-            className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] text-sm font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-500 disabled:opacity-50 cursor-pointer"
+            className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] text-sm font-semibold text-on-accent bg-accent rounded-lg hover:opacity-90 disabled:opacity-50 cursor-pointer"
           >
             {generating ? (
               <>
@@ -291,10 +287,7 @@ export const CareerRoadmapView: React.FC<CareerRoadmapViewProps> = ({
                 <span>Building Roadmap...</span>
               </>
             ) : (
-              <>
-                <Compass className="w-4 h-4" />
-                <span>Generate Career Roadmap</span>
-              </>
+              <span>Generate Career Roadmap</span>
             )}
           </button>
         </form>
@@ -310,35 +303,31 @@ export const CareerRoadmapView: React.FC<CareerRoadmapViewProps> = ({
                   onClick={() => setSelectedId(rm.id)}
                   className={`px-3 py-1.5 text-xs font-medium rounded-lg border cursor-pointer ${
                     activeRoadmap?.id === rm.id
-                      ? 'bg-blue-600 text-white border-blue-600'
-                      : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800'
+                      ? 'bg-accent text-on-accent border-accent'
+                      : 'bg-surface text-ink border-line hover:bg-canvas'
                   }`}
                 >
-                  {rm.targetRole} ({rm.durationWeeks}w · {rm.progressPercent}%)
+                  {rm.targetRole} ({rm.durationWeeks}w, {rm.progressPercent}%)
                 </button>
               ))}
             </div>
           )}
 
           {!activeRoadmap ? (
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-10 text-center space-y-2">
-              <Compass className="w-8 h-8 text-slate-400 mx-auto" />
-              <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+            <div className="bg-surface border border-line rounded-xl p-10 text-center space-y-2">
+              <p className="text-sm font-semibold text-ink">
                 No Career Roadmap Created Yet
-              </p>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                Configure your target role and current skill stack on the left to generate a tailored weekly study plan.
               </p>
             </div>
           ) : (
             <div className="space-y-5">
-              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 sm:p-6 space-y-4">
+              <div className="bg-surface border border-line rounded-xl p-5 sm:p-6 space-y-4">
                 <div className="flex items-start justify-between gap-4">
                   <div>
-                    <p className="text-xs text-slate-500 dark:text-slate-400">
-                      {activeRoadmap.experienceLevel} · {activeRoadmap.durationWeeks}-Week Plan
+                    <p className="text-xs text-muted">
+                      {activeRoadmap.experienceLevel}, {activeRoadmap.durationWeeks}-Week Plan
                     </p>
-                    <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100 mt-0.5">
+                    <h2 className="text-lg font-bold text-ink mt-0.5">
                       {activeRoadmap.targetRole} Roadmap
                     </h2>
                   </div>
@@ -347,39 +336,39 @@ export const CareerRoadmapView: React.FC<CareerRoadmapViewProps> = ({
                     aria-label="Delete roadmap"
                     disabled={busyAction}
                     onClick={() => handleDeleteSafe(activeRoadmap.id)}
-                    className="p-2 text-slate-400 hover:text-rose-500 disabled:opacity-50 cursor-pointer"
+                    className="p-2 text-muted hover:text-ink disabled:opacity-50 cursor-pointer"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
                 </div>
 
-                <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+                <p className="text-xs text-ink leading-relaxed">
                   {activeRoadmap.overview}
                 </p>
 
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="font-medium text-slate-600 dark:text-slate-400">
+                    <span className="font-medium text-muted">
                       Overall Completion Progress
                     </span>
-                    <span className="font-mono tabular-nums font-bold text-blue-600 dark:text-blue-400">
+                    <span className="font-mono tabular-nums font-bold text-accent">
                       {activeRoadmap.progressPercent}%
                     </span>
                   </div>
-                  <div className="w-full h-2.5 bg-slate-200 dark:bg-[#162033] rounded-full overflow-hidden">
+                  <div className="w-full h-2.5 bg-canvas rounded-full overflow-hidden">
                     <div
-                      className="h-full bg-blue-600 rounded-full transition-all"
+                      className="h-full bg-accent rounded-full transition-all"
                       style={{ width: `${activeRoadmap.progressPercent}%` }}
                     />
                   </div>
                 </div>
 
                 {activeRoadmap.recommendedProjects.length > 0 && (
-                  <div className="pt-3 border-t border-slate-200 dark:border-slate-800 text-xs space-y-1.5">
-                    <p className="font-semibold text-slate-900 dark:text-slate-100">
+                  <div className="pt-3 border-t border-line text-xs space-y-1.5">
+                    <p className="font-semibold text-ink">
                       Recommended Portfolio Projects
                     </p>
-                    <ul className="list-disc pl-4 space-y-1 text-slate-700 dark:text-slate-300">
+                    <ul className="space-y-1 text-muted">
                       {activeRoadmap.recommendedProjects.map((p, idx) => (
                         <li key={idx}>{p}</li>
                       ))}
@@ -395,20 +384,20 @@ export const CareerRoadmapView: React.FC<CareerRoadmapViewProps> = ({
                   return (
                     <div
                       key={week.weekNumber}
-                      className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-3"
+                      className="bg-surface border border-line rounded-xl p-5 space-y-3"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                        <h3 className="text-sm font-bold text-ink">
                           Week {week.weekNumber}: {week.title}
                         </h3>
-                        <span className="text-xs font-mono tabular-nums text-slate-500 dark:text-slate-400">
+                        <span className="text-xs font-mono tabular-nums text-muted">
                           {week.completedTasks?.length || 0}/{week.tasks.length} tasks
                         </span>
                       </div>
 
                       {week.focusSkills.length > 0 && (
-                        <p className="text-xs text-blue-700 dark:text-blue-400">
-                          Focus Skills: {week.focusSkills.join(' · ')}
+                        <p className="text-xs text-accent">
+                          Focus Skills: {week.focusSkills.join(', ')}
                         </p>
                       )}
 
@@ -423,18 +412,18 @@ export const CareerRoadmapView: React.FC<CareerRoadmapViewProps> = ({
                               onClick={() =>
                                 handleToggleSafe(activeRoadmap.id, week.weekNumber, taskText)
                               }
-                              className="w-full text-left flex items-start gap-2.5 p-2.5 rounded-lg bg-slate-50 dark:bg-[#162033] border border-slate-200 dark:border-slate-800 hover:border-blue-400 dark:hover:border-blue-600 disabled:opacity-60 transition-colors cursor-pointer"
+                              className="w-full text-left flex items-start gap-2.5 p-2.5 rounded-lg bg-canvas border border-line hover:border-accent disabled:opacity-60 transition-colors cursor-pointer"
                             >
                               {checked ? (
-                                <CheckSquare className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
+                                <CheckSquare className="w-4 h-4 text-accent shrink-0 mt-0.5" />
                               ) : (
-                                <Square className="w-4 h-4 text-slate-400 shrink-0 mt-0.5" />
+                                <Square className="w-4 h-4 text-muted shrink-0 mt-0.5" />
                               )}
                               <span
                                 className={`text-xs leading-relaxed ${
                                   checked
-                                    ? 'line-through text-slate-400 dark:text-slate-500'
-                                    : 'text-slate-800 dark:text-slate-200'
+                                    ? 'line-through text-muted'
+                                    : 'text-ink'
                                 }`}
                               >
                                 {taskText}
@@ -446,19 +435,19 @@ export const CareerRoadmapView: React.FC<CareerRoadmapViewProps> = ({
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 text-xs">
                         {week.projectTask && (
-                          <div className="p-3 rounded-lg bg-slate-50 dark:bg-[#162033] border border-slate-200 dark:border-slate-800">
-                            <p className="font-semibold text-slate-900 dark:text-slate-100 mb-0.5">
+                          <div className="p-3 rounded-lg bg-canvas border border-line">
+                            <p className="font-semibold text-ink mb-0.5">
                               Weekly Build Milestone
                             </p>
-                            <p className="text-slate-600 dark:text-slate-300">{week.projectTask}</p>
+                            <p className="text-muted">{week.projectTask}</p>
                           </div>
                         )}
                         {week.interviewTask && (
-                          <div className="p-3 rounded-lg bg-slate-50 dark:bg-[#162033] border border-slate-200 dark:border-slate-800">
-                            <p className="font-semibold text-slate-900 dark:text-slate-100 mb-0.5">
+                          <div className="p-3 rounded-lg bg-canvas border border-line">
+                            <p className="font-semibold text-ink mb-0.5">
                               Mock Interview Drill
                             </p>
-                            <p className="text-slate-600 dark:text-slate-300">
+                            <p className="text-muted">
                               {week.interviewTask}
                             </p>
                           </div>

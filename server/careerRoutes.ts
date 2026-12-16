@@ -4,18 +4,21 @@ import { GoogleGenAI, Type } from "@google/genai";
 import { AuthedRequest } from "./interviewAuth.ts";
 import {
   clampScore,
+  DEFAULT_FALLBACK_GEMINI_MODEL,
+  generateContentWithFallback,
   isSafeExternalHttpsUrl,
+  isTimeoutError,
   parseGeminiJsonSafe,
   safeNum,
   UNTRUSTED_DATA_SYSTEM_RULE,
   validateDocxUpload,
   validatePdfUpload,
-  withTimeoutAndRetry,
   wrapUntrustedBlock,
 } from "./interviewSecurity.ts";
 
 export interface CareerRouterDeps {
   geminiModel: string;
+  fallbackGeminiModel?: string;
   getGeminiClient: () => GoogleGenAI;
   consumeDailyQuotaOrRespond: (req: AuthedRequest, res: Response) => boolean;
   cleanStrList: (arr: unknown, maxItems: number, maxLen?: number) => string[];
@@ -23,7 +26,13 @@ export interface CareerRouterDeps {
 
 export function createCareerRouter(deps: CareerRouterDeps) {
   const router = express.Router();
-  const { geminiModel, getGeminiClient, consumeDailyQuotaOrRespond, cleanStrList } = deps;
+  const {
+    geminiModel,
+    fallbackGeminiModel = DEFAULT_FALLBACK_GEMINI_MODEL,
+    getGeminiClient,
+    consumeDailyQuotaOrRespond,
+    cleanStrList,
+  } = deps;
 
   router.post("/analyze-ats", async (req: AuthedRequest, res) => {
     try {
@@ -116,63 +125,64 @@ Return structured JSON:
       });
 
       const ai = getGeminiClient();
-      const response = await withTimeoutAndRetry(
-        () =>
-          ai.models.generateContent({
-            model: geminiModel,
-            contents: { parts: contentParts },
-            config: {
-              systemInstruction: `You are an expert ATS resume parser and technical career advisor. Never invent credentials not present in the resume. ${UNTRUSTED_DATA_SYSTEM_RULE}`,
-              responseMimeType: "application/json",
-              responseSchema: {
-                type: Type.OBJECT,
-                properties: {
-                  atsScore: { type: Type.NUMBER },
-                  roleMatchScore: { type: Type.NUMBER },
-                  skills: { type: Type.ARRAY, items: { type: Type.STRING } },
-                  matchedKeywords: { type: Type.ARRAY, items: { type: Type.STRING } },
-                  missingKeywords: { type: Type.ARRAY, items: { type: Type.STRING } },
-                  formattingIssues: { type: Type.ARRAY, items: { type: Type.STRING } },
-                  education: { type: Type.STRING },
-                  experience: { type: Type.STRING },
-                  projects: {
-                    type: Type.ARRAY,
-                    items: {
-                      type: Type.OBJECT,
-                      properties: {
-                        name: { type: Type.STRING },
-                        techStack: { type: Type.ARRAY, items: { type: Type.STRING } },
-                        summary: { type: Type.STRING },
-                      },
-                      required: ["name", "techStack", "summary"],
-                    },
+      const response = await generateContentWithFallback({
+        ai,
+        primaryModel: geminiModel,
+        fallbackModel: fallbackGeminiModel,
+        contents: { parts: contentParts },
+        thinkingLevel: "LOW",
+        primaryTimeoutMs: 22_000,
+        fallbackTimeoutMs: 22_000,
+        config: {
+          systemInstruction: `You are an expert ATS resume parser and technical career advisor. Never invent credentials not present in the resume. ${UNTRUSTED_DATA_SYSTEM_RULE}`,
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: Type.OBJECT,
+            properties: {
+              atsScore: { type: Type.NUMBER },
+              roleMatchScore: { type: Type.NUMBER },
+              skills: { type: Type.ARRAY, items: { type: Type.STRING } },
+              matchedKeywords: { type: Type.ARRAY, items: { type: Type.STRING } },
+              missingKeywords: { type: Type.ARRAY, items: { type: Type.STRING } },
+              formattingIssues: { type: Type.ARRAY, items: { type: Type.STRING } },
+              education: { type: Type.STRING },
+              experience: { type: Type.STRING },
+              projects: {
+                type: Type.ARRAY,
+                items: {
+                  type: Type.OBJECT,
+                  properties: {
+                    name: { type: Type.STRING },
+                    techStack: { type: Type.ARRAY, items: { type: Type.STRING } },
+                    summary: { type: Type.STRING },
                   },
-                  strengths: { type: Type.ARRAY, items: { type: Type.STRING } },
-                  weaknesses: { type: Type.ARRAY, items: { type: Type.STRING } },
-                  improvedSummary: { type: Type.STRING },
-                  suggestions: { type: Type.ARRAY, items: { type: Type.STRING } },
+                  required: ["name", "techStack", "summary"],
                 },
-                required: [
-                  "atsScore",
-                  "roleMatchScore",
-                  "skills",
-                  "matchedKeywords",
-                  "missingKeywords",
-                  "formattingIssues",
-                  "education",
-                  "experience",
-                  "projects",
-                  "strengths",
-                  "weaknesses",
-                  "improvedSummary",
-                  "suggestions",
-                ],
               },
-              maxOutputTokens: 2800,
+              strengths: { type: Type.ARRAY, items: { type: Type.STRING } },
+              weaknesses: { type: Type.ARRAY, items: { type: Type.STRING } },
+              improvedSummary: { type: Type.STRING },
+              suggestions: { type: Type.ARRAY, items: { type: Type.STRING } },
             },
-          }),
-        { timeoutMs: 36_000, maxRetries: 2 }
-      );
+            required: [
+              "atsScore",
+              "roleMatchScore",
+              "skills",
+              "matchedKeywords",
+              "missingKeywords",
+              "formattingIssues",
+              "education",
+              "experience",
+              "projects",
+              "strengths",
+              "weaknesses",
+              "improvedSummary",
+              "suggestions",
+            ],
+          },
+          maxOutputTokens: 3200,
+        },
+      });
 
       const parsed = parseGeminiJsonSafe<Record<string, unknown>>(response.text ?? "{}", {});
       const projects = Array.isArray(parsed.projects)
@@ -228,7 +238,7 @@ Return structured JSON:
       });
     } catch (err: unknown) {
       console.error("Analyze ATS error:", err);
-      res.status(500).json({
+      res.status(isTimeoutError(err) ? 504 : 500).json({
         error: err instanceof Error ? err.message : "Failed to analyze resume ATS alignment.",
       });
     }
@@ -284,42 +294,43 @@ Also include:
 - recommendedProjects (3-4 capstone/portfolio project ideas relevant to ${safeRole})`;
 
       const ai = getGeminiClient();
-      const response = await withTimeoutAndRetry(
-        () =>
-          ai.models.generateContent({
-            model: geminiModel,
-            contents: prompt,
-            config: {
-              systemInstruction: `You are a senior engineering mentor creating structured, realistic study roadmaps. ${UNTRUSTED_DATA_SYSTEM_RULE}`,
-              responseMimeType: "application/json",
-              responseSchema: {
-                type: Type.OBJECT,
-                properties: {
-                  overview: { type: Type.STRING },
-                  recommendedProjects: { type: Type.ARRAY, items: { type: Type.STRING } },
-                  weeks: {
-                    type: Type.ARRAY,
-                    items: {
-                      type: Type.OBJECT,
-                      properties: {
-                        weekNumber: { type: Type.NUMBER },
-                        title: { type: Type.STRING },
-                        focusSkills: { type: Type.ARRAY, items: { type: Type.STRING } },
-                        tasks: { type: Type.ARRAY, items: { type: Type.STRING } },
-                        projectTask: { type: Type.STRING },
-                        interviewTask: { type: Type.STRING },
-                      },
-                      required: ["weekNumber", "title", "focusSkills", "tasks", "projectTask", "interviewTask"],
-                    },
+      const response = await generateContentWithFallback({
+        ai,
+        primaryModel: geminiModel,
+        fallbackModel: fallbackGeminiModel,
+        contents: prompt,
+        thinkingLevel: "LOW",
+        primaryTimeoutMs: 22_000,
+        fallbackTimeoutMs: 22_000,
+        config: {
+          systemInstruction: `You are a senior engineering mentor creating structured, realistic study roadmaps. ${UNTRUSTED_DATA_SYSTEM_RULE}`,
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: Type.OBJECT,
+            properties: {
+              overview: { type: Type.STRING },
+              recommendedProjects: { type: Type.ARRAY, items: { type: Type.STRING } },
+              weeks: {
+                type: Type.ARRAY,
+                items: {
+                  type: Type.OBJECT,
+                  properties: {
+                    weekNumber: { type: Type.NUMBER },
+                    title: { type: Type.STRING },
+                    focusSkills: { type: Type.ARRAY, items: { type: Type.STRING } },
+                    tasks: { type: Type.ARRAY, items: { type: Type.STRING } },
+                    projectTask: { type: Type.STRING },
+                    interviewTask: { type: Type.STRING },
                   },
+                  required: ["weekNumber", "title", "focusSkills", "tasks", "projectTask", "interviewTask"],
                 },
-                required: ["overview", "recommendedProjects", "weeks"],
               },
-              maxOutputTokens: 3200,
             },
-          }),
-        { timeoutMs: 36_000, maxRetries: 2 }
-      );
+            required: ["overview", "recommendedProjects", "weeks"],
+          },
+          maxOutputTokens: 3600,
+        },
+      });
 
       const parsed = parseGeminiJsonSafe<Record<string, unknown>>(response.text ?? "{}", {});
       const rawWeeks = Array.isArray(parsed.weeks) ? parsed.weeks.slice(0, safeWeeks) : [];
@@ -354,7 +365,7 @@ Also include:
       });
     } catch (err: unknown) {
       console.error("Generate roadmap error:", err);
-      res.status(500).json({
+      res.status(isTimeoutError(err) ? 504 : 500).json({
         error: err instanceof Error ? err.message : "Failed to generate career roadmap.",
       });
     }
@@ -429,24 +440,25 @@ Provide:
       }
 
       const ai = getGeminiClient();
-      const response = await withTimeoutAndRetry(
-        () =>
-          ai.models.generateContent({
-            model: geminiModel,
-            contents: prompt,
-            config: {
-              systemInstruction: `You are an elite interview communication coach. Never hallucinate fake employers or metrics not hinted at by the candidate (use [X%] placeholders if recommending quantification). ${UNTRUSTED_DATA_SYSTEM_RULE}`,
-              responseMimeType: "application/json",
-              responseSchema: {
-                type: Type.OBJECT,
-                properties: schemaProps,
-                required: reqFields,
-              },
-              maxOutputTokens: 2048,
-            },
-          }),
-        { timeoutMs: 28_000, maxRetries: 2 }
-      );
+      const response = await generateContentWithFallback({
+        ai,
+        primaryModel: geminiModel,
+        fallbackModel: fallbackGeminiModel,
+        contents: prompt,
+        thinkingLevel: "LOW",
+        primaryTimeoutMs: 18_000,
+        fallbackTimeoutMs: 20_000,
+        config: {
+          systemInstruction: `You are an elite interview communication coach. Never hallucinate fake employers or metrics not hinted at by the candidate (use [X%] placeholders if recommending quantification). ${UNTRUSTED_DATA_SYSTEM_RULE}`,
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: Type.OBJECT,
+            properties: schemaProps,
+            required: reqFields,
+          },
+          maxOutputTokens: 2400,
+        },
+      });
 
       const parsed = parseGeminiJsonSafe<Record<string, unknown>>(response.text ?? "{}", {});
       const sanitizeStarItem = (item: unknown) => {
@@ -484,7 +496,7 @@ Provide:
       });
     } catch (err: unknown) {
       console.error("Answer coach error:", err);
-      res.status(500).json({
+      res.status(isTimeoutError(err) ? 504 : 500).json({
         error: err instanceof Error ? err.message : "Failed to coach interview answer.",
       });
     }
@@ -514,36 +526,49 @@ ${wrapUntrustedBlock("candidate_code", String(submittedCode || "// Empty"), 6000
 `;
 
       const ai = getGeminiClient();
-      const response = await withTimeoutAndRetry(
-        () =>
-          ai.models.generateContent({
-            model: geminiModel,
-            contents: prompt,
-            config: {
-              systemInstruction: `You are a helpful coding interview mentor giving progressive hints without spoiling the full solution code. ${UNTRUSTED_DATA_SYSTEM_RULE}`,
-              responseMimeType: "application/json",
-              responseSchema: {
-                type: Type.OBJECT,
-                properties: {
-                  hint: { type: Type.STRING },
-                  focusArea: { type: Type.STRING },
-                },
-                required: ["hint", "focusArea"],
-              },
-              maxOutputTokens: 600,
+      const response = await generateContentWithFallback({
+        ai,
+        primaryModel: geminiModel,
+        fallbackModel: fallbackGeminiModel,
+        contents: prompt,
+        thinkingLevel: "LOW",
+        primaryTimeoutMs: 16_000,
+        fallbackTimeoutMs: 18_000,
+        config: {
+          systemInstruction: `You are a helpful coding interview mentor giving progressive, concise hints (1-3 sentences) without spoiling the full solution code. ${UNTRUSTED_DATA_SYSTEM_RULE}`,
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: Type.OBJECT,
+            properties: {
+              hint: { type: Type.STRING },
+              focusArea: { type: Type.STRING },
             },
-          }),
-        { timeoutMs: 20_000, maxRetries: 2 }
-      );
+            required: ["hint", "focusArea"],
+          },
+          maxOutputTokens: 1500,
+        },
+      });
 
       const parsed = parseGeminiJsonSafe<Record<string, unknown>>(response.text ?? "{}", {});
+      const hintText = String(parsed.hint || "").trim().slice(0, 600);
+      if (!hintText) {
+        return res.status(502).json({
+          error: "AI returned an empty coding hint. Please try again.",
+          code: "EMPTY_AI_RESPONSE",
+        });
+      }
+
       res.json({
-        hint: String(parsed.hint || "Consider what data structure gives O(1) lookup or maintains monotonic order.").trim().slice(0, 600),
+        hint: hintText,
         focusArea: String(parsed.focusArea || "Algorithm Strategy").trim().slice(0, 100),
       });
     } catch (err: unknown) {
       console.error("Coding hint error:", err);
-      res.status(500).json({ error: err instanceof Error ? err.message : "Failed to generate coding hint." });
+      const status = isTimeoutError(err) ? 504 : 500;
+      res.status(status).json({
+        error: err instanceof Error ? err.message : "Failed to generate coding hint.",
+        code: status === 504 ? "AI_TIMEOUT" : "CODING_HINT_ERROR",
+      });
     }
   });
 

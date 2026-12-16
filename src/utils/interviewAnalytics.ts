@@ -676,7 +676,7 @@ export function computePlacementReadiness(params: {
       score: consistency,
       weightPercent: 10,
       hasData: hasConsistency,
-      detail: `${streakDays}-day streak · ${recentActivityCount} total practice milestones`,
+      detail: `${streakDays}-day streak, ${recentActivityCount} total practice milestones`,
     },
   ];
 

@@ -783,7 +783,7 @@ export const LiveInterviewView: React.FC<LiveInterviewViewProps> = ({
             evaluation.correctness || '',
           ]
             .filter(Boolean)
-            .join(' · ')
+            .join(', ')
         : '';
 
       const saved = await saveSessionResponse({
@@ -1100,9 +1100,9 @@ export const LiveInterviewView: React.FC<LiveInterviewViewProps> = ({
 
   if (preparingQuestion || !currentQuestion) {
     return (
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-10 text-center space-y-3">
-        <Loader2 className="w-6 h-6 animate-spin text-blue-600 dark:text-blue-400 mx-auto" />
-        <p className="text-sm font-medium text-slate-700 dark:text-slate-200">
+      <div className="bg-surface border border-line rounded-xl p-10 text-center space-y-3">
+        <Loader2 className="w-6 h-6 animate-spin text-accent mx-auto" />
+        <p className="text-sm font-medium text-ink">
           Preparing tailored interview questions...
         </p>
       </div>
@@ -1116,14 +1116,14 @@ export const LiveInterviewView: React.FC<LiveInterviewViewProps> = ({
       </span>
 
       {/* Studio Top Strip */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+      <div className="bg-surface border border-line rounded-xl px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-4">
         <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+          <div className="flex flex-wrap items-center gap-3 text-xs text-muted">
             <span>
-              {mode === 'pro' ? 'Pro Mode' : mode === 'timed_mock' ? 'Timed Full Mock' : 'Demo Mode'} · {personalityLabel} · {difficultyTier} · {category.name}
+              {mode === 'pro' ? 'Pro Mode' : mode === 'timed_mock' ? 'Timed Full Mock' : 'Demo Mode'}, {personalityLabel}, {difficultyTier}, {category.name}
             </span>
             {mode === 'timed_mock' && (
-              <span className="font-semibold text-blue-600 dark:text-blue-400">
+              <span className="font-semibold text-accent">
                 (
                 {currentIndex === 0
                   ? 'Stage 1: HR Intro'
@@ -1133,17 +1133,16 @@ export const LiveInterviewView: React.FC<LiveInterviewViewProps> = ({
                 )
               </span>
             )}
-            <span aria-hidden="true">·</span>
             <span
               className={`inline-flex items-center gap-1 ${
-                isOnline ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'
+                isOnline ? 'text-accent' : 'text-muted'
               }`}
             >
               {isOnline ? <Wifi className="w-3 h-3" /> : <WifiOff className="w-3 h-3" />}
               {isOnline ? 'Online' : 'Offline'}
             </span>
           </div>
-          <h1 className="text-base font-bold text-slate-900 dark:text-white mt-0.5">
+          <h1 className="text-base font-bold text-ink mt-0.5">
             {currentQuestion.isFollowUp
               ? `Follow-up (${currentIndex + 1} of ${questionQueue.length})`
               : `Question ${currentIndex + 1} of ${questionQueue.length}`}
@@ -1152,15 +1151,12 @@ export const LiveInterviewView: React.FC<LiveInterviewViewProps> = ({
 
         <div className="flex flex-wrap items-center gap-4 sm:gap-6">
           {mode === 'timed_mock' && (
-            <div className="text-right font-mono tabular-nums">
-              <p className="text-[10px] uppercase tracking-wide text-slate-500 dark:text-slate-400">
-                Mock Clock
-              </p>
+            <div className="text-right font-mono tabular-nums" title="Mock Clock" aria-label="Mock Clock">
               <span
                 className={`text-sm font-bold ${
                   mockSecondsLeft <= 120
-                    ? 'text-red-600 dark:text-red-400'
-                    : 'text-blue-600 dark:text-blue-400'
+                    ? 'text-ink'
+                    : 'text-accent'
                 }`}
               >
                 {formatTimer(mockSecondsLeft)}
@@ -1168,23 +1164,20 @@ export const LiveInterviewView: React.FC<LiveInterviewViewProps> = ({
             </div>
           )}
 
-          <div className="text-right font-mono tabular-nums">
-            <p className="text-[10px] uppercase tracking-wide text-slate-500 dark:text-slate-400">
-              Question Timer
-            </p>
+          <div className="text-right font-mono tabular-nums" title="Question Timer" aria-label="Question Timer">
             <div className="flex items-center gap-1.5 justify-end">
               <Clock
                 className={`w-3.5 h-3.5 ${
                   timer.secondsLeft <= 15 && phase === 'recording'
-                    ? 'text-red-600 dark:text-red-400'
-                    : 'text-slate-400'
+                    ? 'text-accent'
+                    : 'text-muted'
                 }`}
               />
               <span
                 className={`text-base font-semibold ${
                   timer.secondsLeft <= 15 && phase === 'recording'
-                    ? 'text-red-600 dark:text-red-400'
-                    : 'text-slate-900 dark:text-white'
+                    ? 'text-accent'
+                    : 'text-ink'
                 }`}
               >
                 {formatTimer(timer.secondsLeft)}
@@ -1192,11 +1185,8 @@ export const LiveInterviewView: React.FC<LiveInterviewViewProps> = ({
             </div>
           </div>
 
-          <div className="text-right font-mono tabular-nums">
-            <p className="text-[10px] uppercase tracking-wide text-slate-500 dark:text-slate-400">
-              Answer Time
-            </p>
-            <span className="text-base font-semibold text-blue-600 dark:text-blue-300">
+          <div className="text-right font-mono tabular-nums" title="Answer Time" aria-label="Answer Time">
+            <span className="text-base font-semibold text-accent">
               {formatTimer(timer.elapsedSec)}
             </span>
           </div>
@@ -1204,7 +1194,7 @@ export const LiveInterviewView: React.FC<LiveInterviewViewProps> = ({
           <button
             type="button"
             onClick={handleConfirmExit}
-            className="px-3.5 py-2 min-h-[40px] text-xs font-medium text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+            className="px-3.5 py-2 min-h-[40px] text-xs font-medium text-ink bg-canvas border border-line rounded-lg hover:border-accent/50 cursor-pointer"
           >
             Exit Session
           </button>
@@ -1221,18 +1211,18 @@ export const LiveInterviewView: React.FC<LiveInterviewViewProps> = ({
             key={q.id}
             className={`h-1.5 rounded-full transition-colors ${
               idx < currentIndex
-                ? 'bg-emerald-500'
+                ? 'bg-accent'
                 : idx === currentIndex
-                ? 'bg-blue-500'
-                : 'bg-slate-200 dark:bg-slate-800'
+                ? 'bg-accent/60'
+                : 'bg-line'
             }`}
           />
         ))}
       </div>
 
       {mode === 'timed_mock' && mockSecondsLeft === 0 && (
-        <div className="p-3.5 rounded-lg bg-amber-50 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-800 text-xs text-amber-800 dark:text-amber-200 flex items-start gap-2.5">
-          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
+        <div className="p-3.5 rounded-lg bg-surface border border-ink/40 text-xs text-ink flex items-start gap-2.5">
+          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-accent" />
           <span>
             {targetDurationMin}-minute Timed Full Mock clock has elapsed. Finish evaluating your current answer or view your combined report.
           </span>
@@ -1240,16 +1230,16 @@ export const LiveInterviewView: React.FC<LiveInterviewViewProps> = ({
       )}
 
       {mediaWarning && (
-        <div className="p-3.5 rounded-lg bg-amber-50 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-800 text-xs text-amber-800 dark:text-amber-200 flex flex-wrap items-center justify-between gap-3">
+        <div className="p-3.5 rounded-lg bg-surface border border-ink/40 text-xs text-ink flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-start gap-2.5">
-            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
+            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-accent" />
             <span>{mediaWarning}</span>
           </div>
           {(enableCamera || enableMic) && (
             <button
               type="button"
               onClick={retryDevices}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-amber-900 dark:text-amber-100 bg-amber-100 dark:bg-amber-900/60 border border-amber-300 dark:border-amber-700 rounded-lg hover:bg-amber-200 dark:hover:bg-amber-900 cursor-pointer shrink-0"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-ink bg-canvas border border-line rounded-lg hover:border-accent/50 cursor-pointer shrink-0"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               Retry Permissions
@@ -1259,13 +1249,13 @@ export const LiveInterviewView: React.FC<LiveInterviewViewProps> = ({
       )}
 
       {speechRec.speechNotice && (
-        <div className="p-3 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-300">
+        <div className="p-3 rounded-lg bg-surface border border-line text-xs text-muted">
           {speechRec.speechNotice}
         </div>
       )}
 
       {!isFirebaseAuthenticated && !errorBanner && (
-        <div className="p-3.5 rounded-lg bg-blue-50 dark:bg-blue-950/50 border border-blue-200 dark:border-blue-800/80 text-xs text-blue-800 dark:text-blue-200 flex flex-wrap items-center justify-between gap-3">
+        <div className="p-3.5 rounded-lg bg-accent/10 border border-accent/40 text-xs text-ink flex flex-wrap items-center justify-between gap-3">
           <span>
             Local Practice Mode active — catalog answers use an offline keyword rubric. Sign in with Google to unlock Gemini transcription and AI grading.
           </span>
@@ -1274,7 +1264,7 @@ export const LiveInterviewView: React.FC<LiveInterviewViewProps> = ({
               type="button"
               onClick={onGoogleSignIn}
               disabled={signingIn}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-500 disabled:opacity-60 cursor-pointer shrink-0"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-on-accent bg-accent rounded-lg hover:opacity-90 disabled:opacity-60 cursor-pointer shrink-0"
             >
               <LogIn className="w-3.5 h-3.5" />
               <span>{signingIn ? 'Signing in...' : 'Sign in with Google'}</span>
@@ -1284,9 +1274,9 @@ export const LiveInterviewView: React.FC<LiveInterviewViewProps> = ({
       )}
 
       {errorBanner && (
-        <div className="p-3.5 rounded-lg bg-red-50 dark:bg-red-950/60 border border-red-300 dark:border-red-800 text-xs text-red-700 dark:text-red-200 flex flex-wrap items-center justify-between gap-3">
+        <div className="p-3.5 rounded-lg bg-surface border border-ink/40 text-xs text-ink flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-start gap-2.5">
-            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-red-600 dark:text-red-400" />
+            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-ink" />
             <span>{errorBanner}</span>
           </div>
           <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -1295,7 +1285,7 @@ export const LiveInterviewView: React.FC<LiveInterviewViewProps> = ({
                 type="button"
                 onClick={onGoogleSignIn}
                 disabled={signingIn}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-500 disabled:opacity-60 cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-on-accent bg-accent rounded-lg hover:opacity-90 disabled:opacity-60 cursor-pointer"
               >
                 <LogIn className="w-3.5 h-3.5" />
                 <span>{signingIn ? 'Signing in...' : 'Sign in with Google'}</span>
@@ -1305,7 +1295,7 @@ export const LiveInterviewView: React.FC<LiveInterviewViewProps> = ({
               <button
                 type="button"
                 onClick={() => handleEvaluateAnswer()}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-red-700 rounded-lg hover:bg-red-600 cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-on-accent bg-accent rounded-lg hover:opacity-90 cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 Retry
@@ -1337,25 +1327,25 @@ export const LiveInterviewView: React.FC<LiveInterviewViewProps> = ({
           />
 
           {isCodingQuestion && (
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 sm:p-6 space-y-4">
+            <div className="bg-surface border border-line rounded-xl p-5 sm:p-6 space-y-4">
               {(currentQuestion.sampleInput ||
                 (currentQuestion.testCases && currentQuestion.testCases.length > 0)) && (
-                <div className="space-y-3 pb-3 border-b border-slate-200 dark:border-slate-800">
+                <div className="space-y-3 pb-3 border-b border-line">
                   {currentQuestion.sampleInput && (
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                      <div className="p-3 rounded-lg bg-slate-50 dark:bg-[#060B16] border border-slate-200 dark:border-slate-800">
-                        <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">
+                      <div className="p-3 rounded-lg bg-canvas border border-line">
+                        <p className="text-[11px] font-semibold text-muted mb-1">
                           Sample Input
                         </p>
-                        <code className="font-mono text-slate-800 dark:text-slate-200 break-all">
+                        <code className="font-mono text-ink break-all">
                           {currentQuestion.sampleInput}
                         </code>
                       </div>
-                      <div className="p-3 rounded-lg bg-slate-50 dark:bg-[#060B16] border border-slate-200 dark:border-slate-800">
-                        <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">
+                      <div className="p-3 rounded-lg bg-canvas border border-line">
+                        <p className="text-[11px] font-semibold text-muted mb-1">
                           Expected Output
                         </p>
-                        <code className="font-mono text-emerald-700 dark:text-emerald-300 break-all">
+                        <code className="font-mono text-accent break-all">
                           {currentQuestion.sampleOutput}
                         </code>
                       </div>
@@ -1364,24 +1354,24 @@ export const LiveInterviewView: React.FC<LiveInterviewViewProps> = ({
 
                   {currentQuestion.testCases && currentQuestion.testCases.length > 0 && (
                     <div className="space-y-1.5">
-                      <p className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                      <p className="text-xs font-semibold text-ink">
                         Reference Test Cases
                       </p>
                       <div className="grid grid-cols-1 gap-2">
                         {currentQuestion.testCases.map((tc, i) => (
                           <div
                             key={i}
-                            className="p-2.5 rounded-lg bg-slate-50 dark:bg-[#162033] border border-slate-200 dark:border-slate-800 text-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5"
+                            className="p-2.5 rounded-lg bg-canvas border border-line text-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5"
                           >
-                            <div className="font-mono text-[11px] text-slate-800 dark:text-slate-200 break-all">
-                              <span className="text-slate-500 dark:text-slate-400">In:</span> {tc.input}{' '}
-                              <span className="text-slate-400 dark:text-slate-500">→</span>{' '}
-                              <span className="text-emerald-700 dark:text-emerald-300">
+                            <div className="font-mono text-[11px] text-ink break-all">
+                              <span className="text-muted">In:</span> {tc.input}{' '}
+                              <span className="text-muted">→</span>{' '}
+                              <span className="text-accent">
                                 {tc.expectedOutput}
                               </span>
                             </div>
                             {tc.explanation && (
-                              <span className="text-[11px] text-slate-500 dark:text-slate-400 shrink-0">
+                              <span className="text-[11px] text-muted shrink-0">
                                 {tc.explanation}
                               </span>
                             )}
@@ -1395,10 +1385,10 @@ export const LiveInterviewView: React.FC<LiveInterviewViewProps> = ({
 
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+                  <h3 className="text-sm font-semibold text-ink">
                     Code Solution Editor
                   </h3>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                  <p className="text-xs text-muted">
                     AI code review only — code is never executed on the server.
                   </p>
                 </div>
@@ -1407,7 +1397,7 @@ export const LiveInterviewView: React.FC<LiveInterviewViewProps> = ({
                     type="button"
                     disabled={phase === 'evaluating' || phase === 'evaluated'}
                     onClick={() => setSubmittedCode(currentQuestion.starterCode?.[codeLanguage] || '')}
-                    className="px-3 py-1.5 min-h-[36px] text-xs font-medium text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-[#162033] border border-slate-300 dark:border-slate-700 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800 disabled:opacity-50 cursor-pointer"
+                    className="px-3 py-1.5 min-h-[36px] text-xs font-medium text-ink bg-canvas border border-line rounded-lg hover:border-accent/50 disabled:opacity-50 cursor-pointer"
                   >
                     Reset Code
                   </button>
@@ -1423,7 +1413,7 @@ export const LiveInterviewView: React.FC<LiveInterviewViewProps> = ({
                         setSubmittedCode(currentQuestion.starterCode?.[nextLang] || '');
                       }
                     }}
-                    className="px-3 py-1.5 min-h-[36px] text-xs font-medium border border-slate-300 dark:border-slate-700 rounded-lg bg-slate-100 dark:bg-[#162033] text-slate-900 dark:text-slate-100 focus:border-blue-500 focus:outline-none"
+                    className="px-3 py-1.5 min-h-[36px] text-xs font-medium border border-line rounded-lg bg-canvas text-ink focus:border-accent focus:outline-none"
                   >
                     {(Object.keys(CODING_LANGUAGE_LABELS) as CodingLanguage[]).map((langKey) => (
                       <option key={langKey} value={langKey}>
@@ -1442,15 +1432,15 @@ export const LiveInterviewView: React.FC<LiveInterviewViewProps> = ({
             </div>
           )}
 
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 sm:p-6 space-y-3.5">
+          <div className="bg-surface border border-line rounded-xl p-5 sm:p-6 space-y-3.5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+                <h3 className="text-sm font-semibold text-ink">
                   {isCodingQuestion
                     ? 'Approach & Complexity Explanation (Optional)'
                     : 'Captured Response Transcript'}
                 </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
+                <p className="text-xs text-muted">
                   Source:{' '}
                   {transcriptSource === 'gemini_audio'
                     ? 'Gemini Audio Transcription'
@@ -1461,7 +1451,7 @@ export const LiveInterviewView: React.FC<LiveInterviewViewProps> = ({
                     : 'Waiting for response'}
                 </p>
               </div>
-              <span className="text-xs font-mono tabular-nums text-slate-500 dark:text-slate-400">
+              <span className="text-xs font-mono tabular-nums text-muted">
                 {transcript.trim().split(/\s+/).filter(Boolean).length} words
               </span>
             </div>
@@ -1489,27 +1479,27 @@ export const LiveInterviewView: React.FC<LiveInterviewViewProps> = ({
                   ? 'Speak or type your algorithm walkthrough, time/space complexity, and edge cases.'
                   : 'Click Start Recording to speak your answer, or type/edit your response here if microphone access is unavailable.'
               }
-              className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#162033] px-3.5 py-2.5 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-blue-500 focus:outline-none disabled:opacity-80"
+              className="w-full rounded-lg border border-line bg-canvas px-3.5 py-2.5 text-sm text-ink placeholder:text-muted focus:border-accent focus:outline-none disabled:opacity-80"
             />
 
             <div className="flex flex-wrap items-center gap-5">
-              <label className="inline-flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300 cursor-pointer">
+              <label className="inline-flex items-center gap-2 text-xs text-ink cursor-pointer">
                 <input
                   type="checkbox"
                   checked={autoSubmitOnExpire}
                   onChange={(e) => setAutoSubmitOnExpire(e.target.checked)}
-                  className="rounded border-slate-400 dark:border-slate-600 text-blue-600 focus:ring-blue-500"
+                  className="rounded border-line accent-accent"
                 />
                 <span>Auto-submit when timer expires</span>
               </label>
 
               {hasAudioTrack && (
-                <label className="inline-flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300 cursor-pointer">
+                <label className="inline-flex items-center gap-2 text-xs text-ink cursor-pointer">
                   <input
                     type="checkbox"
                     checked={autoVoiceMode}
                     onChange={(e) => setAutoVoiceMode(e.target.checked)}
-                    className="rounded border-slate-400 dark:border-slate-600 text-blue-600 focus:ring-blue-500"
+                    className="rounded border-line accent-accent"
                   />
                   <span>Auto Voice Conversation</span>
                 </label>
@@ -1525,7 +1515,7 @@ export const LiveInterviewView: React.FC<LiveInterviewViewProps> = ({
                       onClick={handleStartRecording}
                       disabled={!hasAudioTrack}
                       title={!hasAudioTrack ? 'Microphone unavailable — type your answer instead' : undefined}
-                      className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] text-sm font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-500 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                      className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] text-sm font-semibold text-on-accent bg-accent rounded-lg hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                     >
                       <Mic className="w-4 h-4" />
                       <span>Start Recording</span>
@@ -1535,7 +1525,7 @@ export const LiveInterviewView: React.FC<LiveInterviewViewProps> = ({
                       <button
                         type="button"
                         onClick={() => handleEvaluateAnswer()}
-                        className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] text-sm font-medium text-slate-800 dark:text-slate-100 bg-slate-100 dark:bg-[#162033] border border-slate-300 dark:border-slate-700 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800 cursor-pointer"
+                        className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] text-sm font-medium text-ink bg-canvas border border-line rounded-lg hover:border-accent/50 cursor-pointer"
                       >
                         {isCodingQuestion ? 'Submit Code for AI Review' : 'Evaluate Typed Answer'}
                       </button>
@@ -1546,7 +1536,7 @@ export const LiveInterviewView: React.FC<LiveInterviewViewProps> = ({
                     type="button"
                     onClick={handleSkipQuestion}
                     disabled={finalizing}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[40px] text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg disabled:opacity-50 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[40px] text-xs font-medium text-muted hover:text-ink hover:bg-canvas rounded-lg disabled:opacity-50 cursor-pointer"
                   >
                     <SkipForward className="w-3.5 h-3.5" />
                     <span>Skip question</span>
@@ -1559,7 +1549,7 @@ export const LiveInterviewView: React.FC<LiveInterviewViewProps> = ({
                   <button
                     type="button"
                     onClick={() => handleStopRecording(false)}
-                    className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] text-sm font-semibold text-white bg-red-600 rounded-lg hover:bg-red-500 cursor-pointer"
+                    className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] text-sm font-semibold text-on-accent bg-accent rounded-lg hover:opacity-90 cursor-pointer"
                   >
                     <Square className="w-4 h-4" />
                     <span>Stop &amp; Transcribe</span>
@@ -1567,16 +1557,16 @@ export const LiveInterviewView: React.FC<LiveInterviewViewProps> = ({
                   <button
                     type="button"
                     onClick={handlePauseToggle}
-                    className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] text-sm font-medium text-slate-800 dark:text-slate-100 bg-slate-100 dark:bg-[#162033] border border-slate-300 dark:border-slate-700 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800 cursor-pointer"
+                    className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] text-sm font-medium text-ink bg-canvas border border-line rounded-lg hover:border-accent/50 cursor-pointer"
                   >
                     {timer.isPaused ? (
                       <>
-                        <Play className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                        <Play className="w-4 h-4 text-accent" />
                         <span>Resume</span>
                       </>
                     ) : (
                       <>
-                        <Pause className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+                        <Pause className="w-4 h-4 text-muted" />
                         <span>Pause</span>
                       </>
                     )}
@@ -1585,8 +1575,8 @@ export const LiveInterviewView: React.FC<LiveInterviewViewProps> = ({
               )}
 
               {phase === 'transcribing' && (
-                <div className="inline-flex items-center gap-2 text-sm font-medium text-slate-700 dark:text-slate-200 py-2">
-                  <Loader2 className="w-4 h-4 animate-spin text-blue-600 dark:text-blue-400" />
+                <div className="inline-flex items-center gap-2 text-sm font-medium text-ink py-2">
+                  <Loader2 className="w-4 h-4 animate-spin text-accent" />
                   <span>Transcribing recorded audio with Gemini...</span>
                 </div>
               )}
@@ -1597,7 +1587,7 @@ export const LiveInterviewView: React.FC<LiveInterviewViewProps> = ({
                     <button
                       type="button"
                       onClick={() => handleEvaluateAnswer()}
-                      className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] text-sm font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-500 cursor-pointer"
+                      className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] text-sm font-semibold text-on-accent bg-accent rounded-lg hover:opacity-90 cursor-pointer"
                     >
                       <CheckCircle2 className="w-4 h-4" />
                       <span>Evaluate &amp; Save Answer</span>
@@ -1607,7 +1597,7 @@ export const LiveInterviewView: React.FC<LiveInterviewViewProps> = ({
                       onClick={handleStartRecording}
                       disabled={!hasAudioTrack}
                       title={!hasAudioTrack ? 'Microphone unavailable — type your answer instead' : undefined}
-                      className="px-3.5 py-2 min-h-[44px] text-xs font-medium text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                      className="px-3.5 py-2 min-h-[44px] text-xs font-medium text-ink bg-canvas border border-line rounded-lg hover:border-accent/50 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                     >
                       Re-record Answer
                     </button>
@@ -1617,7 +1607,7 @@ export const LiveInterviewView: React.FC<LiveInterviewViewProps> = ({
                     type="button"
                     onClick={handleSkipQuestion}
                     disabled={finalizing}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[40px] text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg disabled:opacity-50 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[40px] text-xs font-medium text-muted hover:text-ink hover:bg-canvas rounded-lg disabled:opacity-50 cursor-pointer"
                   >
                     <SkipForward className="w-3.5 h-3.5" />
                     <span>Skip question</span>
@@ -1626,8 +1616,8 @@ export const LiveInterviewView: React.FC<LiveInterviewViewProps> = ({
               )}
 
               {phase === 'evaluating' && (
-                <div className="inline-flex items-center gap-2 text-sm font-medium text-slate-700 dark:text-slate-200 py-2">
-                  <Loader2 className="w-4 h-4 animate-spin text-blue-600 dark:text-blue-400" />
+                <div className="inline-flex items-center gap-2 text-sm font-medium text-ink py-2">
+                  <Loader2 className="w-4 h-4 animate-spin text-accent" />
                   <span>Analyzing relevance, keywords, and measured telemetry...</span>
                 </div>
               )}
@@ -1638,7 +1628,7 @@ export const LiveInterviewView: React.FC<LiveInterviewViewProps> = ({
                     type="button"
                     onClick={handleNextOrFinish}
                     disabled={finalizing}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 min-h-[44px] text-sm font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-500 disabled:opacity-60 cursor-pointer"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 min-h-[44px] text-sm font-semibold text-on-accent bg-accent rounded-lg hover:opacity-90 disabled:opacity-60 cursor-pointer"
                   >
                     {finalizing ? (
                       <>
@@ -1667,9 +1657,9 @@ export const LiveInterviewView: React.FC<LiveInterviewViewProps> = ({
                       type="button"
                       onClick={handleDownloadCodingPdf}
                       disabled={exportingCodingPdf}
-                      className="inline-flex items-center gap-1.5 px-4 py-2.5 min-h-[44px] text-xs font-semibold text-slate-800 dark:text-slate-100 bg-slate-100 dark:bg-[#162033] border border-slate-300 dark:border-slate-700 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800 disabled:opacity-60 cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-4 py-2.5 min-h-[44px] text-xs font-semibold text-ink bg-canvas border border-line rounded-lg hover:border-accent/50 disabled:opacity-60 cursor-pointer"
                     >
-                      <Download className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
+                      <Download className="w-3.5 h-3.5 text-accent" />
                       <span>{exportingCodingPdf ? 'Exporting PDF...' : 'Download Coding Report'}</span>
                     </button>
                   )}

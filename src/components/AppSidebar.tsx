@@ -31,12 +31,12 @@ interface AppSidebarProps<T extends string> {
 }
 
 const AVATAR_COLOR_MAP: Record<string, string> = {
-  'avatar:blue': 'bg-blue-600 text-white',
-  'avatar:emerald': 'bg-emerald-600 text-white',
-  'avatar:violet': 'bg-violet-600 text-white',
-  'avatar:amber': 'bg-amber-600 text-white',
-  'avatar:rose': 'bg-rose-600 text-white',
-  'avatar:slate': 'bg-slate-700 text-white',
+  'avatar:blue': 'bg-accent text-on-accent',
+  'avatar:emerald': 'bg-accent/85 text-on-accent',
+  'avatar:violet': 'bg-ink text-surface',
+  'avatar:amber': 'bg-muted text-surface',
+  'avatar:rose': 'bg-accent/15 text-accent border border-accent/40',
+  'avatar:slate': 'bg-canvas text-ink border border-line',
 };
 
 function getInitials(name: string): string {
@@ -67,45 +67,36 @@ export function AppSidebar<T extends string>({
       : [{ title: 'Navigation', items: navItems }];
 
   const firstNavId = groupsToRender[0]?.items[0]?.id ?? navItems[0]?.id;
-  const avatarBg = AVATAR_COLOR_MAP[profile.avatarUrl || 'avatar:blue'] || 'bg-blue-600 text-white';
+  const avatarBg = AVATAR_COLOR_MAP[profile.avatarUrl || 'avatar:blue'] || 'bg-accent text-on-accent';
   const initials = getInitials(profile.displayName);
 
   const renderNavList = (mobile: boolean) => (
-    <nav className="flex-1 px-3 py-4 space-y-4 overflow-y-auto">
-      {groupsToRender.map((group) => (
-        <div key={group.title} className="space-y-1">
-          {navGroups && navGroups.length > 0 && (
-            <p className="px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-1">
-              {group.title}
-            </p>
-          )}
-          {group.items.map((item) => {
-            const active = isNavItemActive(item.id);
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => onNavigate(item.id)}
-                className={`w-full flex items-center gap-3 px-3 ${
-                  mobile ? 'py-2.5 min-h-[44px]' : 'py-2 min-h-[40px]'
-                } text-sm font-medium rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
-                  active
-                    ? 'bg-blue-600 text-white'
-                    : 'text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/80'
-                }`}
-              >
-                {item.icon}
-                <span className="truncate">{item.label}</span>
-              </button>
-            );
-          })}
-        </div>
-      ))}
+    <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
+      {groupsToRender.flatMap((group) => group.items).map((item) => {
+        const active = isNavItemActive(item.id);
+        return (
+          <button
+            key={item.id}
+            type="button"
+            onClick={() => onNavigate(item.id)}
+            className={`w-full flex items-center gap-3 px-3 ${
+              mobile ? 'py-2.5 min-h-[44px]' : 'py-2 min-h-[40px]'
+            } text-sm font-medium rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
+              active
+                ? 'bg-accent text-on-accent'
+                : 'text-muted hover:text-ink hover:bg-canvas'
+            }`}
+          >
+            {item.icon}
+            <span className="truncate">{item.label}</span>
+          </button>
+        );
+      })}
     </nav>
   );
 
   const renderAccountFooter = (mobile: boolean) => (
-    <div className="p-4 border-t border-slate-200 dark:border-slate-800 space-y-2.5">
+    <div className="p-4 border-t border-line space-y-2.5">
       <div className="px-1.5 flex items-center gap-2.5">
         <div
           className={`w-9 h-9 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 ${avatarBg}`}
@@ -114,17 +105,14 @@ export function AppSidebar<T extends string>({
           {initials}
         </div>
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">
+          <p className="text-sm font-semibold text-ink truncate">
             {profile.displayName}
-          </p>
-          <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate tabular-nums">
-            L{profile.level || 1} · {profile.xp || 0} XP · {profile.targetRole}
           </p>
         </div>
       </div>
 
       {!isFirebaseAuthenticated && (
-        <p className="px-1.5 text-[11px] text-amber-600 dark:text-amber-400">
+        <p className="px-1.5 text-[11px] text-muted">
           Local Practice Mode (AI locked)
         </p>
       )}
@@ -134,9 +122,9 @@ export function AppSidebar<T extends string>({
           type="button"
           onClick={onGoogleSignIn}
           disabled={signingIn}
-          className={`w-full flex items-center justify-center gap-2 px-3 ${
+          className={`w-full flex items-center justify-center gap-1.5 px-3 ${
             mobile ? 'min-h-[44px]' : 'min-h-[38px]'
-          } text-xs font-semibold text-white bg-blue-600 hover:bg-blue-500 rounded-lg transition-colors disabled:opacity-60 cursor-pointer whitespace-nowrap`}
+          } text-xs font-semibold text-on-accent bg-accent hover:opacity-90 rounded-lg transition-opacity disabled:opacity-60 cursor-pointer whitespace-nowrap`}
         >
           <LogIn className="w-3.5 h-3.5" />
           <span>{signingIn ? 'Signing in...' : 'Sign in with Google'}</span>
@@ -150,16 +138,16 @@ export function AppSidebar<T extends string>({
             onClick={onToggleTheme}
             className={`flex-1 flex items-center justify-center gap-1.5 px-2.5 ${
               mobile ? 'min-h-[44px]' : 'min-h-[38px]'
-            } text-xs font-medium text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-800 rounded-lg transition-colors cursor-pointer whitespace-nowrap`}
+            } text-xs font-medium text-ink bg-canvas border border-line hover:border-accent/50 rounded-lg transition-colors cursor-pointer whitespace-nowrap`}
           >
             {theme === 'dark' ? (
               <>
-                <Sun className="w-3.5 h-3.5 text-amber-500" />
+                {mobile && <Sun className="w-3.5 h-3.5 text-accent" />}
                 <span>{dict.lightMode}</span>
               </>
             ) : (
               <>
-                <Moon className="w-3.5 h-3.5 text-blue-600" />
+                {mobile && <Moon className="w-3.5 h-3.5 text-accent" />}
                 <span>{dict.darkMode}</span>
               </>
             )}
@@ -173,7 +161,7 @@ export function AppSidebar<T extends string>({
             onToggleTheme ? 'flex-1 justify-center' : 'w-full'
           } flex items-center gap-1.5 px-3 ${
             mobile ? 'min-h-[44px]' : 'min-h-[38px]'
-          } text-xs font-medium text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors cursor-pointer whitespace-nowrap`}
+          } text-xs font-medium text-muted hover:text-ink hover:bg-canvas rounded-lg transition-colors cursor-pointer whitespace-nowrap`}
         >
           <LogOut className="w-3.5 h-3.5" />
           <span>{dict.signOut}</span>
@@ -184,12 +172,12 @@ export function AppSidebar<T extends string>({
 
   return (
     <>
-      <aside className="hidden lg:flex lg:w-[252px] lg:flex-col lg:fixed lg:inset-y-0 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 print:hidden">
-        <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+      <aside className="hidden lg:flex lg:w-[252px] lg:flex-col lg:fixed lg:inset-y-0 bg-surface border-r border-line print:hidden">
+        <div className="px-6 py-4 border-b border-line flex items-center justify-between">
           <button
             type="button"
             onClick={() => firstNavId && onNavigate(firstNavId)}
-            className="text-lg font-bold tracking-tight text-slate-900 dark:text-white font-display whitespace-nowrap cursor-pointer hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+            className="text-lg font-bold tracking-tight text-ink font-display whitespace-nowrap cursor-pointer hover:text-accent transition-colors"
           >
             {dict.appName}
           </button>
@@ -201,18 +189,18 @@ export function AppSidebar<T extends string>({
 
       {mobileMenuOpen && (
         <div
-          className="fixed inset-0 z-50 lg:hidden bg-slate-950/70 flex print:hidden"
+          className="fixed inset-0 z-50 lg:hidden bg-ink/50 flex print:hidden"
           onClick={onCloseMobileMenu}
         >
           <div
-            className="w-72 max-w-[85vw] bg-white dark:bg-slate-900 h-full border-r border-slate-200 dark:border-slate-800 flex flex-col"
+            className="w-72 max-w-[85vw] bg-surface h-full border-r border-line flex flex-col"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+            <div className="px-5 py-4 border-b border-line flex items-center justify-between">
               <button
                 type="button"
                 onClick={() => firstNavId && onNavigate(firstNavId)}
-                className="text-base font-bold font-display text-slate-900 dark:text-white cursor-pointer"
+                className="text-base font-bold font-display text-ink cursor-pointer"
               >
                 {dict.appName}
               </button>
@@ -220,7 +208,7 @@ export function AppSidebar<T extends string>({
                 type="button"
                 aria-label="Close menu"
                 onClick={onCloseMobileMenu}
-                className="p-2 min-h-[44px] min-w-[44px] flex items-center justify-center text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                className="p-2 min-h-[44px] min-w-[44px] flex items-center justify-center text-muted hover:text-ink rounded-lg hover:bg-canvas cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>

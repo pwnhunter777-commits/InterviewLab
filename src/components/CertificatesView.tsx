@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { AlertCircle, Award, CheckCircle2, FileDown, Loader2, Search } from 'lucide-react';
+import { AlertCircle, Award, FileDown, Search } from 'lucide-react';
 import {
   CareerRoadmap,
   CertificateRecord,
@@ -38,10 +38,9 @@ export const CertificatesView: React.FC<CertificatesViewProps> = ({
   resumeAnalyses,
   roadmaps,
   certificates,
-  onIssueCertificate,
-  onNotify,
+  onIssueCertificate: _onIssueCertificate,
+  onNotify: _onNotify,
 }) => {
-  const [issuingKey, setIssuingKey] = useState<string | null>(null);
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [verifyInput, setVerifyInput] = useState('');
@@ -74,21 +73,6 @@ export const CertificatesView: React.FC<CertificatesViewProps> = ({
     [certificates, verifyInput]
   );
 
-  const handleIssue = async (milestoneKey: string, programName: string, score: number) => {
-    setError(null);
-    setIssuingKey(milestoneKey);
-    try {
-      const issued = await onIssueCertificate({ milestoneKey, programName, score });
-      if (issued) {
-        onNotify?.(`Issued practice certificate: ${issued.id}`);
-      }
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to issue certificate.');
-    } finally {
-      setIssuingKey(null);
-    }
-  };
-
   const handleDownload = async (cert: CertificateRecord) => {
     setError(null);
     setDownloadingId(cert.id);
@@ -104,29 +88,21 @@ export const CertificatesView: React.FC<CertificatesViewProps> = ({
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-bold text-slate-900 dark:text-slate-100">
+        <h1 className="text-xl font-bold text-ink">
           Practice Completion Certificates
         </h1>
-        <p className="text-sm text-slate-600 dark:text-slate-400 mt-0.5">
-          Earn downloadable PDF certificates for completing verified preparation milestones inside InterviewLab.
-        </p>
-      </div>
-
-      <div className="p-4 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-400">
-        <strong className="text-slate-800 dark:text-slate-200">Practice Credential Notice:</strong>{' '}
-        InterviewLab certificates record self-paced preparation milestones with deterministic verification IDs and are not accredited academic degrees or job guarantees.
       </div>
 
       {error && (
-        <div className="p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-xs text-rose-800 dark:text-rose-200 flex items-center justify-between gap-3">
+        <div className="p-3.5 rounded-xl bg-canvas border border-line text-xs text-ink flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <AlertCircle className="w-4 h-4 shrink-0" />
+            <AlertCircle className="w-4 h-4 shrink-0 text-accent" />
             <span>{error}</span>
           </div>
           <button
             type="button"
             onClick={() => setError(null)}
-            className="font-semibold hover:underline cursor-pointer shrink-0"
+            className="font-semibold text-accent hover:underline cursor-pointer shrink-0"
           >
             Dismiss
           </button>
@@ -136,78 +112,29 @@ export const CertificatesView: React.FC<CertificatesViewProps> = ({
       {/* Eligible Milestones */}
       <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {CERTIFICATE_MILESTONES.map((m) => {
-          const existing = certificates.find((c) => c.milestoneKey === m.milestoneKey);
-          const eligible = m.isEligible(ctx);
           const score = m.computeScore(ctx);
 
           return (
             <div
               key={m.milestoneKey}
-              className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 flex flex-col justify-between gap-4"
+              className="bg-surface border border-line rounded-xl p-5 flex flex-col justify-between gap-4"
             >
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 dark:text-blue-400">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-accent">
                     <Award className="w-4 h-4" />
                     Milestone Program
                   </span>
-                  <span className="text-xs font-mono tabular-nums text-slate-500 dark:text-slate-400">
+                  <span className="text-xs font-mono tabular-nums text-muted">
                     Score: {score}/100
                   </span>
                 </div>
-                <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                <h2 className="text-sm font-bold text-ink">
                   {m.programName}
                 </h2>
-                <p className="text-xs text-slate-600 dark:text-slate-400">
+                <p className="text-xs text-muted">
                   Requirement: {m.requirementLabel}
                 </p>
-              </div>
-
-              <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-200 dark:border-slate-800">
-                {existing ? (
-                  <>
-                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-                      <CheckCircle2 className="w-3.5 h-3.5" />
-                      Issued ({existing.completionDate})
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => handleDownload(existing)}
-                      disabled={downloadingId === existing.id}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[38px] text-xs font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-500 disabled:opacity-50 cursor-pointer"
-                    >
-                      {downloadingId === existing.id ? (
-                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                      ) : (
-                        <FileDown className="w-3.5 h-3.5" />
-                      )}
-                      <span>Download PDF</span>
-                    </button>
-                  </>
-                ) : eligible ? (
-                  <>
-                    <span className="text-xs font-medium text-emerald-600 dark:text-emerald-400">
-                      Eligible to claim
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => handleIssue(m.milestoneKey, m.programName, score)}
-                      disabled={issuingKey === m.milestoneKey}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[38px] text-xs font-semibold text-white bg-emerald-600 rounded-lg hover:bg-emerald-500 disabled:opacity-50 cursor-pointer"
-                    >
-                      {issuingKey === m.milestoneKey ? (
-                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                      ) : (
-                        <Award className="w-3.5 h-3.5" />
-                      )}
-                      <span>Issue Certificate</span>
-                    </button>
-                  </>
-                ) : (
-                  <span className="text-xs text-slate-500 dark:text-slate-400">
-                    Complete milestone requirement to unlock
-                  </span>
-                )}
               </div>
             </div>
           );
@@ -216,13 +143,13 @@ export const CertificatesView: React.FC<CertificatesViewProps> = ({
 
       {/* Issued Certificates & Verification Lookup */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-7 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 sm:p-6 space-y-4">
-          <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+        <div className="lg:col-span-7 bg-surface border border-line rounded-xl p-5 sm:p-6 space-y-4">
+          <h2 className="text-base font-semibold text-ink">
             Your Issued Certificates ({certificates.length})
           </h2>
 
           {certificates.length === 0 ? (
-            <p className="text-xs text-slate-500 dark:text-slate-400 py-4">
+            <p className="text-xs text-muted py-4">
               No certificates issued yet. Claim any unlocked milestone card above.
             </p>
           ) : (
@@ -232,24 +159,24 @@ export const CertificatesView: React.FC<CertificatesViewProps> = ({
                 return (
                   <div
                     key={cert.id}
-                    className="p-4 rounded-lg bg-slate-50 dark:bg-[#162033] border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3"
+                    className="p-4 rounded-lg bg-canvas border border-line flex flex-wrap items-center justify-between gap-3"
                   >
                     <div className="space-y-1 min-w-0">
-                      <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                      <p className="text-sm font-semibold text-ink">
                         {cert.programName}
                       </p>
-                      <p className="text-xs font-mono text-slate-600 dark:text-slate-400 break-all">
-                        ID: {cert.id} · Code: {checksum}
+                      <p className="text-xs font-mono text-muted break-all">
+                        ID: {cert.id}, Code: {checksum}
                       </p>
-                      <p className="text-xs text-slate-500 dark:text-slate-400">
-                        {cert.studentName} · Score {cert.score}/100 · {cert.completionDate}
+                      <p className="text-xs text-muted">
+                        {cert.studentName}, Score {cert.score}/100, {cert.completionDate}
                       </p>
                     </div>
                     <button
                       type="button"
                       onClick={() => handleDownload(cert)}
                       disabled={downloadingId === cert.id}
-                      className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[38px] text-xs font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-500 cursor-pointer shrink-0"
+                      className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[38px] text-xs font-semibold text-on-accent bg-accent rounded-lg hover:opacity-90 cursor-pointer shrink-0"
                     >
                       <FileDown className="w-3.5 h-3.5" />
                       <span>PDF</span>
@@ -261,14 +188,11 @@ export const CertificatesView: React.FC<CertificatesViewProps> = ({
           )}
         </div>
 
-        <div className="lg:col-span-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 sm:p-6 space-y-4 h-fit">
+        <div className="lg:col-span-5 bg-surface border border-line rounded-xl p-5 sm:p-6 space-y-4 h-fit">
           <div>
-            <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+            <h2 className="text-base font-semibold text-ink">
               Verify Certificate ID
             </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              Validate a Certificate ID (ILAB_*) or Verification Code (VRF-*) against your active workspace records.
-            </p>
           </div>
 
           <form
@@ -286,11 +210,11 @@ export const CertificatesView: React.FC<CertificatesViewProps> = ({
                 setVerifyChecked(false);
               }}
               placeholder="ILAB_... or VRF-..."
-              className="flex-1 px-3 py-2 min-h-[40px] text-xs font-mono bg-slate-50 dark:bg-[#162033] border border-slate-300 dark:border-slate-700 rounded-lg text-slate-900 dark:text-slate-100 focus:border-blue-500 focus:outline-none"
+              className="flex-1 px-3 py-2 min-h-[40px] text-xs font-mono bg-canvas border border-line rounded-lg text-ink placeholder:text-muted focus:border-accent focus:outline-none"
             />
             <button
               type="submit"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] text-xs font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-500 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] text-xs font-semibold text-on-accent bg-accent rounded-lg hover:opacity-90 cursor-pointer"
             >
               <Search className="w-3.5 h-3.5" />
               <span>Verify</span>
@@ -301,17 +225,17 @@ export const CertificatesView: React.FC<CertificatesViewProps> = ({
             <div
               className={`p-3.5 rounded-lg border text-xs ${
                 verificationResult.found && verificationResult.certificate
-                  ? 'bg-emerald-50 dark:bg-emerald-950/35 border-emerald-200 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200'
-                  : 'bg-amber-50 dark:bg-amber-950/35 border-amber-200 dark:border-amber-800 text-amber-900 dark:text-amber-200'
+                  ? 'bg-accent/10 border-accent/40 text-ink'
+                  : 'bg-canvas border-line text-ink'
               }`}
             >
               {verificationResult.found && verificationResult.certificate ? (
                 <div className="space-y-1">
-                  <p className="font-semibold">Valid Workspace Certificate</p>
+                  <p className="font-semibold text-accent">Valid Workspace Certificate</p>
                   <p>Candidate: {verificationResult.certificate.studentName}</p>
                   <p>Program: {verificationResult.certificate.programName}</p>
                   <p className="font-mono">
-                    Score: {verificationResult.certificate.score}/100 · Checksum:{' '}
+                    Score: {verificationResult.certificate.score}/100, Checksum:{' '}
                     {verificationResult.verificationCode}
                   </p>
                 </div>

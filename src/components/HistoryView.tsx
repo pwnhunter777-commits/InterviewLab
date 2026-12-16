@@ -159,24 +159,24 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-xl font-bold text-slate-900 dark:text-slate-100">
+          <h1 className="text-xl font-bold text-ink">
             Interview History
           </h1>
-          <p className="text-sm text-slate-600 dark:text-slate-400 mt-0.5">
+          <p className="text-sm text-muted mt-0.5">
             Track skill trends, compare up to 2 sessions side-by-side, and reopen performance reports.
           </p>
         </div>
         <button
           type="button"
           onClick={onStartNew}
-          className="px-4 min-h-[40px] text-xs font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-500 whitespace-nowrap shrink-0 cursor-pointer"
+          className="px-4 min-h-[40px] text-xs font-semibold text-on-accent bg-accent rounded-lg hover:opacity-90 whitespace-nowrap shrink-0 cursor-pointer"
         >
           New Interview
         </button>
       </div>
 
       {deleteError && (
-        <div className="p-3.5 rounded-lg bg-rose-50 dark:bg-rose-950/60 border border-rose-300 dark:border-rose-800/70 text-xs text-rose-800 dark:text-rose-200 flex items-center justify-between gap-4">
+        <div className="p-3.5 rounded-lg bg-surface border border-ink/40 text-xs text-ink flex items-center justify-between gap-4">
           <span>{deleteError}</span>
           <button
             type="button"
@@ -190,31 +190,31 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
 
       {/* Multi-Skill Trend Chart */}
       {chronologicalCompleted.length >= 2 && (
-        <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6">
+        <section className="bg-surface border border-line rounded-xl p-6">
           <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
             <div>
-              <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+              <h2 className="text-base font-semibold text-ink">
                 Skill Trends Over Time
               </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="text-xs text-muted">
                 Chronological view of your last {chronologicalCompleted.length} completed sessions
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-4 text-xs">
-              <span className="inline-flex items-center gap-1.5 text-slate-700 dark:text-slate-300">
-                <span className="w-2.5 h-2.5 rounded-full bg-blue-500" />
+              <span className="inline-flex items-center gap-1.5 text-ink">
+                <span className="w-2.5 h-2.5 rounded-full bg-accent" />
                 Overall
               </span>
-              <span className="inline-flex items-center gap-1.5 text-slate-700 dark:text-slate-300">
-                <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
+              <span className="inline-flex items-center gap-1.5 text-ink">
+                <span className="w-2.5 h-2.5 rounded-full bg-ink" />
                 Relevance
               </span>
-              <span className="inline-flex items-center gap-1.5 text-slate-700 dark:text-slate-300">
-                <span className="w-2.5 h-2.5 rounded-full bg-amber-500" />
+              <span className="inline-flex items-center gap-1.5 text-ink">
+                <span className="w-2.5 h-2.5 rounded-full bg-accent/55" />
                 Keywords
               </span>
-              <span className="inline-flex items-center gap-1.5 text-slate-700 dark:text-slate-300">
-                <span className="w-2.5 h-2.5 rounded-full bg-sky-500" />
+              <span className="inline-flex items-center gap-1.5 text-ink">
+                <span className="w-2.5 h-2.5 rounded-full bg-muted" />
                 Communication
               </span>
             </div>
@@ -227,11 +227,11 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
 
       {/* Side-by-Side Comparison Panel */}
       {selectedCompareSessions.length === 2 && (
-        <section className="bg-white dark:bg-slate-900 border border-blue-300 dark:border-blue-700/70 rounded-xl p-6 space-y-5">
+        <section className="bg-surface border border-accent/60 rounded-xl p-6 space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-2">
-              <GitCompareArrows className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-              <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+              <GitCompareArrows className="w-4 h-4 text-accent" />
+              <h2 className="text-base font-semibold text-ink">
                 Side-by-Side Session Comparison
               </h2>
             </div>
@@ -239,21 +239,21 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
               <button
                 type="button"
                 onClick={() => onOpenReport(selectedCompareSessions[0])}
-                className="text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
+                className="text-xs font-medium text-accent hover:underline cursor-pointer"
               >
                 View Report A
               </button>
               <button
                 type="button"
                 onClick={() => onOpenReport(selectedCompareSessions[1])}
-                className="text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
+                className="text-xs font-medium text-accent hover:underline cursor-pointer"
               >
                 View Report B
               </button>
               <button
                 type="button"
                 onClick={() => setCompareIds([])}
-                className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 cursor-pointer"
+                className="inline-flex items-center gap-1 text-xs font-medium text-muted hover:text-ink cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
                 Clear Comparison
@@ -264,20 +264,20 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">
+                <tr className="border-b border-line text-muted">
                   <th className="py-2 pr-4 font-medium">Metric</th>
-                  <th className="py-2 px-4 font-semibold text-slate-900 dark:text-slate-100">
-                    A · {selectedCompareSessions[0].categoryName} (
+                  <th className="py-2 px-4 font-semibold text-ink">
+                    A: {selectedCompareSessions[0].categoryName} (
                     {formatFirestoreDate(selectedCompareSessions[0].createdAt)})
                   </th>
-                  <th className="py-2 px-4 font-semibold text-slate-900 dark:text-slate-100">
-                    B · {selectedCompareSessions[1].categoryName} (
+                  <th className="py-2 px-4 font-semibold text-ink">
+                    B: {selectedCompareSessions[1].categoryName} (
                     {formatFirestoreDate(selectedCompareSessions[1].createdAt)})
                   </th>
                   <th className="py-2 pl-4 text-right font-medium">Delta (B − A)</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+              <tbody className="divide-y divide-line">
                 {(
                   [
                     [
@@ -321,26 +321,26 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
                   const delta = b - a;
                   return (
                     <tr key={label}>
-                      <td className="py-2.5 pr-4 font-medium text-slate-700 dark:text-slate-300">
+                      <td className="py-2.5 pr-4 font-medium text-muted">
                         {label}
                       </td>
-                      <td className="py-2.5 px-4 font-mono tabular-nums text-slate-900 dark:text-slate-100">
+                      <td className="py-2.5 px-4 font-mono tabular-nums text-ink">
                         {a}
                         {suffix}
                       </td>
-                      <td className="py-2.5 px-4 font-mono tabular-nums text-slate-900 dark:text-slate-100">
+                      <td className="py-2.5 px-4 font-mono tabular-nums text-ink">
                         {b}
                         {suffix}
                       </td>
                       <td
                         className={`py-2.5 pl-4 text-right font-mono tabular-nums font-semibold ${
                           label === 'Duration' || label === 'Speaking Pace'
-                            ? 'text-slate-500 dark:text-slate-400'
+                            ? 'text-muted'
                             : delta > 0
-                            ? 'text-emerald-600 dark:text-emerald-400'
+                            ? 'text-accent'
                             : delta < 0
-                            ? 'text-rose-600 dark:text-rose-400'
-                            : 'text-slate-500 dark:text-slate-400'
+                            ? 'text-ink'
+                            : 'text-muted'
                         }`}
                       >
                         {delta > 0 ? `+${delta}` : delta}
@@ -354,13 +354,13 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
           </div>
 
           {userId && (
-            <div className="pt-4 border-t border-slate-200 dark:border-slate-800 space-y-3">
+            <div className="pt-4 border-t border-line space-y-3">
               <div className="flex items-center justify-between gap-2">
-                <h3 className="text-xs font-semibold text-slate-800 dark:text-slate-200">
+                <h3 className="text-xs font-semibold text-ink">
                   Question-by-Question Transcript &amp; Score Comparison
                 </h3>
                 {compareLoading && (
-                  <span className="inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
+                  <span className="inline-flex items-center gap-1.5 text-xs text-muted">
                     <Loader2 className="w-3.5 h-3.5 animate-spin" />
                     Loading answers...
                   </span>
@@ -368,7 +368,7 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
               </div>
 
               {!compareLoading && maxCompareQuestions === 0 ? (
-                <p className="text-xs text-slate-500 dark:text-slate-400">
+                <p className="text-xs text-muted">
                   No individual question responses were recorded for these sessions.
                 </p>
               ) : (
@@ -379,57 +379,57 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
                     return (
                       <div
                         key={idx}
-                        className="grid grid-cols-1 md:grid-cols-2 gap-3 p-3.5 rounded-lg bg-slate-50 dark:bg-[#162033] border border-slate-200 dark:border-slate-800 text-xs"
+                        className="grid grid-cols-1 md:grid-cols-2 gap-3 p-3.5 rounded-lg bg-canvas border border-line text-xs"
                       >
                         <div className="space-y-1.5">
                           <div className="flex items-center justify-between gap-2">
-                            <span className="font-semibold text-blue-600 dark:text-blue-400">
-                              Session A · Q{idx + 1}
+                            <span className="font-semibold text-accent">
+                              Session A, Q{idx + 1}
                             </span>
                             {rA && (
-                              <span className="font-mono tabular-nums font-bold text-slate-900 dark:text-slate-100">
-                                {rA.overallQuestionScore}/100 · {rA.wpm} WPM
+                              <span className="font-mono tabular-nums font-bold text-ink">
+                                {rA.overallQuestionScore}/100 ({rA.wpm} WPM)
                               </span>
                             )}
                           </div>
                           {rA ? (
                             <>
-                              <p className="font-medium text-slate-800 dark:text-slate-200">
+                              <p className="font-medium text-ink">
                                 {rA.questionPrompt}
                               </p>
-                              <p className="text-slate-600 dark:text-slate-400 line-clamp-3 leading-relaxed">
+                              <p className="text-muted line-clamp-3 leading-relaxed">
                                 {rA.transcript || 'No transcript recorded.'}
                               </p>
                             </>
                           ) : (
-                            <p className="text-slate-400 dark:text-slate-500 italic">
+                            <p className="text-muted italic">
                               No Q{idx + 1} in Session A
                             </p>
                           )}
                         </div>
 
-                        <div className="space-y-1.5 md:border-l md:border-slate-200 md:dark:border-slate-700 md:pl-3">
+                        <div className="space-y-1.5 md:border-l md:border-line md:pl-3">
                           <div className="flex items-center justify-between gap-2">
-                            <span className="font-semibold text-emerald-600 dark:text-emerald-400">
-                              Session B · Q{idx + 1}
+                            <span className="font-semibold text-accent">
+                              Session B, Q{idx + 1}
                             </span>
                             {rB && (
-                              <span className="font-mono tabular-nums font-bold text-slate-900 dark:text-slate-100">
-                                {rB.overallQuestionScore}/100 · {rB.wpm} WPM
+                              <span className="font-mono tabular-nums font-bold text-ink">
+                                {rB.overallQuestionScore}/100 ({rB.wpm} WPM)
                               </span>
                             )}
                           </div>
                           {rB ? (
                             <>
-                              <p className="font-medium text-slate-800 dark:text-slate-200">
+                              <p className="font-medium text-ink">
                                 {rB.questionPrompt}
                               </p>
-                              <p className="text-slate-600 dark:text-slate-400 line-clamp-3 leading-relaxed">
+                              <p className="text-muted line-clamp-3 leading-relaxed">
                                 {rB.transcript || 'No transcript recorded.'}
                               </p>
                             </>
                           ) : (
-                            <p className="text-slate-400 dark:text-slate-500 italic">
+                            <p className="text-muted italic">
                               No Q{idx + 1} in Session B
                             </p>
                           )}
@@ -445,16 +445,16 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
       )}
 
       {/* Filter Bar */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 flex flex-col lg:flex-row lg:items-center gap-3">
+      <div className="bg-surface border border-line rounded-xl p-4 flex flex-col lg:flex-row lg:items-center gap-3">
         <div className="relative flex-1">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-muted absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             aria-label="Filter interview sessions"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Filter by category or summary..."
-            className="w-full pl-9 pr-3 min-h-[40px] text-sm border border-slate-300 dark:border-slate-700 rounded-lg bg-slate-50 dark:bg-[#162033] text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-blue-500 focus:outline-none"
+            className="w-full pl-9 pr-3 min-h-[40px] text-sm border border-line rounded-lg bg-canvas text-ink placeholder:text-muted focus:border-accent focus:outline-none"
           />
         </div>
 
@@ -462,7 +462,7 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
           aria-label="Filter by category"
           value={categoryFilter}
           onChange={(e) => setCategoryFilter(e.target.value)}
-          className="px-3 min-h-[40px] text-xs font-medium border border-slate-300 dark:border-slate-700 rounded-lg bg-slate-50 dark:bg-[#162033] text-slate-800 dark:text-slate-200 focus:border-blue-500 focus:outline-none"
+          className="px-3 min-h-[40px] text-xs font-medium border border-line rounded-lg bg-canvas text-ink focus:border-accent focus:outline-none"
         >
           <option value="all">All Categories</option>
           {uniqueCategories.map((c) => (
@@ -472,7 +472,7 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
           ))}
         </select>
 
-        <div className="flex flex-wrap items-center gap-1 p-1 bg-slate-100 dark:bg-[#162033] border border-slate-200 dark:border-slate-700 rounded-lg shrink-0">
+        <div className="flex flex-wrap items-center gap-1 p-1 bg-canvas border border-line rounded-lg shrink-0">
           {(['all', 'demo', 'pro', 'timed_mock'] as const).map((m) => (
             <button
               key={m}
@@ -480,8 +480,8 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
               onClick={() => setModeFilter(m)}
               className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer ${
                 modeFilter === m
-                  ? 'bg-blue-600 text-white'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+                  ? 'bg-accent text-on-accent'
+                  : 'text-muted hover:text-ink'
               }`}
             >
               {m === 'all'
@@ -497,43 +497,43 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
       </div>
 
       {compareIds.length === 1 && (
-        <p className="text-xs text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/50 border border-blue-200 dark:border-blue-800/70 rounded-lg px-4 py-2.5">
+        <p className="text-xs text-accent bg-accent/10 border border-accent/40 rounded-lg px-4 py-2.5">
           Select 1 more completed session below to view a side-by-side comparison.
         </p>
       )}
 
       {/* History Table */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden">
+      <div className="bg-surface border border-line rounded-xl overflow-hidden">
         {loading ? (
           <div className="p-6 space-y-3">
             {[1, 2, 3, 4].map((i) => (
-              <div key={i} className="h-11 bg-slate-100 dark:bg-[#162033] rounded animate-pulse" />
+              <div key={i} className="h-11 bg-canvas rounded animate-pulse" />
             ))}
           </div>
         ) : sessions.length === 0 ? (
           <div className="p-12 text-center">
-            <FileText className="w-8 h-8 text-slate-400 dark:text-slate-600 mx-auto mb-2" />
-            <p className="text-sm font-medium text-slate-800 dark:text-slate-200">
+            <FileText className="w-8 h-8 text-muted mx-auto mb-2" />
+            <p className="text-sm font-medium text-ink">
               No interview sessions yet
             </p>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-4">
+            <p className="text-xs text-muted mt-1 mb-4">
               Start a Demo or Pro session to build your evaluation history.
             </p>
             <button
               type="button"
               onClick={onStartNew}
-              className="px-4 min-h-[40px] text-xs font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-500 cursor-pointer"
+              className="px-4 min-h-[40px] text-xs font-semibold text-on-accent bg-accent rounded-lg hover:opacity-90 cursor-pointer"
             >
               Start Mock Interview
             </button>
           </div>
         ) : filtered.length === 0 ? (
           <div className="p-12 text-center">
-            <FileText className="w-8 h-8 text-slate-400 dark:text-slate-600 mx-auto mb-2" />
-            <p className="text-sm font-medium text-slate-800 dark:text-slate-200">
+            <FileText className="w-8 h-8 text-muted mx-auto mb-2" />
+            <p className="text-sm font-medium text-ink">
               No interview sessions match your filter
             </p>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-4">
+            <p className="text-xs text-muted mt-1 mb-4">
               Try clearing your search text or switching back to All Modes.
             </p>
             <button
@@ -543,7 +543,7 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
                 setModeFilter('all');
                 setCategoryFilter('all');
               }}
-              className="px-4 min-h-[38px] text-xs font-medium text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-[#162033] border border-slate-300 dark:border-slate-700 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800 cursor-pointer"
+              className="px-4 min-h-[38px] text-xs font-medium text-ink bg-canvas border border-line rounded-lg hover:bg-surface cursor-pointer"
             >
               Clear Filters
             </button>
@@ -552,7 +552,7 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0d1424] text-xs font-medium text-slate-500 dark:text-slate-400">
+                <tr className="border-b border-line bg-canvas text-xs font-medium text-muted">
                   <th className="py-3 pl-5 pr-2">Compare</th>
                   <th className="py-3 px-4">Category</th>
                   <th className="py-3 px-4">Mode</th>
@@ -564,13 +564,13 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
                   <th className="py-3 px-6 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-200 dark:divide-slate-800 text-sm">
+              <tbody className="divide-y divide-line text-sm">
                 {filtered.map((s) => {
                   const isSelected = compareIds.includes(s.id);
                   return (
                     <tr
                       key={s.id}
-                      className="hover:bg-slate-50 dark:hover:bg-[#162033]/70 transition-colors"
+                      className="hover:bg-canvas/70 transition-colors"
                     >
                       <td className="py-3.5 pl-5 pr-2">
                         <input
@@ -579,43 +579,43 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
                           checked={isSelected}
                           onChange={() => toggleCompare(s.id)}
                           aria-label={`Select ${s.categoryName} session for comparison`}
-                          className="rounded border-slate-300 dark:border-slate-600 bg-white dark:bg-[#162033] text-blue-600 dark:text-blue-500 focus:ring-blue-500 disabled:opacity-40 cursor-pointer"
+                          className="rounded border-line bg-surface accent-accent disabled:opacity-40 cursor-pointer"
                         />
                       </td>
-                      <td className="py-3.5 px-4 font-medium text-slate-900 dark:text-slate-100">
+                      <td className="py-3.5 px-4 font-medium text-ink">
                         {s.categoryName}
                       </td>
-                      <td className="py-3.5 px-4 text-xs text-slate-600 dark:text-slate-400">
+                      <td className="py-3.5 px-4 text-xs text-muted">
                         {formatModeLabel(s.mode)}
                       </td>
                       <td className="py-3.5 px-4 text-xs">
                         <span
                           className={
                             s.status === 'completed'
-                              ? 'text-emerald-600 dark:text-emerald-400 font-medium'
-                              : 'text-amber-600 dark:text-amber-400'
+                              ? 'text-accent font-medium'
+                              : 'text-muted'
                           }
                         >
                           {s.status === 'completed' ? 'Completed' : 'Incomplete'}
                         </span>
                       </td>
-                      <td className="py-3.5 px-4 text-xs text-slate-600 dark:text-slate-400">
+                      <td className="py-3.5 px-4 text-xs text-muted">
                         {formatFirestoreDate(s.createdAt)}
                       </td>
-                      <td className="py-3.5 px-4 text-right font-mono tabular-nums text-slate-700 dark:text-slate-300">
+                      <td className="py-3.5 px-4 text-right font-mono tabular-nums text-ink">
                         {s.questionCount}
                       </td>
-                      <td className="py-3.5 px-4 text-right font-mono tabular-nums text-slate-700 dark:text-slate-300">
+                      <td className="py-3.5 px-4 text-right font-mono tabular-nums text-ink">
                         {formatDuration(s.totalDurationSec)}
                       </td>
                       <td className="py-3.5 px-4 text-right font-mono tabular-nums font-semibold">
                         <span
                           className={
                             s.overallScore >= 75
-                              ? 'text-emerald-600 dark:text-emerald-400'
+                              ? 'text-accent'
                               : s.overallScore >= 55
-                              ? 'text-amber-600 dark:text-amber-400'
-                              : 'text-slate-700 dark:text-slate-300'
+                              ? 'text-ink'
+                              : 'text-muted'
                           }
                         >
                           {s.status === 'completed' ? `${s.overallScore}/100` : '—'}
@@ -627,12 +627,12 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
                             <button
                               type="button"
                               onClick={() => onOpenReport(s)}
-                              className="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:text-blue-500 dark:hover:text-blue-300 cursor-pointer"
+                              className="text-xs font-semibold text-accent hover:underline cursor-pointer"
                             >
                               View Report
                             </button>
                           ) : (
-                            <span className="text-xs text-slate-400 dark:text-slate-500">
+                            <span className="text-xs text-muted">
                               No report
                             </span>
                           )}
@@ -642,7 +642,7 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
                             onClick={() => handleDelete(s.id)}
                             title="Delete session"
                             aria-label={`Delete ${s.categoryName} session`}
-                            className="text-slate-400 dark:text-slate-500 hover:text-rose-600 dark:hover:text-rose-400 disabled:opacity-40 cursor-pointer"
+                            className="text-muted hover:text-ink disabled:opacity-40 cursor-pointer"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
@@ -696,24 +696,37 @@ const SkillTrendsSvg: React.FC<{ sessions: InterviewSession[] }> = ({ sessions }
               y1={y}
               x2={width - padX}
               y2={y}
-              className="stroke-slate-200 dark:stroke-slate-800"
+              className="stroke-line"
               strokeWidth="1"
             />
             <text
               x={padX - 6}
               y={y + 3}
               textAnchor="end"
-              className="fill-slate-500 dark:fill-slate-400 text-[10px] font-mono"
+              className="fill-muted text-[10px] font-mono"
             >
               {tick}
             </text>
           </g>
         );
       })}
-      <polyline fill="none" stroke="#10b981" strokeWidth="1.75" points={relPts} />
-      <polyline fill="none" stroke="#f59e0b" strokeWidth="1.75" points={kwPts} />
-      <polyline fill="none" stroke="#0ea5e9" strokeWidth="1.75" strokeDasharray="4 2" points={commPts} />
-      <polyline fill="none" stroke="#3b82f6" strokeWidth="2.5" points={overallPts} />
+      <polyline fill="none" stroke="var(--text-main)" strokeWidth="1.75" points={relPts} />
+      <polyline
+        fill="none"
+        stroke="var(--accent)"
+        strokeOpacity="0.55"
+        strokeWidth="1.75"
+        strokeDasharray="6 3"
+        points={kwPts}
+      />
+      <polyline
+        fill="none"
+        stroke="var(--text-secondary)"
+        strokeWidth="1.75"
+        strokeDasharray="3 3"
+        points={commPts}
+      />
+      <polyline fill="none" stroke="var(--accent)" strokeWidth="2.5" points={overallPts} />
       {sessions.map((s, idx) => {
         const ms = getMillis(s.createdAt);
         const label = ms
@@ -727,7 +740,7 @@ const SkillTrendsSvg: React.FC<{ sessions: InterviewSession[] }> = ({ sessions }
             x={x}
             y={height - 2}
             textAnchor="middle"
-            className="fill-slate-500 dark:fill-slate-400 text-[9px] font-mono"
+            className="fill-muted text-[9px] font-mono"
           >
             {label}
           </text>

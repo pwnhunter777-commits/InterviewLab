@@ -116,6 +116,25 @@ async function parseApiResponse<T>(res: Response, fallbackMessage: string): Prom
   }
 }
 
+async function fetchWithTimeout(
+  url: string,
+  init: RequestInit,
+  timeoutMs = 55_000
+): Promise<Response> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...init, signal: controller.signal });
+  } catch (err) {
+    if (err instanceof Error && err.name === 'AbortError') {
+      throw new Error('AI request timed out. Please try again.');
+    }
+    throw err;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function authorizedPostJson<T>(
   url: string,
   body: unknown,
@@ -124,7 +143,7 @@ async function authorizedPostJson<T>(
   const payload = JSON.stringify(body);
   const { headers, hasFirebaseUser } = await getAuthHeaders(false);
 
-  let res = await fetch(url, {
+  let res = await fetchWithTimeout(url, {
     method: 'POST',
     headers,
     body: payload,
@@ -133,7 +152,7 @@ async function authorizedPostJson<T>(
   if (res.status === 401 && hasFirebaseUser && auth.currentUser) {
     try {
       const refreshed = await getAuthHeaders(true);
-      res = await fetch(url, {
+      res = await fetchWithTimeout(url, {
         method: 'POST',
         headers: refreshed.headers,
         body: payload,

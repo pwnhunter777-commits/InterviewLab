@@ -14,7 +14,7 @@ export const LazyCodeEditor: React.FC<LazyCodeEditorProps> = (props) => {
   return (
     <Suspense
       fallback={
-        <div className="h-60 rounded-lg border border-slate-800 bg-slate-900 text-slate-400 flex items-center justify-center text-xs">
+        <div className="h-60 rounded-lg border border-line bg-canvas text-muted flex items-center justify-center text-xs">
           Loading code editor...
         </div>
       }

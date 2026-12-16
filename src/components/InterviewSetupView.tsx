@@ -5,7 +5,6 @@ import {
   Building2,
   Camera,
   CheckCircle2,
-  Languages,
   LogIn,
   Mic,
   Play,
@@ -306,7 +305,7 @@ export const InterviewSetupView: React.FC<InterviewSetupViewProps> = ({
       const hasA = stream.getAudioTracks().length > 0;
       setHwStatus('ready');
       setHwMessage(
-        `Verified: ${hasA ? 'Microphone active' : 'Mic off'} · ${
+        `Verified: ${hasA ? 'Microphone active' : 'Mic off'}, ${
           hasV ? 'Webcam feed active' : 'Camera off'
         }`
       );
@@ -368,7 +367,7 @@ export const InterviewSetupView: React.FC<InterviewSetupViewProps> = ({
       launchCategory = {
         ...targetCategory,
         id: 'cat_behavioral',
-        name: `Timed Full Mock (${targetDurationMin}m · HR → Tech → Behavioral)`,
+        name: `Timed Full Mock (${targetDurationMin}m, HR → Tech → Behavioral)`,
       };
     } else if (activeCompanyPack && !overrideCategoryId) {
       selectedQuestions = activeCompanyPack.questionIds
@@ -430,7 +429,7 @@ export const InterviewSetupView: React.FC<InterviewSetupViewProps> = ({
             stopTestStream();
             onBack();
           }}
-          className="inline-flex items-center gap-1.5 min-h-[40px] text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white cursor-pointer"
+          className="inline-flex items-center gap-1.5 min-h-[40px] text-sm font-medium text-muted hover:text-ink cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" />
           Back to Dashboard
@@ -440,17 +439,14 @@ export const InterviewSetupView: React.FC<InterviewSetupViewProps> = ({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Left: Mode, Personality, Company-Style, Role Packs & Category */}
         <div className="lg:col-span-7 space-y-6">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 sm:p-6">
-            <h1 className="text-xl font-bold text-slate-900 dark:text-white mb-1">
+          <div className="bg-surface border border-line rounded-xl p-5 sm:p-6">
+            <h1 className="text-xl font-bold text-ink mb-6">
               Configure AI Mock Interview
             </h1>
-            <p className="text-sm text-slate-600 dark:text-slate-400 mb-6">
-              Select mode, interviewer personality, difficulty tier, company style, and language.
-            </p>
 
             {/* Mode Segmented Selection */}
             <div className="mb-6">
-              <p className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2.5">
+              <p className="block text-xs font-semibold text-ink mb-2.5">
                 1. Interview Mode
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -459,21 +455,18 @@ export const InterviewSetupView: React.FC<InterviewSetupViewProps> = ({
                   onClick={() => setMode('demo')}
                   className={`text-left p-4 rounded-xl border transition-colors cursor-pointer ${
                     mode === 'demo'
-                      ? 'border-blue-500 bg-blue-50 dark:bg-blue-950/50'
-                      : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#162033] hover:bg-slate-100 dark:hover:bg-slate-800'
+                      ? 'border-accent bg-accent/10'
+                      : 'border-line bg-canvas hover:border-accent/50'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-sm font-semibold text-slate-900 dark:text-white">
+                    <span className="text-sm font-semibold text-ink">
                       Demo Mode
                     </span>
-                    <span className="text-xs font-mono tabular-nums text-slate-500 dark:text-slate-400">
+                    <span className="text-xs font-mono tabular-nums text-muted">
                       2 Qs
                     </span>
                   </div>
-                  <p className="text-xs text-slate-600 dark:text-slate-400 mt-1.5">
-                    60s/question · Quick warm-up with hints.
-                  </p>
                 </button>
 
                 <button
@@ -481,21 +474,18 @@ export const InterviewSetupView: React.FC<InterviewSetupViewProps> = ({
                   onClick={() => setMode('pro')}
                   className={`text-left p-4 rounded-xl border transition-colors cursor-pointer ${
                     mode === 'pro'
-                      ? 'border-blue-500 bg-blue-50 dark:bg-blue-950/50'
-                      : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#162033] hover:bg-slate-100 dark:hover:bg-slate-800'
+                      ? 'border-accent bg-accent/10'
+                      : 'border-line bg-canvas hover:border-accent/50'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-sm font-semibold text-slate-900 dark:text-white">
+                    <span className="text-sm font-semibold text-ink">
                       Pro Mode
                     </span>
-                    <span className="text-xs font-mono tabular-nums text-blue-600 dark:text-blue-400">
+                    <span className="text-xs font-mono tabular-nums text-accent">
                       Up to {targetDurationMin >= 25 ? 6 : 5} Qs
                     </span>
                   </div>
-                  <p className="text-xs text-slate-600 dark:text-slate-400 mt-1.5">
-                    90–180s/question · Deep review, no hints.
-                  </p>
                 </button>
 
                 <button
@@ -507,21 +497,18 @@ export const InterviewSetupView: React.FC<InterviewSetupViewProps> = ({
                   }}
                   className={`text-left p-4 rounded-xl border transition-colors cursor-pointer ${
                     mode === 'timed_mock'
-                      ? 'border-blue-500 bg-blue-50 dark:bg-blue-950/50'
-                      : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#162033] hover:bg-slate-100 dark:hover:bg-slate-800'
+                      ? 'border-accent bg-accent/10'
+                      : 'border-line bg-canvas hover:border-accent/50'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-sm font-semibold text-slate-900 dark:text-white">
+                    <span className="text-sm font-semibold text-ink">
                       Timed Mock
                     </span>
-                    <span className="text-xs font-mono tabular-nums text-blue-600 dark:text-blue-400">
+                    <span className="text-xs font-mono tabular-nums text-accent">
                       {targetDurationMin} Min
                     </span>
                   </div>
-                  <p className="text-xs text-slate-600 dark:text-slate-400 mt-1.5">
-                    HR → Technical → Behavioral continuous run.
-                  </p>
                 </button>
               </div>
             </div>
@@ -529,8 +516,8 @@ export const InterviewSetupView: React.FC<InterviewSetupViewProps> = ({
             {/* Personality, Difficulty Tier & Target Duration */}
             <div className="mb-6 space-y-4">
               <div>
-                <p className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">
-                  <Sparkles className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
+                <p className="flex items-center gap-1.5 text-xs font-semibold text-ink mb-2">
+                  <Sparkles className="w-3.5 h-3.5 text-accent" />
                   1b. AI Interviewer Personality
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
@@ -543,15 +530,12 @@ export const InterviewSetupView: React.FC<InterviewSetupViewProps> = ({
                         onClick={() => setPersonality(item.id)}
                         className={`text-left p-3 rounded-lg border transition-colors cursor-pointer ${
                           active
-                            ? 'border-blue-500 bg-blue-50 dark:bg-blue-950/50'
-                            : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#162033] hover:bg-slate-100 dark:hover:bg-slate-800'
+                            ? 'border-accent bg-accent/10'
+                            : 'border-line bg-canvas hover:border-accent/50'
                         }`}
                       >
-                        <p className="text-xs font-semibold text-slate-900 dark:text-white">
+                        <p className="text-xs font-semibold text-ink">
                           {item.label}
-                        </p>
-                        <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5 line-clamp-2">
-                          {item.tagline}
                         </p>
                       </button>
                     );
@@ -559,9 +543,9 @@ export const InterviewSetupView: React.FC<InterviewSetupViewProps> = ({
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
                 <div>
-                  <p className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">
+                  <p className="block text-xs font-semibold text-ink mb-2">
                     Difficulty Tier
                   </p>
                   <div className="grid grid-cols-3 gap-2">
@@ -572,8 +556,8 @@ export const InterviewSetupView: React.FC<InterviewSetupViewProps> = ({
                         onClick={() => setDifficultyTier(tier)}
                         className={`px-2.5 py-2 min-h-[38px] text-xs font-medium rounded-lg border transition-colors cursor-pointer ${
                           difficultyTier === tier
-                            ? 'bg-blue-600 text-white border-blue-600'
-                            : 'bg-slate-50 dark:bg-[#162033] text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800'
+                            ? 'bg-accent text-on-accent border-accent'
+                            : 'bg-canvas text-ink border-line hover:border-accent/50'
                         }`}
                       >
                         {tier}
@@ -583,9 +567,6 @@ export const InterviewSetupView: React.FC<InterviewSetupViewProps> = ({
                 </div>
 
                 <div>
-                  <p className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">
-                    Session Duration Target
-                  </p>
                   <div className="grid grid-cols-4 gap-2">
                     {[10, 15, 20, 30].map((mins) => (
                       <button
@@ -594,8 +575,8 @@ export const InterviewSetupView: React.FC<InterviewSetupViewProps> = ({
                         onClick={() => setTargetDurationMin(mins)}
                         className={`px-2 py-2 min-h-[38px] text-xs font-mono tabular-nums font-medium rounded-lg border transition-colors cursor-pointer ${
                           targetDurationMin === mins
-                            ? 'bg-blue-600 text-white border-blue-600'
-                            : 'bg-slate-50 dark:bg-[#162033] text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800'
+                            ? 'bg-accent text-on-accent border-accent'
+                            : 'bg-canvas text-ink border-line hover:border-accent/50'
                         }`}
                       >
                         {mins}m
@@ -610,15 +591,15 @@ export const InterviewSetupView: React.FC<InterviewSetupViewProps> = ({
             {mode !== 'timed_mock' && (
               <div className="mb-6">
                 <div className="flex items-center justify-between mb-2">
-                  <p className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300">
-                    <Building2 className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
+                  <p className="flex items-center gap-1.5 text-xs font-semibold text-ink">
+                    <Building2 className="w-3.5 h-3.5 text-accent" />
                     Company-Style Interview Prep (Optional)
                   </p>
                   {selectedCompanyId && (
                     <button
                       type="button"
                       onClick={() => setSelectedCompanyId('')}
-                      className="text-xs text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
+                      className="text-xs text-accent hover:underline cursor-pointer"
                     >
                       Clear company style
                     </button>
@@ -634,34 +615,27 @@ export const InterviewSetupView: React.FC<InterviewSetupViewProps> = ({
                         onClick={() => handleSelectCompanyPack(comp)}
                         className={`text-left p-2.5 rounded-lg border transition-colors cursor-pointer ${
                           active
-                            ? 'bg-blue-600 text-white border-blue-600'
-                            : 'bg-slate-50 dark:bg-[#162033] text-slate-800 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800'
+                            ? 'bg-accent text-on-accent border-accent'
+                            : 'bg-canvas text-ink border-line hover:border-accent/50'
                         }`}
                       >
                         <p className="text-xs font-semibold">{comp.companyName}</p>
-                        <p
-                          className={`text-[11px] truncate ${
-                            active ? 'text-blue-100' : 'text-slate-500 dark:text-slate-400'
-                          }`}
-                        >
-                          {comp.styleLabel}
-                        </p>
                       </button>
                     );
                   })}
                 </div>
                 {activeCompanyPack && (
-                  <div className="text-xs text-blue-900 dark:text-blue-200 bg-blue-50 dark:bg-blue-950/50 border border-blue-200 dark:border-blue-800 rounded-lg px-3.5 py-2.5 mt-2.5 space-y-1">
+                  <div className="text-xs text-ink bg-accent/10 border border-accent/40 rounded-lg px-3.5 py-2.5 mt-2.5 space-y-1">
                     <p>
-                      <span className="font-semibold text-slate-900 dark:text-white">
+                      <span className="font-semibold text-ink">
                         {activeCompanyPack.companyName}:
                       </span>{' '}
                       {activeCompanyPack.formatSummary}
                     </p>
-                    <p className="text-[11px] text-slate-600 dark:text-blue-300/90">
-                      Focus: {activeCompanyPack.focusAreas.join(' · ')}
+                    <p className="text-[11px] text-accent">
+                      Focus: {activeCompanyPack.focusAreas.join(', ')}
                     </p>
-                    <p className="text-[10px] text-slate-500 dark:text-slate-400">
+                    <p className="text-[10px] text-muted">
                       {activeCompanyPack.disclaimer}
                     </p>
                   </div>
@@ -673,15 +647,15 @@ export const InterviewSetupView: React.FC<InterviewSetupViewProps> = ({
             {mode !== 'timed_mock' && (
               <div className="mb-6">
                 <div className="flex items-center justify-between mb-2">
-                  <p className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300">
-                    <Briefcase className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
+                  <p className="flex items-center gap-1.5 text-xs font-semibold text-ink">
+                    <Briefcase className="w-3.5 h-3.5 text-accent" />
                     Role Practice Packs (Optional Preset)
                   </p>
                   {selectedPackId && (
                     <button
                       type="button"
                       onClick={() => setSelectedPackId('')}
-                      className="text-xs text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
+                      className="text-xs text-accent hover:underline cursor-pointer"
                     >
                       Clear preset
                     </button>
@@ -698,8 +672,8 @@ export const InterviewSetupView: React.FC<InterviewSetupViewProps> = ({
                         title={pack.description}
                         className={`px-3 py-2 min-h-[38px] text-xs font-medium rounded-lg border transition-colors cursor-pointer ${
                           active
-                            ? 'bg-blue-600 text-white border-blue-500'
-                            : 'bg-slate-50 dark:bg-[#162033] text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800'
+                            ? 'bg-accent text-on-accent border-accent'
+                            : 'bg-canvas text-ink border-line hover:border-accent/50'
                         }`}
                       >
                         {pack.name}
@@ -708,8 +682,8 @@ export const InterviewSetupView: React.FC<InterviewSetupViewProps> = ({
                   })}
                 </div>
                 {activePack && (
-                  <p className="text-xs text-blue-900 dark:text-blue-200 bg-blue-50 dark:bg-blue-950/50 border border-blue-200 dark:border-blue-800 rounded-lg px-3 py-2 mt-2.5">
-                    <span className="font-semibold text-slate-900 dark:text-white">
+                  <p className="text-xs text-ink bg-accent/10 border border-accent/40 rounded-lg px-3 py-2 mt-2.5">
+                    <span className="font-semibold text-ink">
                       {activePack.name}:
                     </span>{' '}
                     {activePack.description} ({activePack.difficultyFocus})
@@ -721,7 +695,7 @@ export const InterviewSetupView: React.FC<InterviewSetupViewProps> = ({
             {/* Category Selection */}
             {mode !== 'timed_mock' ? (
               <div>
-                <p className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2.5">
+                <p className="block text-xs font-semibold text-ink mb-2.5">
                   2. Interview Category
                 </p>
                 <div className="space-y-2.5">
@@ -739,34 +713,31 @@ export const InterviewSetupView: React.FC<InterviewSetupViewProps> = ({
                         }}
                         className={`w-full text-left p-4 rounded-xl border transition-colors cursor-pointer ${
                           active
-                            ? 'border-blue-500 bg-blue-50 dark:bg-blue-950/40'
-                            : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#162033] hover:bg-slate-100 dark:hover:bg-slate-800'
+                            ? 'border-accent bg-accent/10'
+                            : 'border-line bg-canvas hover:border-accent/50'
                         }`}
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="text-sm font-semibold text-slate-900 dark:text-white">
+                          <span className="text-sm font-semibold text-ink">
                             {cat.name}
                           </span>
-                          <span className="text-xs font-mono tabular-nums text-slate-500 dark:text-slate-400 whitespace-nowrap">
-                            {qCount} {qCount === 1 ? 'question' : 'questions'} · {cat.difficultyFocus}
+                          <span className="text-xs font-mono tabular-nums text-muted whitespace-nowrap">
+                            {qCount} {qCount === 1 ? 'question' : 'questions'}, {cat.difficultyFocus}
                           </span>
                         </div>
-                        <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
-                          {cat.description}
-                        </p>
                       </button>
                     );
                   })}
                 </div>
               </div>
             ) : (
-              <div className="p-4 rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 text-xs text-slate-700 dark:text-slate-200 space-y-1.5">
-                <p className="font-semibold text-slate-900 dark:text-white">
+              <div className="p-4 rounded-xl bg-accent/10 border border-accent/40 text-xs text-ink space-y-1.5">
+                <p className="font-semibold text-ink">
                   Timed Full Mock Sequence ({targetDurationMin}:00 Total)
                 </p>
-                <p className="text-slate-600 dark:text-slate-300">
+                <p className="text-muted">
                   Guided 5-question interview progressing automatically through{' '}
-                  <span className="font-medium text-slate-900 dark:text-white">
+                  <span className="font-medium text-ink">
                     HR Introduction → 3 Technical Questions → STAR Behavioral
                   </span>{' '}
                   under a single {targetDurationMin}-minute countdown timer with zero hints.
@@ -775,20 +746,19 @@ export const InterviewSetupView: React.FC<InterviewSetupViewProps> = ({
             )}
 
             {/* Language & AI Interviewer Options */}
-            <div className="mt-6 pt-5 border-t border-slate-200 dark:border-slate-800 space-y-3.5">
+            <div className="mt-6 pt-5 border-t border-line space-y-3.5">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <label
                   htmlFor="setup-language"
-                  className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300"
+                  className="flex items-center gap-1.5 text-xs font-semibold text-ink"
                 >
-                  <Languages className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
                   Interview Language
                 </label>
                 <select
                   id="setup-language"
                   value={language}
                   onChange={(e) => setLanguage(e.target.value as InterviewLanguage)}
-                  className="px-3 py-2 min-h-[40px] text-xs font-medium border border-slate-300 dark:border-slate-700 rounded-lg bg-slate-50 dark:bg-[#162033] text-slate-900 dark:text-slate-100 focus:border-blue-500 focus:outline-none"
+                  className="px-3 py-2 min-h-[40px] text-xs font-medium border border-line rounded-lg bg-canvas text-ink focus:border-accent focus:outline-none"
                 >
                   {LANGUAGE_LIST.map((lang) => (
                     <option key={lang.code} value={lang.code}>
@@ -800,11 +770,11 @@ export const InterviewSetupView: React.FC<InterviewSetupViewProps> = ({
 
               {mode !== 'timed_mock' && (
                 <>
-                  <p className="block text-xs font-semibold text-slate-700 dark:text-slate-300 pt-2">
+                  <p className="block text-xs font-semibold text-ink pt-2">
                     2b. AI Interviewer Behavior
                   </p>
                   {!isFirebaseAuthenticated && (
-                    <div className="p-3 rounded-lg bg-blue-50 dark:bg-blue-950/50 border border-blue-200 dark:border-blue-800/80 text-xs text-blue-800 dark:text-blue-200 flex flex-wrap items-center justify-between gap-2.5">
+                    <div className="p-3 rounded-lg bg-accent/10 border border-accent/40 text-xs text-ink flex flex-wrap items-center justify-between gap-2.5">
                       <span>
                         Gemini AI questions, audio transcription, and personalized grading require Google Sign-In. Catalog practice runs offline with local keyword scoring.
                       </span>
@@ -813,7 +783,7 @@ export const InterviewSetupView: React.FC<InterviewSetupViewProps> = ({
                           type="button"
                           onClick={onGoogleSignIn}
                           disabled={signingIn}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-500 disabled:opacity-60 cursor-pointer shrink-0"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-on-accent bg-accent rounded-lg hover:opacity-90 disabled:opacity-60 cursor-pointer shrink-0"
                         >
                           <LogIn className="w-3.5 h-3.5" />
                           <span>{signingIn ? 'Signing in...' : 'Sign in with Google'}</span>
@@ -823,53 +793,43 @@ export const InterviewSetupView: React.FC<InterviewSetupViewProps> = ({
                   )}
                   <label
                     htmlFor="setup-allow-followups"
-                    className="flex items-start gap-2.5 text-xs text-slate-700 dark:text-slate-300 cursor-pointer"
+                    className="flex items-center gap-2.5 text-xs text-ink cursor-pointer"
                   >
                     <input
                       id="setup-allow-followups"
                       type="checkbox"
                       checked={allowFollowUps}
                       onChange={(e) => setAllowFollowUps(e.target.checked)}
-                      className="mt-0.5 rounded border-slate-400 dark:border-slate-600 text-blue-600 focus:ring-blue-500"
+                      className="rounded border-line accent-accent"
                     />
-                    <span>
-                      <span className="font-medium text-slate-900 dark:text-slate-100 block">
-                        Allow follow-up questions
-                      </span>
-                      <span className="text-slate-500 dark:text-slate-400">
-                        Ask up to 1 concise probing follow-up when warranted after evaluating your answer.
-                      </span>
+                    <span className="font-medium text-ink">
+                      Allow follow-up questions
                     </span>
                   </label>
 
                   <label
                     htmlFor="setup-adaptive-difficulty"
-                    className="flex items-start gap-2.5 text-xs text-slate-700 dark:text-slate-300 cursor-pointer"
+                    className="flex items-center gap-2.5 text-xs text-ink cursor-pointer"
                   >
                     <input
                       id="setup-adaptive-difficulty"
                       type="checkbox"
                       checked={enableAdaptiveDifficulty}
                       onChange={(e) => setEnableAdaptiveDifficulty(e.target.checked)}
-                      className="mt-0.5 rounded border-slate-400 dark:border-slate-600 text-blue-600 focus:ring-blue-500"
+                      className="rounded border-line accent-accent"
                     />
-                    <span>
-                      <span className="font-medium text-slate-900 dark:text-slate-100 block">
-                        Adaptive difficulty
-                      </span>
-                      <span className="text-slate-500 dark:text-slate-400">
-                        Raise difficulty after two scores above 80 or lower after two scores below 40.
-                      </span>
+                    <span className="font-medium text-ink">
+                      Adaptive difficulty
                     </span>
                   </label>
 
                   {selectedCategory?.id !== 'cat_coding' && !activePack && (
                     <label
                       htmlFor="setup-ai-questions"
-                      className={`flex items-start gap-2.5 text-xs ${
+                      className={`flex items-center gap-2.5 text-xs ${
                         isFirebaseAuthenticated
-                          ? 'text-slate-700 dark:text-slate-300 cursor-pointer'
-                          : 'text-slate-400 dark:text-slate-500 cursor-not-allowed'
+                          ? 'text-ink cursor-pointer'
+                          : 'text-muted cursor-not-allowed'
                       }`}
                     >
                       <input
@@ -878,17 +838,10 @@ export const InterviewSetupView: React.FC<InterviewSetupViewProps> = ({
                         disabled={!isFirebaseAuthenticated}
                         checked={isFirebaseAuthenticated && useAiQuestions}
                         onChange={(e) => setUseAiQuestions(e.target.checked)}
-                        className="mt-0.5 rounded border-slate-400 dark:border-slate-600 text-blue-600 focus:ring-blue-500 disabled:opacity-50"
+                        className="rounded border-line accent-accent disabled:opacity-50"
                       />
-                      <span>
-                        <span className="font-medium text-slate-900 dark:text-slate-100 block">
-                          Generate fresh AI questions
-                        </span>
-                        <span className="text-slate-500 dark:text-slate-400">
-                          {isFirebaseAuthenticated
-                            ? 'Tailor questions dynamically to your role, personality, tier & resume (falls back cleanly to catalog offline).'
-                            : 'Requires Google Sign-In; catalog questions will be used in Local Practice Mode.'}
-                        </span>
+                      <span className="font-medium text-ink">
+                        Generate fresh AI questions
                       </span>
                     </label>
                   )}
@@ -918,17 +871,14 @@ export const InterviewSetupView: React.FC<InterviewSetupViewProps> = ({
 
         {/* Right: Hardware Check & Launch */}
         <div className="lg:col-span-5 space-y-6">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 sm:p-6 space-y-5">
+          <div className="bg-surface border border-line rounded-xl p-5 sm:p-6 space-y-5">
             <div>
-              <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+              <h2 className="text-base font-semibold text-ink">
                 3. Webcam &amp; Microphone Check
               </h2>
-              <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
-                Face tracking runs locally; recorded audio goes to Gemini for transcription &amp; scoring.
-              </p>
             </div>
 
-            <div className="aspect-video bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg overflow-hidden relative flex items-center justify-center">
+            <div className="aspect-video bg-canvas border border-line rounded-lg overflow-hidden relative flex items-center justify-center">
               {enableCamera ? (
                 <video
                   ref={previewVideoRef}
@@ -938,20 +888,19 @@ export const InterviewSetupView: React.FC<InterviewSetupViewProps> = ({
                   className="w-full h-full object-cover scale-x-[-1]"
                 />
               ) : (
-                <div className="text-center text-slate-400 px-4">
+                <div className="text-center text-muted px-4">
                   <VideoOff className="w-8 h-8 mx-auto mb-2" />
                   <p className="text-xs">Camera disabled — visual cues will be marked Unavailable</p>
                 </div>
               )}
               {hwStatus === 'idle' && enableCamera && (
-                <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-950/75 text-slate-200 px-4 text-center">
-                  <Camera className="w-7 h-7 mb-2 text-blue-400" />
+                <div className="absolute inset-0 flex flex-col items-center justify-center bg-surface/90 text-ink px-4 text-center">
                   <p className="text-xs">Click &ldquo;Test Camera &amp; Mic&rdquo; below to preview</p>
                 </div>
               )}
               {hwStatus === 'error' && enableCamera && (
-                <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-950/90 text-slate-200 px-4 text-center">
-                  <VideoOff className="w-7 h-7 mb-2 text-amber-400" />
+                <div className="absolute inset-0 flex flex-col items-center justify-center bg-surface/95 text-ink px-4 text-center">
+                  <VideoOff className="w-7 h-7 mb-2 text-accent" />
                   <p className="text-xs">
                     Preview unavailable — allow permissions in Chrome or continue without camera
                   </p>
@@ -961,15 +910,15 @@ export const InterviewSetupView: React.FC<InterviewSetupViewProps> = ({
 
             {enableMic && hwStatus === 'ready' && (
               <div className="space-y-1.5">
-                <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+                <div className="flex items-center justify-between text-[11px] text-muted">
                   <span>Live Microphone Level</span>
-                  <span className="font-mono tabular-nums text-slate-900 dark:text-slate-200">
+                  <span className="font-mono tabular-nums text-ink">
                     {micLevel}%
                   </span>
                 </div>
-                <div className="w-full h-2 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+                <div className="w-full h-2 bg-canvas border border-line rounded-full overflow-hidden">
                   <div
-                    className="h-full bg-blue-500 transition-all duration-75 rounded-full"
+                    className="h-full bg-accent transition-all duration-75 rounded-full"
                     style={{ width: `${micLevel}%` }}
                   />
                 </div>
@@ -980,7 +929,7 @@ export const InterviewSetupView: React.FC<InterviewSetupViewProps> = ({
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <label
                   htmlFor="setup-enable-camera"
-                  className="inline-flex items-center gap-2 min-h-[36px] text-sm text-slate-800 dark:text-slate-200 cursor-pointer"
+                  className="inline-flex items-center gap-2 min-h-[36px] text-sm text-ink cursor-pointer"
                 >
                   <input
                     id="setup-enable-camera"
@@ -991,15 +940,15 @@ export const InterviewSetupView: React.FC<InterviewSetupViewProps> = ({
                       stopTestStream();
                       setHwStatus('idle');
                     }}
-                    className="rounded border-slate-400 dark:border-slate-600 text-blue-600 focus:ring-blue-500"
+                    className="rounded border-line accent-accent"
                   />
-                  <Camera className="w-4 h-4 text-slate-500 dark:text-slate-400" />
+                  <Camera className="w-4 h-4 text-muted" />
                   Enable Webcam
                 </label>
 
                 <label
                   htmlFor="setup-enable-mic"
-                  className="inline-flex items-center gap-2 min-h-[36px] text-sm text-slate-800 dark:text-slate-200 cursor-pointer"
+                  className="inline-flex items-center gap-2 min-h-[36px] text-sm text-ink cursor-pointer"
                 >
                   <input
                     id="setup-enable-mic"
@@ -1010,22 +959,22 @@ export const InterviewSetupView: React.FC<InterviewSetupViewProps> = ({
                       stopTestStream();
                       setHwStatus('idle');
                     }}
-                    className="rounded border-slate-400 dark:border-slate-600 text-blue-600 focus:ring-blue-500"
+                    className="rounded border-line accent-accent"
                   />
-                  <Mic className="w-4 h-4 text-slate-500 dark:text-slate-400" />
+                  <Mic className="w-4 h-4 text-muted" />
                   Enable Microphone
                 </label>
               </div>
 
               {enableMic && (
-                <div className="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-2.5">
+                <div className="pt-2 border-t border-line space-y-2.5">
                   <div>
                     <label
                       htmlFor="setup-enable-web-speech"
                       className={`inline-flex items-center gap-2 text-xs font-medium ${
                         isAndroid
-                          ? 'text-slate-400 dark:text-slate-500 cursor-not-allowed'
-                          : 'text-slate-800 dark:text-slate-200 cursor-pointer'
+                          ? 'text-muted cursor-not-allowed'
+                          : 'text-ink cursor-pointer'
                       }`}
                     >
                       <input
@@ -1034,34 +983,26 @@ export const InterviewSetupView: React.FC<InterviewSetupViewProps> = ({
                         disabled={isAndroid}
                         checked={!isAndroid && enableWebSpeech}
                         onChange={(e) => setEnableWebSpeech(e.target.checked)}
-                        className="rounded border-slate-400 dark:border-slate-600 text-blue-600 focus:ring-blue-500 disabled:opacity-50"
+                        className="rounded border-line accent-accent disabled:opacity-50"
                       />
                       Use live browser speech preview
                     </label>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 pl-6">
-                      {isAndroid
-                        ? 'Unavailable on Android while recording audio; Gemini transcribes after stop.'
-                        : 'Live captions in Chrome stream mic audio; uncheck for post-recording transcription only.'}
-                    </p>
                   </div>
 
                   <div>
                     <label
                       htmlFor="setup-auto-voice-conv"
-                      className="inline-flex items-center gap-2 text-xs font-medium text-slate-800 dark:text-slate-200 cursor-pointer"
+                      className="inline-flex items-center gap-2 text-xs font-medium text-ink cursor-pointer"
                     >
                       <input
                         id="setup-auto-voice-conv"
                         type="checkbox"
                         checked={autoVoiceConversation}
                         onChange={(e) => setAutoVoiceConversation(e.target.checked)}
-                        className="rounded border-slate-400 dark:border-slate-600 text-blue-600 focus:ring-blue-500"
+                        className="rounded border-line accent-accent"
                       />
                       Auto Voice Conversation Mode
                     </label>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 pl-6">
-                      Automatically starts mic recording right after the AI interviewer finishes speaking each question.
-                    </p>
                   </div>
                 </div>
               )}
@@ -1071,13 +1012,13 @@ export const InterviewSetupView: React.FC<InterviewSetupViewProps> = ({
               <button
                 type="button"
                 onClick={handleTestDevices}
-                className="inline-flex items-center gap-2 px-3.5 py-2 min-h-[40px] text-xs font-medium text-slate-800 dark:text-slate-100 bg-slate-100 dark:bg-[#162033] border border-slate-300 dark:border-slate-700 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800 cursor-pointer"
+                className="inline-flex items-center gap-2 px-3.5 py-2 min-h-[40px] text-xs font-medium text-ink bg-canvas border border-line rounded-lg hover:border-accent/50 cursor-pointer"
               >
-                <Volume2 className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
+                <Volume2 className="w-3.5 h-3.5 text-accent" />
                 <span>Test Camera &amp; Mic</span>
               </button>
               {hwStatus === 'ready' && (
-                <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-600 dark:text-emerald-400">
+                <span className="inline-flex items-center gap-1 text-xs font-medium text-accent">
                   <CheckCircle2 className="w-3.5 h-3.5" />
                   Verified
                 </span>
@@ -1087,8 +1028,8 @@ export const InterviewSetupView: React.FC<InterviewSetupViewProps> = ({
             <div
               className={`text-xs leading-relaxed p-3 rounded-lg border space-y-2 ${
                 hwStatus === 'error'
-                  ? 'bg-amber-50 dark:bg-amber-950/50 border-amber-300 dark:border-amber-800 text-amber-800 dark:text-amber-200'
-                  : 'bg-slate-50 dark:bg-[#162033] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'
+                  ? 'bg-canvas border-ink/40 text-ink'
+                  : 'bg-canvas border-line text-muted'
               }`}
             >
               <p>{hwMessage}</p>
@@ -1097,31 +1038,24 @@ export const InterviewSetupView: React.FC<InterviewSetupViewProps> = ({
                   href={window.location.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-block font-semibold text-blue-600 dark:text-blue-400 underline hover:text-blue-500"
+                  className="inline-block font-semibold text-accent underline hover:opacity-85"
                 >
                   Open app in a dedicated Chrome tab
                 </a>
               )}
             </div>
 
-            <div className="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-3">
-              <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-                <span>Selected Session</span>
-                <span className="font-mono tabular-nums font-medium text-slate-900 dark:text-slate-100">
-                  {mode === 'pro' ? 'Pro' : mode === 'timed_mock' ? 'Timed Mock' : 'Demo'} ·{' '}
-                  {difficultyTier} · {sessionQuestionCount} Qs · {language.toUpperCase()}
-                </span>
-              </div>
+            <div className="pt-2 border-t border-line space-y-3">
 
               {sessionQuestionCount === 0 ? (
-                <p className="text-xs text-red-600 dark:text-red-400">
+                <p className="text-xs text-ink font-medium">
                   This category has no questions yet. Add a question in Question Bank first.
                 </p>
               ) : (
                 <button
                   type="button"
                   onClick={() => handleLaunch()}
-                  className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 min-h-[44px] text-sm font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-500 transition-colors cursor-pointer"
+                  className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 min-h-[44px] text-sm font-semibold text-on-accent bg-accent rounded-lg hover:opacity-90 transition-colors cursor-pointer"
                 >
                   <Play className="w-4 h-4" />
                   <span>Begin Live Interview</span>

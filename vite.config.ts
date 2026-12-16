@@ -25,8 +25,8 @@ export default defineConfig(() => {
           short_name: 'InterviewLab',
           description:
             'AI-Based Mock Interview System with live webcam and audio analysis, speech transcription, and rubric scoring.',
-          theme_color: '#0f172a',
-          background_color: '#060b16',
+          theme_color: '#1F6F4A',
+          background_color: '#F7F5EF',
           display: 'standalone',
           start_url: '/',
           scope: '/',

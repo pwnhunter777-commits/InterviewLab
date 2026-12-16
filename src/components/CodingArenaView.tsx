@@ -2,7 +2,6 @@ import React, { useMemo, useState } from 'react';
 import {
   AlertCircle,
   CheckCircle2,
-  Code2,
   Lightbulb,
   Loader2,
   LogIn,
@@ -159,7 +158,7 @@ export const CodingArenaView: React.FC<CodingArenaViewProps> = ({
     if (!isFirebaseAuthenticated) {
       const localHint = challenge.hints[(nextLevel - 1) % challenge.hints.length];
       setHintLevel(nextLevel);
-      setHintText(`${localHint} (Built-in problem hint · Sign in with Google for code-aware AI hints)`);
+      setHintText(`${localHint} (Built-in problem hint — Sign in with Google for code-aware AI hints)`);
       return;
     }
 
@@ -175,10 +174,13 @@ export const CodingArenaView: React.FC<CodingArenaViewProps> = ({
       setHintLevel(nextLevel);
       setHintText(`${res.focusArea ? `[${res.focusArea}] ` : ''}${res.hint}`);
     } catch (err) {
-      const fallback = challenge.hints[0];
-      setHintText(fallback || 'Break the problem into invariants and check edge cases.');
       if (isAuthRequiredError(err)) {
+        const localHint = challenge.hints[(nextLevel - 1) % challenge.hints.length];
+        setHintLevel(nextLevel);
+        setHintText(`${localHint} (Built-in problem hint — Sign in with Google for code-aware AI hints)`);
         setError('Sign in with Google for context-aware Gemini hints.');
+      } else {
+        setError(err instanceof Error ? err.message : 'Failed to fetch AI coding hint. Please try again.');
       }
     } finally {
       setLoadingHint(false);
@@ -280,15 +282,12 @@ export const CodingArenaView: React.FC<CodingArenaViewProps> = ({
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-xl font-bold text-slate-900 dark:text-slate-100">
+          <h1 className="text-xl font-bold text-ink">
             AI Coding Interview Studio
           </h1>
-          <p className="text-sm text-slate-600 dark:text-slate-400 mt-0.5">
-            Solve curated DSA challenges across Python, JavaScript, Java, C, and C++ with live JS test execution and AI code review.
-          </p>
         </div>
 
-        <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg shrink-0">
+        <div className="flex items-center gap-1 p-1 bg-canvas border border-line rounded-lg shrink-0">
           {(['All', 'Easy', 'Medium', 'Hard'] as const).map((d) => (
             <button
               key={d}
@@ -296,8 +295,8 @@ export const CodingArenaView: React.FC<CodingArenaViewProps> = ({
               onClick={() => setDifficultyFilter(d)}
               className={`px-3 py-1.5 text-xs font-medium rounded-md cursor-pointer ${
                 difficultyFilter === d
-                  ? 'bg-blue-600 text-white'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                  ? 'bg-accent text-on-accent'
+                  : 'text-muted hover:text-ink'
               }`}
             >
               {d}
@@ -307,7 +306,7 @@ export const CodingArenaView: React.FC<CodingArenaViewProps> = ({
       </div>
 
       {!isFirebaseAuthenticated && (
-        <div className="p-4 rounded-xl bg-blue-50 dark:bg-blue-950/50 border border-blue-200 dark:border-blue-800/80 text-xs text-blue-900 dark:text-blue-200 flex flex-wrap items-center justify-between gap-3">
+        <div className="p-4 rounded-xl bg-accent/10 border border-accent/40 text-xs text-ink flex flex-wrap items-center justify-between gap-3">
           <span>
             JavaScript test suites run locally in your browser Web Worker. Sign in with Google for Gemini AI complexity reviews and progressive code hints.
           </span>
@@ -315,7 +314,7 @@ export const CodingArenaView: React.FC<CodingArenaViewProps> = ({
             type="button"
             onClick={onGoogleSignIn}
             disabled={signingIn}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-500 disabled:opacity-60 whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-on-accent bg-accent rounded-lg hover:opacity-90 disabled:opacity-60 whitespace-nowrap shrink-0 cursor-pointer"
           >
             <LogIn className="w-3.5 h-3.5" />
             <span>{signingIn ? 'Signing in...' : 'Sign in with Google'}</span>
@@ -324,15 +323,15 @@ export const CodingArenaView: React.FC<CodingArenaViewProps> = ({
       )}
 
       {error && (
-        <div className="p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-xs text-rose-800 dark:text-rose-200 flex items-center justify-between gap-3">
+        <div className="p-3.5 rounded-xl bg-canvas border border-line text-xs text-ink flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <AlertCircle className="w-4 h-4 shrink-0" />
+            <AlertCircle className="w-4 h-4 shrink-0 text-accent" />
             <span>{error}</span>
           </div>
           <button
             type="button"
             onClick={() => setError(null)}
-            className="font-semibold hover:underline cursor-pointer"
+            className="font-semibold text-accent hover:underline cursor-pointer"
           >
             Dismiss
           </button>
@@ -350,11 +349,11 @@ export const CodingArenaView: React.FC<CodingArenaViewProps> = ({
               onClick={() => selectChallenge(c.id)}
               className={`px-3.5 py-2 rounded-lg border text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                 active
-                  ? 'bg-blue-600 text-white border-blue-600'
-                  : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800'
+                  ? 'bg-accent text-on-accent border-accent'
+                  : 'bg-surface text-ink border-line hover:bg-canvas'
               }`}
             >
-              {c.title} · {c.difficulty}
+              {c.title} ({c.difficulty})
             </button>
           );
         })}
@@ -363,54 +362,42 @@ export const CodingArenaView: React.FC<CodingArenaViewProps> = ({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Left: Prompt, Test Cases & Recent Submissions */}
         <div className="lg:col-span-5 space-y-5">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-4">
+          <div className="bg-surface border border-line rounded-xl p-5 space-y-4">
             <div>
-              <p className="text-xs text-blue-600 dark:text-blue-400 font-medium">
-                {challenge.topic} · {challenge.difficulty} · Target {challenge.expectedComplexity.time} Time
-              </p>
-              <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100 mt-1">
+              <h2 className="text-lg font-bold text-ink">
                 {challenge.title}
               </h2>
             </div>
 
-            <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+            <p className="text-sm text-ink leading-relaxed">
               {challenge.prompt}
             </p>
 
-            <div className="space-y-1.5 text-xs">
-              <p className="font-semibold text-slate-900 dark:text-slate-100">Constraints</p>
-              <ul className="list-disc pl-4 space-y-0.5 text-slate-600 dark:text-slate-400">
-                {challenge.constraints.map((c, idx) => (
-                  <li key={idx}>{c}</li>
-                ))}
-              </ul>
-            </div>
-
-            <div className="space-y-2 pt-2 border-t border-slate-200 dark:border-slate-800">
-              <p className="text-xs font-semibold text-slate-900 dark:text-slate-100">
+            <div className="space-y-2 pt-2 border-t border-line">
+              <p className="text-xs font-semibold text-ink">
                 Test Cases
               </p>
               {challenge.testCases.map((tc, i) => (
                 <div
                   key={i}
-                  className="p-2.5 rounded-lg bg-slate-50 dark:bg-[#162033] border border-slate-200 dark:border-slate-800 text-xs font-mono space-y-0.5"
+                  className="p-2.5 rounded-lg bg-canvas border border-line text-xs font-mono space-y-0.5"
                 >
-                  <p className="text-slate-700 dark:text-slate-300 break-all">
-                    <span className="text-slate-500">Input:</span> {tc.input}
+                  <p className="text-ink break-all">
+                    <span className="text-muted">Input:</span> {tc.input}
                   </p>
-                  <p className="text-emerald-700 dark:text-emerald-400 break-all">
-                    <span className="text-slate-500">Expected:</span> {tc.expectedOutput}
+                  <p className="text-accent break-all">
+                    <span className="text-muted">Expected:</span> {tc.expectedOutput}
                   </p>
                 </div>
               ))}
             </div>
 
-            <div className="pt-2 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+            <div className="pt-2 border-t border-line flex items-center justify-between gap-3">
               <button
                 type="button"
                 onClick={handleRequestHint}
                 disabled={loadingHint}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] text-xs font-medium text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/70 rounded-lg hover:bg-amber-100 dark:hover:bg-amber-950/60 cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] text-xs font-medium text-accent bg-accent/10 border border-accent/40 rounded-lg hover:bg-accent/15 cursor-pointer"
               >
                 {loadingHint ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -418,35 +405,39 @@ export const CodingArenaView: React.FC<CodingArenaViewProps> = ({
                   <Lightbulb className="w-3.5 h-3.5" />
                 )}
                 <span>
-                  {hintLevel === 0 ? 'Get AI Hint' : `Next Hint (${Math.min(3, hintLevel)}/3)`}
+                  {hintLevel === 0
+                    ? 'Get AI Hint'
+                    : hintLevel < 3
+                    ? `Next Hint (${hintLevel + 1}/3)`
+                    : 'Refresh Hint (3/3)'}
                 </span>
               </button>
             </div>
 
             {hintText && (
-              <div className="p-3 rounded-lg bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 text-xs text-slate-800 dark:text-slate-200 leading-relaxed">
+              <div className="p-3 rounded-lg bg-canvas border border-line text-xs text-ink leading-relaxed">
                 {hintText}
               </div>
             )}
           </div>
 
           {submissions.length > 0 && (
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-3">
-              <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+            <div className="bg-surface border border-line rounded-xl p-5 space-y-3">
+              <h3 className="text-sm font-semibold text-ink">
                 Recent Coding Submissions ({submissions.length})
               </h3>
-              <div className="divide-y divide-slate-200 dark:divide-slate-800 max-h-60 overflow-y-auto">
+              <div className="divide-y divide-line max-h-60 overflow-y-auto">
                 {submissions.slice(0, 8).map((sub) => (
                   <div key={sub.id} className="py-2 flex items-center justify-between gap-3 text-xs">
                     <div className="min-w-0">
-                      <p className="font-medium text-slate-800 dark:text-slate-200 truncate">
-                        {sub.questionTitle} · {sub.language.toUpperCase()}
+                      <p className="font-medium text-ink truncate">
+                        {sub.questionTitle} ({sub.language.toUpperCase()})
                       </p>
-                      <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                        {sub.timeComplexity} · {formatFirestoreDate(sub.createdAt)}
+                      <p className="text-[11px] text-muted">
+                        {sub.timeComplexity}, {formatFirestoreDate(sub.createdAt)}
                       </p>
                     </div>
-                    <span className="font-mono tabular-nums font-bold text-blue-600 dark:text-blue-400 shrink-0">
+                    <span className="font-mono tabular-nums font-bold text-accent shrink-0">
                       {sub.score}/100
                     </span>
                   </div>
@@ -458,11 +449,10 @@ export const CodingArenaView: React.FC<CodingArenaViewProps> = ({
 
         {/* Right: Code Editor, Output & AI Review */}
         <div className="lg:col-span-7 space-y-5">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-4">
+          <div className="bg-surface border border-line rounded-xl p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2">
-                <Code2 className="w-4 h-4 text-blue-500" />
-                <span className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                <span className="text-sm font-semibold text-ink">
                   Solution Workspace
                 </span>
               </div>
@@ -471,7 +461,7 @@ export const CodingArenaView: React.FC<CodingArenaViewProps> = ({
                   aria-label="Select coding language"
                   value={language}
                   onChange={(e) => handleLanguageChange(e.target.value as CodingLanguage)}
-                  className="px-3 py-1.5 min-h-[38px] text-xs font-medium bg-slate-50 dark:bg-[#162033] border border-slate-300 dark:border-slate-700 rounded-lg text-slate-900 dark:text-slate-100 focus:border-blue-500 focus:outline-none"
+                  className="px-3 py-1.5 min-h-[38px] text-xs font-medium bg-canvas border border-line rounded-lg text-ink focus:border-accent focus:outline-none"
                 >
                   {LANGUAGES.map((lang) => (
                     <option key={lang} value={lang}>
@@ -483,7 +473,7 @@ export const CodingArenaView: React.FC<CodingArenaViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setCode(challenge.starterCode[language] || '')}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 min-h-[38px] text-xs font-medium bg-slate-50 dark:bg-[#162033] border border-slate-300 dark:border-slate-700 rounded-lg text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                  className="inline-flex items-center gap-1 px-3 py-1.5 min-h-[38px] text-xs font-medium bg-canvas border border-line rounded-lg text-muted hover:text-ink hover:border-accent cursor-pointer"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                   <span>Reset</span>
@@ -494,19 +484,14 @@ export const CodingArenaView: React.FC<CodingArenaViewProps> = ({
             <LazyCodeEditor value={code} language={language} onChange={setCode} />
 
             <div>
-              <label
-                htmlFor="coding-notes"
-                className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1"
-              >
-                Walkthrough &amp; Complexity Note (Optional)
-              </label>
               <input
                 id="coding-notes"
+                aria-label="Walkthrough and complexity note (optional)"
                 type="text"
                 value={explanation}
                 onChange={(e) => setExplanation(e.target.value)}
                 placeholder="Briefly summarize your approach, time/space complexity, and edge cases..."
-                className="w-full px-3 py-2 min-h-[38px] text-xs bg-slate-50 dark:bg-[#162033] border border-slate-300 dark:border-slate-700 rounded-lg text-slate-900 dark:text-slate-100 focus:border-blue-500 focus:outline-none"
+                className="w-full px-3 py-2 min-h-[38px] text-xs bg-canvas border border-line rounded-lg text-ink focus:border-accent focus:outline-none"
               />
             </div>
 
@@ -515,12 +500,12 @@ export const CodingArenaView: React.FC<CodingArenaViewProps> = ({
                 type="button"
                 onClick={handleRunCode}
                 disabled={running}
-                className="inline-flex items-center gap-2 px-4 py-2 min-h-[42px] text-xs font-semibold bg-slate-100 dark:bg-[#162033] border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800 disabled:opacity-50 cursor-pointer"
+                className="inline-flex items-center gap-2 px-4 py-2 min-h-[42px] text-xs font-semibold bg-canvas border border-line text-ink rounded-lg hover:border-accent disabled:opacity-50 cursor-pointer"
               >
                 {running ? (
-                  <Loader2 className="w-3.5 h-3.5 animate-spin text-blue-500" />
+                  <Loader2 className="w-3.5 h-3.5 animate-spin text-accent" />
                 ) : (
-                  <Play className="w-3.5 h-3.5 text-emerald-500" />
+                  <Play className="w-3.5 h-3.5 text-accent" />
                 )}
                 <span>
                   {canRunInBrowserWorker(language) ? 'Run JS Tests' : 'Check / Run Code'}
@@ -531,7 +516,7 @@ export const CodingArenaView: React.FC<CodingArenaViewProps> = ({
                 type="button"
                 onClick={handleSubmitForReview}
                 disabled={submitting}
-                className="inline-flex items-center gap-2 px-4 py-2 min-h-[42px] text-xs font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-500 disabled:opacity-50 cursor-pointer"
+                className="inline-flex items-center gap-2 px-4 py-2 min-h-[42px] text-xs font-semibold text-on-accent bg-accent rounded-lg hover:bg-accent/90 disabled:opacity-50 cursor-pointer"
               >
                 {submitting ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -545,28 +530,28 @@ export const CodingArenaView: React.FC<CodingArenaViewProps> = ({
 
           {/* Sandbox Run Results */}
           {runResult && (
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-3">
+            <div className="bg-surface border border-line rounded-xl p-5 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                <h3 className="text-sm font-semibold text-ink">
                   Execution Output
                 </h3>
                 {runResult.runtimeMs !== undefined && (
-                  <span className="text-xs font-mono tabular-nums text-slate-500 dark:text-slate-400">
+                  <span className="text-xs font-mono tabular-nums text-muted">
                     {runResult.runtimeMs} ms
                   </span>
                 )}
               </div>
 
-              <p className="text-xs text-slate-600 dark:text-slate-300">{runResult.note}</p>
+              <p className="text-xs text-muted">{runResult.note}</p>
 
               {runResult.stderr && (
-                <pre className="p-3 rounded-lg bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-xs font-mono text-rose-800 dark:text-rose-200 overflow-x-auto">
+                <pre className="p-3 rounded-lg bg-canvas border border-line text-xs font-mono text-ink overflow-x-auto">
                   {runResult.stderr}
                 </pre>
               )}
 
               {runResult.stdout && (
-                <pre className="p-3 rounded-lg bg-slate-50 dark:bg-[#060B16] border border-slate-200 dark:border-slate-800 text-xs font-mono text-slate-800 dark:text-slate-200 overflow-x-auto">
+                <pre className="p-3 rounded-lg bg-canvas border border-line text-xs font-mono text-ink overflow-x-auto">
                   {runResult.stdout}
                 </pre>
               )}
@@ -578,22 +563,22 @@ export const CodingArenaView: React.FC<CodingArenaViewProps> = ({
                       key={r.index}
                       className={`p-3 rounded-lg border text-xs flex items-start justify-between gap-3 ${
                         r.passed
-                          ? 'bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800/70'
-                          : 'bg-rose-50 dark:bg-rose-950/30 border-rose-200 dark:border-rose-800/70'
+                          ? 'bg-accent/10 border-accent/40'
+                          : 'bg-canvas border-line'
                       }`}
                     >
                       <div className="font-mono space-y-0.5 min-w-0">
-                        <p className="font-semibold text-slate-900 dark:text-slate-100">
+                        <p className="font-semibold text-ink">
                           Case #{r.index}: {r.input}
                         </p>
-                        <p className="text-slate-600 dark:text-slate-300">
-                          Expected: {r.expectedOutput} · Actual: {r.actualOutput}
+                        <p className="text-muted">
+                          Expected: {r.expectedOutput}, Actual: {r.actualOutput}
                         </p>
                       </div>
                       {r.passed ? (
-                        <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
+                        <CheckCircle2 className="w-4 h-4 text-accent shrink-0 mt-0.5" />
                       ) : (
-                        <XCircle className="w-4 h-4 text-rose-500 shrink-0 mt-0.5" />
+                        <XCircle className="w-4 h-4 text-muted shrink-0 mt-0.5" />
                       )}
                     </div>
                   ))}
@@ -604,32 +589,32 @@ export const CodingArenaView: React.FC<CodingArenaViewProps> = ({
 
           {/* Gemini AI Code Review */}
           {aiReview && (
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-4">
-              <div className="flex items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-3">
+            <div className="bg-surface border border-line rounded-xl p-5 space-y-4">
+              <div className="flex items-center justify-between gap-4 border-b border-line pb-3">
                 <div>
-                  <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                  <h3 className="text-sm font-bold text-ink">
                     AI Code Quality &amp; Complexity Review
                   </h3>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
-                    Time: {aiReview.timeComplexity || 'N/A'} · Space:{' '}
+                  <p className="text-xs text-muted">
+                    Time: {aiReview.timeComplexity || 'N/A'}, Space:{' '}
                     {aiReview.spaceComplexity || 'N/A'}
                   </p>
                 </div>
-                <span className="text-2xl font-bold font-mono tabular-nums text-blue-600 dark:text-blue-400">
+                <span className="text-2xl font-bold font-mono tabular-nums text-accent">
                   {aiReview.overallQuestionScore}/100
                 </span>
               </div>
 
-              <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+              <p className="text-xs text-muted leading-relaxed">
                 {aiReview.aiFeedback}
               </p>
 
               {aiReview.mistakesExplanation && (
-                <div className="p-3 rounded-lg bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 text-xs">
-                  <p className="font-semibold text-amber-800 dark:text-amber-300 mb-1">
+                <div className="p-3 rounded-lg bg-canvas border border-line text-xs">
+                  <p className="font-semibold text-ink mb-1">
                     Edge Cases &amp; Improvements
                   </p>
-                  <p className="text-slate-700 dark:text-slate-300">
+                  <p className="text-muted">
                     {aiReview.mistakesExplanation}
                   </p>
                 </div>
@@ -637,10 +622,10 @@ export const CodingArenaView: React.FC<CodingArenaViewProps> = ({
 
               {aiReview.betterSolutionCode && (
                 <div className="space-y-1.5">
-                  <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+                  <p className="text-xs font-semibold text-accent">
                     Optimal Reference Implementation
                   </p>
-                  <pre className="p-3 rounded-lg bg-slate-50 dark:bg-[#060B16] border border-slate-200 dark:border-slate-800 text-[11px] font-mono text-slate-800 dark:text-slate-200 overflow-x-auto">
+                  <pre className="p-3 rounded-lg bg-canvas border border-line text-[11px] font-mono text-ink overflow-x-auto">
                     {aiReview.betterSolutionCode}
                   </pre>
                 </div>

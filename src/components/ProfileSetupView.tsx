@@ -15,12 +15,12 @@ import { INTERVIEWER_PERSONALITIES } from '../data/rolePacks';
 import { ResumeUploadPanel } from './ResumeUploadPanel';
 
 const AVATAR_PRESETS = [
-  { id: 'avatar:blue', label: 'Cobalt', bgClass: 'bg-blue-600' },
-  { id: 'avatar:emerald', label: 'Emerald', bgClass: 'bg-emerald-600' },
-  { id: 'avatar:violet', label: 'Violet', bgClass: 'bg-violet-600' },
-  { id: 'avatar:amber', label: 'Amber', bgClass: 'bg-amber-600' },
-  { id: 'avatar:rose', label: 'Rose', bgClass: 'bg-rose-600' },
-  { id: 'avatar:slate', label: 'Slate', bgClass: 'bg-slate-700' },
+  { id: 'avatar:blue', label: 'Primary Accent', bgClass: 'bg-accent text-on-accent' },
+  { id: 'avatar:emerald', label: 'Soft Accent', bgClass: 'bg-accent/85 text-on-accent' },
+  { id: 'avatar:violet', label: 'High Contrast', bgClass: 'bg-ink text-surface' },
+  { id: 'avatar:amber', label: 'Secondary', bgClass: 'bg-muted text-surface' },
+  { id: 'avatar:rose', label: 'Tinted Accent', bgClass: 'bg-accent/15 text-accent border border-accent/40' },
+  { id: 'avatar:slate', label: 'Neutral', bgClass: 'bg-canvas text-ink border border-line' },
 ];
 
 interface ProfileSetupViewProps {
@@ -182,23 +182,23 @@ export const ProfileSetupView: React.FC<ProfileSetupViewProps> = ({
 
   const initials = getInitials(displayName);
   const currentAvatarClass =
-    AVATAR_PRESETS.find((p) => p.id === avatarUrl)?.bgClass || 'bg-blue-600';
+    AVATAR_PRESETS.find((p) => p.id === avatarUrl)?.bgClass || 'bg-accent text-on-accent';
 
   return (
     <div className="min-h-[70vh] flex items-center justify-center py-4 sm:py-6 px-2 sm:px-4">
-      <div className="max-w-3xl w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 sm:p-8 space-y-6">
+      <div className="max-w-3xl w-full bg-surface border border-line rounded-xl p-6 sm:p-8 space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
             <div
-              className={`w-11 h-11 rounded-lg flex items-center justify-center text-sm font-bold text-white shrink-0 ${currentAvatarClass}`}
+              className={`w-11 h-11 rounded-lg flex items-center justify-center text-sm font-bold shrink-0 ${currentAvatarClass}`}
             >
               {displayName.trim() ? initials : <UserCheck className="w-5 h-5" />}
             </div>
             <div className="min-w-0">
-              <h1 className="text-lg font-bold text-slate-900 dark:text-slate-100">
+              <h1 className="text-lg font-bold text-ink">
                 {existingProfile ? 'Profile, Preferences & Resume' : 'Complete Your Profile'}
               </h1>
-              <p className="text-xs text-slate-500 dark:text-slate-400 truncate">{email}</p>
+              <p className="text-xs text-muted truncate">{email}</p>
             </div>
           </div>
 
@@ -209,9 +209,9 @@ export const ProfileSetupView: React.FC<ProfileSetupViewProps> = ({
                 type="button"
                 aria-label={`Select ${preset.label} avatar`}
                 onClick={() => setAvatarUrl(preset.id)}
-                className={`w-7 h-7 rounded-md ${preset.bgClass} text-[10px] font-bold text-white flex items-center justify-center cursor-pointer transition-transform ${
+                className={`w-7 h-7 rounded-md ${preset.bgClass} text-[10px] font-bold flex items-center justify-center cursor-pointer transition-transform ${
                   avatarUrl === preset.id
-                    ? 'ring-2 ring-offset-2 ring-blue-500 dark:ring-offset-slate-900 scale-105'
+                    ? 'ring-2 ring-offset-2 ring-accent ring-offset-surface scale-105'
                     : 'opacity-75 hover:opacity-100'
                 }`}
               >
@@ -222,7 +222,7 @@ export const ProfileSetupView: React.FC<ProfileSetupViewProps> = ({
         </div>
 
         {err && (
-          <div className="p-3 rounded-lg bg-red-50 dark:bg-red-950/60 border border-red-300 dark:border-red-800 text-xs text-red-700 dark:text-red-200">
+          <div className="p-3 rounded-lg bg-canvas border border-ink/40 text-xs text-ink">
             {err}
           </div>
         )}
@@ -230,7 +230,7 @@ export const ProfileSetupView: React.FC<ProfileSetupViewProps> = ({
         <form onSubmit={handleSubmit} className="space-y-5">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label htmlFor="profile-display-name" className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+              <label htmlFor="profile-display-name" className="block text-xs font-medium text-muted mb-1.5">
                 Full Name
               </label>
               <input
@@ -240,12 +240,12 @@ export const ProfileSetupView: React.FC<ProfileSetupViewProps> = ({
                 value={displayName}
                 onChange={(e) => setDisplayName(e.target.value)}
                 placeholder="Your name"
-                className="w-full px-3.5 py-2.5 min-h-[44px] text-sm text-slate-900 dark:text-slate-100 bg-slate-50 dark:bg-[#162033] border border-slate-300 dark:border-slate-700 rounded-lg placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-blue-500 focus:outline-none"
+                className="w-full px-3.5 py-2.5 min-h-[44px] text-sm text-ink bg-canvas border border-line rounded-lg placeholder:text-muted focus:border-accent focus:outline-none"
               />
             </div>
 
             <div>
-              <label htmlFor="profile-target-role" className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+              <label htmlFor="profile-target-role" className="block text-xs font-medium text-muted mb-1.5">
                 Target Role
               </label>
               <input
@@ -255,14 +255,14 @@ export const ProfileSetupView: React.FC<ProfileSetupViewProps> = ({
                 value={targetRole}
                 onChange={(e) => setTargetRole(e.target.value)}
                 placeholder="e.g. Backend Python Developer, ML Engineer"
-                className="w-full px-3.5 py-2.5 min-h-[44px] text-sm text-slate-900 dark:text-slate-100 bg-slate-50 dark:bg-[#162033] border border-slate-300 dark:border-slate-700 rounded-lg placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-blue-500 focus:outline-none"
+                className="w-full px-3.5 py-2.5 min-h-[44px] text-sm text-ink bg-canvas border border-line rounded-lg placeholder:text-muted focus:border-accent focus:outline-none"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label htmlFor="profile-education" className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+              <label htmlFor="profile-education" className="block text-xs font-medium text-muted mb-1.5">
                 Education / Degree
               </label>
               <input
@@ -272,12 +272,12 @@ export const ProfileSetupView: React.FC<ProfileSetupViewProps> = ({
                 value={education}
                 onChange={(e) => setEducation(e.target.value)}
                 placeholder="e.g. B.E. Computer Science (2026)"
-                className="w-full px-3.5 py-2.5 min-h-[44px] text-sm text-slate-900 dark:text-slate-100 bg-slate-50 dark:bg-[#162033] border border-slate-300 dark:border-slate-700 rounded-lg placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-blue-500 focus:outline-none"
+                className="w-full px-3.5 py-2.5 min-h-[44px] text-sm text-ink bg-canvas border border-line rounded-lg placeholder:text-muted focus:border-accent focus:outline-none"
               />
             </div>
 
             <div>
-              <label htmlFor="profile-weekly-goal" className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+              <label htmlFor="profile-weekly-goal" className="block text-xs font-medium text-muted mb-1.5">
                 Weekly Practice Goal (Sessions / Week)
               </label>
               <input
@@ -289,21 +289,21 @@ export const ProfileSetupView: React.FC<ProfileSetupViewProps> = ({
                 onChange={(e) =>
                   setWeeklyGoalSessions(Math.max(1, Math.min(21, Number(e.target.value) || 5)))
                 }
-                className="w-full px-3.5 py-2.5 min-h-[44px] text-sm text-slate-900 dark:text-slate-100 bg-slate-50 dark:bg-[#162033] border border-slate-300 dark:border-slate-700 rounded-lg focus:border-blue-500 focus:outline-none font-mono tabular-nums"
+                className="w-full px-3.5 py-2.5 min-h-[44px] text-sm text-ink bg-canvas border border-line rounded-lg focus:border-accent focus:outline-none font-mono tabular-nums"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
-              <label htmlFor="profile-experience-level" className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+              <label htmlFor="profile-experience-level" className="block text-xs font-medium text-muted mb-1.5">
                 Experience Level
               </label>
               <select
                 id="profile-experience-level"
                 value={experienceLevel}
                 onChange={(e) => setExperienceLevel(e.target.value as ExperienceLevel)}
-                className="w-full px-3.5 py-2.5 min-h-[44px] text-sm text-slate-900 dark:text-slate-100 bg-slate-50 dark:bg-[#162033] border border-slate-300 dark:border-slate-700 rounded-lg focus:border-blue-500 focus:outline-none"
+                className="w-full px-3.5 py-2.5 min-h-[44px] text-sm text-ink bg-canvas border border-line rounded-lg focus:border-accent focus:outline-none"
               >
                 <option value="Student">Student (Final-Year / Intern)</option>
                 <option value="Fresher">Fresher (0–1 Years)</option>
@@ -313,14 +313,14 @@ export const ProfileSetupView: React.FC<ProfileSetupViewProps> = ({
             </div>
 
             <div>
-              <label htmlFor="profile-language" className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+              <label htmlFor="profile-language" className="block text-xs font-medium text-muted mb-1.5">
                 App &amp; Interview Language
               </label>
               <select
                 id="profile-language"
                 value={preferredLanguage}
                 onChange={(e) => setPreferredLanguage(e.target.value as InterviewLanguage)}
-                className="w-full px-3.5 py-2.5 min-h-[44px] text-sm text-slate-900 dark:text-slate-100 bg-slate-50 dark:bg-[#162033] border border-slate-300 dark:border-slate-700 rounded-lg focus:border-blue-500 focus:outline-none"
+                className="w-full px-3.5 py-2.5 min-h-[44px] text-sm text-ink bg-canvas border border-line rounded-lg focus:border-accent focus:outline-none"
               >
                 {LANGUAGE_LIST.map((lang) => (
                   <option key={lang.code} value={lang.code}>
@@ -331,7 +331,7 @@ export const ProfileSetupView: React.FC<ProfileSetupViewProps> = ({
             </div>
 
             <div>
-              <label htmlFor="profile-target-score" className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+              <label htmlFor="profile-target-score" className="block text-xs font-medium text-muted mb-1.5">
                 Target Readiness Score (0–100)
               </label>
               <input
@@ -343,13 +343,13 @@ export const ProfileSetupView: React.FC<ProfileSetupViewProps> = ({
                 onChange={(e) =>
                   setTargetScore(Math.max(0, Math.min(100, Number(e.target.value) || 0)))
                 }
-                className="w-full px-3.5 py-2.5 min-h-[44px] text-sm text-slate-900 dark:text-slate-100 bg-slate-50 dark:bg-[#162033] border border-slate-300 dark:border-slate-700 rounded-lg focus:border-blue-500 focus:outline-none font-mono tabular-nums"
+                className="w-full px-3.5 py-2.5 min-h-[44px] text-sm text-ink bg-canvas border border-line rounded-lg focus:border-accent focus:outline-none font-mono tabular-nums"
               />
             </div>
           </div>
 
-          <div className="border border-slate-200 dark:border-slate-800 rounded-xl p-4 bg-slate-50 dark:bg-[#162033] space-y-2.5">
-            <label htmlFor="profile-skills-input" className="block text-xs font-semibold text-slate-900 dark:text-slate-100">
+          <div className="border border-line rounded-xl p-4 bg-canvas space-y-2.5">
+            <label htmlFor="profile-skills-input" className="block text-xs font-semibold text-ink">
               Skills Inventory ({skills.length}/30)
             </label>
             <div className="flex gap-2">
@@ -365,12 +365,12 @@ export const ProfileSetupView: React.FC<ProfileSetupViewProps> = ({
                   }
                 }}
                 placeholder="Add skills comma-separated (e.g. Python, React, SQL)"
-                className="flex-1 px-3.5 py-2 min-h-[40px] text-sm text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-blue-500 focus:outline-none"
+                className="flex-1 px-3.5 py-2 min-h-[40px] text-sm text-ink bg-surface border border-line rounded-lg placeholder:text-muted focus:border-accent focus:outline-none"
               />
               <button
                 type="button"
                 onClick={handleAddSkills}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] text-xs font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-500 cursor-pointer shrink-0"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] text-xs font-semibold text-on-accent bg-accent rounded-lg hover:opacity-90 cursor-pointer shrink-0"
               >
                 <Plus className="w-3.5 h-3.5" />
                 Add
@@ -384,7 +384,7 @@ export const ProfileSetupView: React.FC<ProfileSetupViewProps> = ({
                     type="button"
                     onClick={() => handleRemoveSkill(idx)}
                     title="Click to remove"
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-red-400 hover:text-red-600 dark:hover:text-red-300 cursor-pointer"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium bg-surface border border-line text-ink hover:border-accent cursor-pointer"
                   >
                     <span>{skill}</span>
                     <X className="w-3 h-3" />
@@ -394,21 +394,21 @@ export const ProfileSetupView: React.FC<ProfileSetupViewProps> = ({
             )}
           </div>
 
-          <div className="border border-slate-200 dark:border-slate-800 rounded-xl p-4 bg-slate-50 dark:bg-[#162033] space-y-4">
-            <p className="text-xs font-semibold text-slate-900 dark:text-slate-100">
+          <div className="border border-line rounded-xl p-4 bg-canvas space-y-4">
+            <p className="text-xs font-semibold text-ink">
               Interview Defaults &amp; Appearance
             </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
-                <label htmlFor="pref-personality" className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+                <label htmlFor="pref-personality" className="block text-xs font-medium text-muted mb-1.5">
                   Default Interviewer Style
                 </label>
                 <select
                   id="pref-personality"
                   value={defaultPersonality}
                   onChange={(e) => setDefaultPersonality(e.target.value as InterviewerPersonality)}
-                  className="w-full px-3 py-2 min-h-[40px] text-xs text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg focus:border-blue-500 focus:outline-none"
+                  className="w-full px-3 py-2 min-h-[40px] text-xs text-ink bg-surface border border-line rounded-lg focus:border-accent focus:outline-none"
                 >
                   {INTERVIEWER_PERSONALITIES.map((p) => (
                     <option key={p.id} value={p.id}>
@@ -419,14 +419,14 @@ export const ProfileSetupView: React.FC<ProfileSetupViewProps> = ({
               </div>
 
               <div>
-                <label htmlFor="pref-tier" className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+                <label htmlFor="pref-tier" className="block text-xs font-medium text-muted mb-1.5">
                   Default Difficulty Tier
                 </label>
                 <select
                   id="pref-tier"
                   value={defaultDifficultyTier}
                   onChange={(e) => setDefaultDifficultyTier(e.target.value as DifficultyTier)}
-                  className="w-full px-3 py-2 min-h-[40px] text-xs text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg focus:border-blue-500 focus:outline-none"
+                  className="w-full px-3 py-2 min-h-[40px] text-xs text-ink bg-surface border border-line rounded-lg focus:border-accent focus:outline-none"
                 >
                   <option value="Beginner">Beginner</option>
                   <option value="Intermediate">Intermediate</option>
@@ -435,14 +435,14 @@ export const ProfileSetupView: React.FC<ProfileSetupViewProps> = ({
               </div>
 
               <div>
-                <label htmlFor="pref-duration" className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+                <label htmlFor="pref-duration" className="block text-xs font-medium text-muted mb-1.5">
                   Default Session Duration
                 </label>
                 <select
                   id="pref-duration"
                   value={defaultDurationMin}
                   onChange={(e) => setDefaultDurationMin(Number(e.target.value) || 15)}
-                  className="w-full px-3 py-2 min-h-[40px] text-xs text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg focus:border-blue-500 focus:outline-none"
+                  className="w-full px-3 py-2 min-h-[40px] text-xs text-ink bg-surface border border-line rounded-lg focus:border-accent focus:outline-none"
                 >
                   <option value={10}>10 minutes</option>
                   <option value={15}>15 minutes</option>
@@ -454,14 +454,14 @@ export const ProfileSetupView: React.FC<ProfileSetupViewProps> = ({
 
             <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
               <div className="flex items-center gap-2">
-                <span className="text-xs font-medium text-slate-700 dark:text-slate-300">Theme:</span>
+                <span className="text-xs font-medium text-muted">Theme:</span>
                 <button
                   type="button"
                   onClick={() => handleThemeSelect('light')}
                   className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border cursor-pointer ${
                     selectedTheme === 'light'
-                      ? 'bg-blue-600 text-white border-blue-600'
-                      : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700'
+                      ? 'bg-accent text-on-accent border-accent'
+                      : 'bg-surface text-muted border-line hover:text-ink'
                   }`}
                 >
                   <Sun className="w-3.5 h-3.5" />
@@ -472,8 +472,8 @@ export const ProfileSetupView: React.FC<ProfileSetupViewProps> = ({
                   onClick={() => handleThemeSelect('dark')}
                   className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border cursor-pointer ${
                     selectedTheme === 'dark'
-                      ? 'bg-blue-600 text-white border-blue-600'
-                      : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700'
+                      ? 'bg-accent text-on-accent border-accent'
+                      : 'bg-surface text-muted border-line hover:text-ink'
                   }`}
                 >
                   <Moon className="w-3.5 h-3.5" />
@@ -482,22 +482,22 @@ export const ProfileSetupView: React.FC<ProfileSetupViewProps> = ({
               </div>
 
               <div className="flex flex-wrap items-center gap-5">
-                <label className="inline-flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300 cursor-pointer">
+                <label className="inline-flex items-center gap-2 text-xs text-ink cursor-pointer">
                   <input
                     type="checkbox"
                     checked={notificationsEnabled}
                     onChange={(e) => setNotificationsEnabled(e.target.checked)}
-                    className="rounded border-slate-400 text-blue-600 focus:ring-blue-500"
+                    className="rounded border-line text-accent focus:ring-accent accent-accent"
                   />
                   <span>Practice reminders</span>
                 </label>
 
-                <label className="inline-flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300 cursor-pointer">
+                <label className="inline-flex items-center gap-2 text-xs text-ink cursor-pointer">
                   <input
                     type="checkbox"
                     checked={leaderboardOptIn}
                     onChange={(e) => setLeaderboardOptIn(e.target.checked)}
-                    className="rounded border-slate-400 text-blue-600 focus:ring-blue-500"
+                    className="rounded border-line text-accent focus:ring-accent accent-accent"
                   />
                   <span>Public readiness leaderboard</span>
                 </label>
@@ -520,7 +520,7 @@ export const ProfileSetupView: React.FC<ProfileSetupViewProps> = ({
               <button
                 type="button"
                 onClick={onCancel}
-                className="px-4 py-2.5 min-h-[44px] text-xs font-medium text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                className="px-4 py-2.5 min-h-[44px] text-xs font-medium text-ink border border-line rounded-lg hover:bg-canvas cursor-pointer"
               >
                 Cancel
               </button>
@@ -528,7 +528,7 @@ export const ProfileSetupView: React.FC<ProfileSetupViewProps> = ({
             <button
               type="submit"
               disabled={saving}
-              className="px-5 py-2.5 min-h-[44px] text-sm font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-500 disabled:opacity-60 cursor-pointer"
+              className="px-5 py-2.5 min-h-[44px] text-sm font-semibold text-on-accent bg-accent rounded-lg hover:opacity-90 disabled:opacity-60 cursor-pointer"
             >
               {saving ? 'Saving...' : existingProfile ? 'Save Profile & Settings' : 'Enter Practice Studio'}
             </button>
