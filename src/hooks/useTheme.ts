@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ThemeMode } from '../types/interview';
 
 const THEME_STORAGE_KEY = 'interviewlab_theme_v1';
@@ -29,14 +29,18 @@ export function applyThemeToDom(theme: ThemeMode): void {
 
 export function useTheme(profileTheme?: ThemeMode) {
   const [theme, setThemeState] = useState<ThemeMode>(() => readInitialTheme(profileTheme));
+  const prevProfileThemeRef = useRef<ThemeMode | undefined>(profileTheme);
 
   useEffect(() => {
-    if (profileTheme === 'light' || profileTheme === 'dark') {
-      setThemeState(profileTheme);
-      if (typeof window !== 'undefined') {
-        window.localStorage.setItem(THEME_STORAGE_KEY, profileTheme);
+    if (profileTheme !== prevProfileThemeRef.current) {
+      prevProfileThemeRef.current = profileTheme;
+      if (profileTheme === 'light' || profileTheme === 'dark') {
+        setThemeState(profileTheme);
+        if (typeof window !== 'undefined') {
+          window.localStorage.setItem(THEME_STORAGE_KEY, profileTheme);
+        }
+        applyThemeToDom(profileTheme);
       }
-      applyThemeToDom(profileTheme);
     }
   }, [profileTheme]);
 

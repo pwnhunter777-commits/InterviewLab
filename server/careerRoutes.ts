@@ -10,6 +10,7 @@ import {
   isTimeoutError,
   parseGeminiJsonSafe,
   safeNum,
+  sanitizePublicErrorMessage,
   UNTRUSTED_DATA_SYSTEM_RULE,
   validateDocxUpload,
   validatePdfUpload,
@@ -239,7 +240,7 @@ Return structured JSON:
     } catch (err: unknown) {
       console.error("Analyze ATS error:", err);
       res.status(isTimeoutError(err) ? 504 : 500).json({
-        error: err instanceof Error ? err.message : "Failed to analyze resume ATS alignment.",
+        error: sanitizePublicErrorMessage(err, "Failed to analyze resume ATS alignment."),
       });
     }
   });
@@ -366,7 +367,7 @@ Also include:
     } catch (err: unknown) {
       console.error("Generate roadmap error:", err);
       res.status(isTimeoutError(err) ? 504 : 500).json({
-        error: err instanceof Error ? err.message : "Failed to generate career roadmap.",
+        error: sanitizePublicErrorMessage(err, "Failed to generate career roadmap."),
       });
     }
   });
@@ -497,7 +498,7 @@ Provide:
     } catch (err: unknown) {
       console.error("Answer coach error:", err);
       res.status(isTimeoutError(err) ? 504 : 500).json({
-        error: err instanceof Error ? err.message : "Failed to coach interview answer.",
+        error: sanitizePublicErrorMessage(err, "Failed to coach interview answer."),
       });
     }
   });
@@ -566,7 +567,7 @@ ${wrapUntrustedBlock("candidate_code", String(submittedCode || "// Empty"), 6000
       console.error("Coding hint error:", err);
       const status = isTimeoutError(err) ? 504 : 500;
       res.status(status).json({
-        error: err instanceof Error ? err.message : "Failed to generate coding hint.",
+        error: sanitizePublicErrorMessage(err, "Failed to generate coding hint."),
         code: status === 504 ? "AI_TIMEOUT" : "CODING_HINT_ERROR",
       });
     }
@@ -599,6 +600,8 @@ ${wrapUntrustedBlock("candidate_code", String(submittedCode || "// Empty"), 6000
         return res.status(400).json({ error: "Provide sourceCode between 1 and 12000 characters." });
       }
 
+      if (!consumeDailyQuotaOrRespond(req, res)) return;
+
       const langIdMap: Record<string, number> = {
         c: 50, // GCC 9.2.0 (Judge0 CE standard IDs)
         cpp: 54, // G++ 9.2.0
@@ -615,18 +618,34 @@ ${wrapUntrustedBlock("candidate_code", String(submittedCode || "// Empty"), 6000
         headers["X-RapidAPI-Key"] = process.env.CODE_SANDBOX_API_KEY.trim();
       }
 
-      const upstreamRes = await fetch(
-        `${sandboxUrl.replace(/\/$/, "")}/submissions?base64_encoded=false&wait=true`,
-        {
-          method: "POST",
-          headers,
-          body: JSON.stringify({
-            language_id: langIdMap[safeLang],
-            source_code: sourceCode,
-            stdin: typeof stdin === "string" ? stdin.slice(0, 4000) : "",
-          }),
+      const controller = new AbortController();
+      const timeoutHandle = setTimeout(() => controller.abort(), 15_000);
+      let upstreamRes: globalThis.Response;
+      try {
+        upstreamRes = await fetch(
+          `${sandboxUrl.replace(/\/$/, "")}/submissions?base64_encoded=false&wait=true`,
+          {
+            method: "POST",
+            headers,
+            signal: controller.signal,
+            body: JSON.stringify({
+              language_id: langIdMap[safeLang],
+              source_code: sourceCode,
+              stdin: typeof stdin === "string" ? stdin.slice(0, 4000) : "",
+            }),
+          }
+        );
+      } catch (fetchErr: unknown) {
+        if ((fetchErr as { name?: string })?.name === "AbortError" || isTimeoutError(fetchErr)) {
+          return res.status(504).json({
+            error: "Code sandbox execution timed out after 15s.",
+            code: "SANDBOX_TIMEOUT",
+          });
         }
-      );
+        throw fetchErr;
+      } finally {
+        clearTimeout(timeoutHandle);
+      }
 
       if (!upstreamRes.ok) {
         const text = await upstreamRes.text().catch(() => "");
@@ -654,8 +673,9 @@ ${wrapUntrustedBlock("candidate_code", String(submittedCode || "// Empty"), 6000
       });
     } catch (err: unknown) {
       console.error("Execute code proxy error:", err);
-      res.status(500).json({
-        error: err instanceof Error ? err.message : "Code sandbox execution request failed.",
+      const status = isTimeoutError(err) ? 504 : 500;
+      res.status(status).json({
+        error: sanitizePublicErrorMessage(err, "Code sandbox execution request failed."),
       });
     }
   });

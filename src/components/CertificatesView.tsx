@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { AlertCircle, Award, FileDown, Search } from 'lucide-react';
+import { AlertCircle, Award, CheckCircle2, FileDown, Loader2, Lock, Search } from 'lucide-react';
 import {
   CareerRoadmap,
   CertificateRecord,
@@ -38,10 +38,11 @@ export const CertificatesView: React.FC<CertificatesViewProps> = ({
   resumeAnalyses,
   roadmaps,
   certificates,
-  onIssueCertificate: _onIssueCertificate,
-  onNotify: _onNotify,
+  onIssueCertificate,
+  onNotify,
 }) => {
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
+  const [claimingKey, setClaimingKey] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [verifyInput, setVerifyInput] = useState('');
   const [verifyChecked, setVerifyChecked] = useState(false);
@@ -85,6 +86,30 @@ export const CertificatesView: React.FC<CertificatesViewProps> = ({
     }
   };
 
+  const handleClaim = async (
+    milestone: (typeof CERTIFICATE_MILESTONES)[number],
+    score: number
+  ) => {
+    setError(null);
+    setClaimingKey(milestone.milestoneKey);
+    try {
+      const issued = await onIssueCertificate({
+        milestoneKey: milestone.milestoneKey,
+        programName: milestone.programName,
+        score,
+      });
+      if (issued) {
+        onNotify?.(`Certificate issued for ${milestone.programName}.`);
+      } else {
+        setError('Sign in to claim and save certificates.');
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to claim certificate.');
+    } finally {
+      setClaimingKey(null);
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div>
@@ -113,6 +138,9 @@ export const CertificatesView: React.FC<CertificatesViewProps> = ({
       <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {CERTIFICATE_MILESTONES.map((m) => {
           const score = m.computeScore(ctx);
+          const eligible = m.isEligible(ctx);
+          const issuedCert = certificates.find((c) => c.milestoneKey === m.milestoneKey);
+          const isClaiming = claimingKey === m.milestoneKey;
 
           return (
             <div
@@ -135,6 +163,47 @@ export const CertificatesView: React.FC<CertificatesViewProps> = ({
                 <p className="text-xs text-muted">
                   Requirement: {m.requirementLabel}
                 </p>
+              </div>
+
+              <div className="flex items-center justify-between gap-3 pt-3 border-t border-line">
+                {issuedCert ? (
+                  <>
+                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-accent">
+                      <CheckCircle2 className="w-4 h-4 shrink-0" />
+                      <span>Issued</span>
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => handleDownload(issuedCert)}
+                      disabled={downloadingId === issuedCert.id}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] text-xs font-semibold text-ink bg-canvas border border-line rounded-lg hover:border-accent/50 disabled:opacity-60 cursor-pointer shrink-0"
+                    >
+                      <FileDown className="w-3.5 h-3.5 text-accent" />
+                      <span>{downloadingId === issuedCert.id ? 'Generating...' : 'Download PDF'}</span>
+                    </button>
+                  </>
+                ) : eligible ? (
+                  <>
+                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-accent">
+                      <CheckCircle2 className="w-4 h-4 shrink-0" />
+                      <span>Eligible</span>
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => handleClaim(m, score)}
+                      disabled={isClaiming}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 min-h-[36px] text-xs font-semibold text-on-accent bg-accent rounded-lg hover:opacity-90 disabled:opacity-60 cursor-pointer shrink-0"
+                    >
+                      {isClaiming && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                      <span>{isClaiming ? 'Claiming...' : 'Claim Certificate'}</span>
+                    </button>
+                  </>
+                ) : (
+                  <span className="inline-flex items-center gap-1.5 text-xs text-muted">
+                    <Lock className="w-3.5 h-3.5 shrink-0" />
+                    <span>Complete requirement above to unlock</span>
+                  </span>
+                )}
               </div>
             </div>
           );

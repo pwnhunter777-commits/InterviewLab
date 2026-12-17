@@ -29,6 +29,16 @@ export class AudioTelemetryTracker {
   private pauseStartedAt: number | null = null;
   private pauseCount = 0;
   private lastSampleTime = 0;
+  private paused = false;
+
+  setPaused(paused: boolean): void {
+    this.paused = paused;
+    if (paused) {
+      this.pauseStartedAt = null;
+    } else {
+      this.lastSampleTime = performance.now();
+    }
+  }
 
   start(stream: MediaStream, onUpdate?: (snap: LiveAudioSnapshot) => void): boolean {
     this.reset();
@@ -52,6 +62,10 @@ export class AudioTelemetryTracker {
 
       const sampleLoop = () => {
         if (!this.analyser || !this.dataArray) return;
+        if (this.paused) {
+          this.rafId = requestAnimationFrame(sampleLoop);
+          return;
+        }
         const now = performance.now();
         if (now - this.lastSampleTime >= 100) {
           this.lastSampleTime = now;
@@ -165,6 +179,7 @@ export class AudioTelemetryTracker {
     this.pauseStartedAt = null;
     this.pauseCount = 0;
     this.lastSampleTime = 0;
+    this.paused = false;
   }
 }
 

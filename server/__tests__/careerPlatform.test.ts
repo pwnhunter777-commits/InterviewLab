@@ -545,4 +545,76 @@ describe('server/careerRoutes validation & sandbox guardrails', () => {
     expect(callArg.config.thinkingConfig?.thinkingLevel).toBe('LOW');
     expect(callArg.config.abortSignal).toBeDefined();
   });
+
+  it('enforces quota, handles sandbox timeouts with 504, and sanitizes upstream fetch failures on /execute-code', async () => {
+    process.env.CODE_SANDBOX_API_URL = 'https://sandbox.example.com';
+
+    const appQuota = express();
+    appQuota.use(express.json());
+    appQuota.use(
+      '/api/interview',
+      createCareerRouter({
+        geminiModel: 'gemini-4-hydrogen',
+        getGeminiClient: () => ({ models: { generateContent: vi.fn() } }) as unknown as GoogleGenAI,
+        consumeDailyQuotaOrRespond: (_req, res) => {
+          res.status(429).json({ error: 'Daily cap reached', code: 'DAILY_CAP_REACHED' });
+          return false;
+        },
+        cleanStrList: () => [],
+      })
+    );
+    const srvQuota = http.createServer(appQuota);
+    await new Promise<void>((resolve) => srvQuota.listen(0, '127.0.0.1', resolve));
+    openServers.push(srvQuota);
+    const portQuota = (srvQuota.address() as { port: number }).port;
+
+    const quotaRes = await fetch(`http://127.0.0.1:${portQuota}/api/interview/execute-code`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ language: 'python', sourceCode: 'print(1)' }),
+    });
+    expect(quotaRes.status).toBe(429);
+
+    const base = await startTestCareerServer();
+    const originalFetch = globalThis.fetch;
+    try {
+      vi.stubGlobal('fetch', async (input: RequestInfo | URL, init?: RequestInit) => {
+        const url = typeof input === 'string' ? input : input.toString();
+        if (url.startsWith('https://sandbox.example.com')) {
+          const abortErr = new Error('The operation was aborted');
+          abortErr.name = 'AbortError';
+          throw abortErr;
+        }
+        return originalFetch(input, init);
+      });
+
+      const timeoutRes = await originalFetch(`${base}/execute-code`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ language: 'python', sourceCode: 'print(1)' }),
+      });
+      expect(timeoutRes.status).toBe(504);
+      const timeoutBody = (await timeoutRes.json()) as { code?: string; error?: string };
+      expect(timeoutBody.code).toBe('SANDBOX_TIMEOUT');
+
+      vi.stubGlobal('fetch', async (input: RequestInfo | URL, init?: RequestInit) => {
+        const url = typeof input === 'string' ? input : input.toString();
+        if (url.startsWith('https://sandbox.example.com')) {
+          throw new Error('ECONNREFUSED /app/internal/secret');
+        }
+        return originalFetch(input, init);
+      });
+
+      const errRes = await originalFetch(`${base}/execute-code`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ language: 'python', sourceCode: 'print(1)' }),
+      });
+      expect(errRes.status).toBe(500);
+      const errBody = (await errRes.json()) as { error?: string };
+      expect(errBody.error).toBe('Code sandbox execution request failed.');
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
 });

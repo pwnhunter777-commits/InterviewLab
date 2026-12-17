@@ -71,38 +71,17 @@ export const CODING_CHALLENGES: CodingChallenge[] = [
     ],
     starterCode: {
       javascript: `function twoSum(nums, target) {
-  const seen = new Map();
-  for (let i = 0; i < nums.length; i++) {
-    const need = target - nums[i];
-    if (seen.has(need)) {
-      return [seen.get(need), i];
-    }
-    seen.set(nums[i], i);
-  }
-  return [];
+  // Write your solution here
+
 }
 `,
       python: `def two_sum(nums: list[int], target: int) -> list[int]:
-    seen = {}
-    for i, num in enumerate(nums):
-        need = target - num
-        if need in seen:
-            return [seen[need], i]
-        seen[num] = i
-    return []
+    # Write your solution here
+    pass
 `,
-      java: `import java.util.*;
-
-class Solution {
+      java: `class Solution {
     public int[] twoSum(int[] nums, int target) {
-        Map<Integer, Integer> seen = new HashMap<>();
-        for (int i = 0; i < nums.length; i++) {
-            int need = target - nums[i];
-            if (seen.containsKey(need)) {
-                return new int[]{seen.get(need), i};
-            }
-            seen.put(nums[i], i);
-        }
+        // Write your solution here
         return new int[]{};
     }
 }
@@ -110,34 +89,18 @@ class Solution {
       c: `#include <stdlib.h>
 
 int* twoSum(const int* nums, int numsSize, int target, int* returnSize) {
-    *returnSize = 2;
-    int* result = (int*)malloc(2 * sizeof(int));
-    for (int i = 0; i < numsSize; i++) {
-        for (int j = i + 1; j < numsSize; j++) {
-            if (nums[i] + nums[j] == target) {
-                result[0] = i;
-                result[1] = j;
-                return result;
-            }
-        }
-    }
+    // Write your solution here
     *returnSize = 0;
-    return result;
+    return NULL;
 }
 `,
       cpp: `#include <vector>
-#include <unordered_map>
 using namespace std;
 
 class Solution {
 public:
     vector<int> twoSum(vector<int>& nums, int target) {
-        unordered_map<int, int> seen;
-        for (int i = 0; i < (int)nums.size(); i++) {
-            int need = target - nums[i];
-            if (seen.count(need)) return {seen[need], i};
-            seen[nums[i]] = i;
-        }
+        // Write your solution here
         return {};
     }
 };
@@ -169,82 +132,36 @@ public:
     ],
     starterCode: {
       javascript: `function isValid(s) {
-  const pairs = { ')': '(', ']': '[', '}': '{' };
-  const stack = [];
-  for (const ch of s) {
-    if (ch === '(' || ch === '[' || ch === '{') {
-      stack.push(ch);
-    } else if (stack.pop() !== pairs[ch]) {
-      return false;
-    }
-  }
-  return stack.length === 0;
+  // Write your solution here
+
 }
 `,
       python: `def is_valid(s: str) -> bool:
-    pairs = {')': '(', ']': '[', '}': '{'}
-    stack = []
-    for ch in s:
-        if ch in '([{':
-            stack.append(ch)
-        elif not stack or stack.pop() != pairs.get(ch):
-            return False
-    return len(stack) == 0
+    # Write your solution here
+    pass
 `,
-      java: `import java.util.*;
-
-class Solution {
+      java: `class Solution {
     public boolean isValid(String s) {
-        Deque<Character> stack = new ArrayDeque<>();
-        for (char ch : s.toCharArray()) {
-            if (ch == '(') stack.push(')');
-            else if (ch == '[') stack.push(']');
-            else if (ch == '{') stack.push('}');
-            else if (stack.isEmpty() || stack.pop() != ch) return false;
-        }
-        return stack.isEmpty();
+        // Write your solution here
+        return false;
     }
 }
 `,
       c: `#include <stdbool.h>
-#include <string.h>
 
 bool isValid(const char* s) {
-    int n = (int)strlen(s);
-    char stack[10005];
-    int top = -1;
-    for (int i = 0; i < n; i++) {
-        char c = s[i];
-        if (c == '(' || c == '[' || c == '{') {
-            stack[++top] = c;
-        } else {
-            if (top < 0) return false;
-            char open = stack[top--];
-            if ((c == ')' && open != '(') || (c == ']' && open != '[') || (c == '}' && open != '{')) {
-                return false;
-            }
-        }
-    }
-    return top == -1;
+    // Write your solution here
+    return false;
 }
 `,
-      cpp: `#include <stack>
-#include <string>
+      cpp: `#include <string>
 using namespace std;
 
 class Solution {
 public:
     bool isValid(string s) {
-        stack<char> st;
-        for (char c : s) {
-            if (c == '(' || c == '[' || c == '{') st.push(c);
-            else {
-                if (st.empty()) return false;
-                char top = st.top(); st.pop();
-                if ((c == ')' && top != '(') || (c == ']' && top != '[') || (c == '}' && top != '{')) return false;
-            }
-        }
-        return st.empty();
+        // Write your solution here
+        return false;
     }
 };
 `,
@@ -274,55 +191,34 @@ public:
     ],
     starterCode: {
       javascript: `function maxSubArray(nums) {
-  let curr = nums[0];
-  let best = nums[0];
-  for (let i = 1; i < nums.length; i++) {
-    curr = Math.max(nums[i], curr + nums[i]);
-    best = Math.max(best, curr);
-  }
-  return best;
+  // Write your solution here
+
 }
 `,
       python: `def max_sub_array(nums: list[int]) -> int:
-    curr = best = nums[0]
-    for n in nums[1:]:
-        curr = max(n, curr + n)
-        best = max(best, curr)
-    return best
+    # Write your solution here
+    pass
 `,
       java: `class Solution {
     public int maxSubArray(int[] nums) {
-        int curr = nums[0], best = nums[0];
-        for (int i = 1; i < nums.length; i++) {
-            curr = Math.max(nums[i], curr + nums[i]);
-            best = Math.max(best, curr);
-        }
-        return best;
+        // Write your solution here
+        return 0;
     }
 }
 `,
       c: `int maxSubArray(const int* nums, int numsSize) {
-    int curr = nums[0], best = nums[0];
-    for (int i = 1; i < numsSize; i++) {
-        curr = (nums[i] > curr + nums[i]) ? nums[i] : (curr + nums[i]);
-        if (curr > best) best = curr;
-    }
-    return best;
+    // Write your solution here
+    return 0;
 }
 `,
       cpp: `#include <vector>
-#include <algorithm>
 using namespace std;
 
 class Solution {
 public:
     int maxSubArray(vector<int>& nums) {
-        int curr = nums[0], best = nums[0];
-        for (size_t i = 1; i < nums.size(); i++) {
-            curr = max(nums[i], curr + nums[i]);
-            best = max(best, curr);
-        }
-        return best;
+        // Write your solution here
+        return 0;
     }
 };
 `,
@@ -352,49 +248,23 @@ public:
     ],
     starterCode: {
       javascript: `function binarySearch(nums, target) {
-  let left = 0, right = nums.length - 1;
-  while (left <= right) {
-    const mid = left + Math.floor((right - left) / 2);
-    if (nums[mid] === target) return mid;
-    if (nums[mid] < target) left = mid + 1;
-    else right = mid - 1;
-  }
-  return -1;
+  // Write your solution here
+
 }
 `,
       python: `def binary_search(nums: list[int], target: int) -> int:
-    left, right = 0, len(nums) - 1
-    while left <= right:
-        mid = left + (right - left) // 2
-        if nums[mid] == target:
-            return mid
-        if nums[mid] < target:
-            left = mid + 1
-        else:
-            right = mid - 1
-    return -1
+    # Write your solution here
+    pass
 `,
       java: `class Solution {
     public int search(int[] nums, int target) {
-        int left = 0, right = nums.length - 1;
-        while (left <= right) {
-            int mid = left + (right - left) / 2;
-            if (nums[mid] == target) return mid;
-            if (nums[mid] < target) left = mid + 1;
-            else right = mid - 1;
-        }
+        // Write your solution here
         return -1;
     }
 }
 `,
       c: `int binarySearch(const int* nums, int numsSize, int target) {
-    int left = 0, right = numsSize - 1;
-    while (left <= right) {
-        int mid = left + (right - left) / 2;
-        if (nums[mid] == target) return mid;
-        if (nums[mid] < target) left = mid + 1;
-        else right = mid - 1;
-    }
+    // Write your solution here
     return -1;
 }
 `,
@@ -404,13 +274,7 @@ using namespace std;
 class Solution {
 public:
     int search(vector<int>& nums, int target) {
-        int left = 0, right = (int)nums.size() - 1;
-        while (left <= right) {
-            int mid = left + (right - left) / 2;
-            if (nums[mid] == target) return mid;
-            if (nums[mid] < target) left = mid + 1;
-            else right = mid - 1;
-        }
+        // Write your solution here
         return -1;
     }
 };
@@ -441,93 +305,36 @@ public:
     ],
     starterCode: {
       javascript: `function mergeIntervals(intervals) {
-  if (!intervals.length) return [];
-  const sorted = [...intervals].sort((a, b) => a[0] - b[0]);
-  const merged = [[...sorted[0]]];
-  for (let i = 1; i < sorted.length; i++) {
-    const last = merged[merged.length - 1];
-    if (sorted[i][0] <= last[1]) {
-      last[1] = Math.max(last[1], sorted[i][1]);
-    } else {
-      merged.push([...sorted[i]]);
-    }
-  }
-  return merged;
+  // Write your solution here
+
 }
 `,
       python: `def merge_intervals(intervals: list[list[int]]) -> list[list[int]]:
-    if not intervals:
-        return []
-    intervals.sort(key=lambda x: x[0])
-    merged = [intervals[0][:]]
-    for start, end in intervals[1:]:
-        if start <= merged[-1][1]:
-            merged[-1][1] = max(merged[-1][1], end)
-        else:
-            merged.append([start, end])
-    return merged
+    # Write your solution here
+    pass
 `,
-      java: `import java.util.*;
-
-class Solution {
+      java: `class Solution {
     public int[][] merge(int[][] intervals) {
-        if (intervals.length == 0) return new int[0][0];
-        Arrays.sort(intervals, Comparator.comparingInt(a -> a[0]));
-        List<int[]> merged = new ArrayList<>();
-        merged.add(new int[]{intervals[0][0], intervals[0][1]});
-        for (int i = 1; i < intervals.length; i++) {
-            int[] last = merged.get(merged.size() - 1);
-            if (intervals[i][0] <= last[1]) {
-                last[1] = Math.max(last[1], intervals[i][1]);
-            } else {
-                merged.add(new int[]{intervals[i][0], intervals[i][1]});
-            }
-        }
-        return merged.toArray(new int[0][]);
+        // Write your solution here
+        return new int[0][0];
     }
 }
 `,
-      c: `#include <stdlib.h>
-
-typedef struct { int start; int end; } Interval;
-
-int cmpInterval(const void* a, const void* b) {
-    return ((const Interval*)a)->start - ((const Interval*)b)->start;
-}
+      c: `typedef struct { int start; int end; } Interval;
 
 int mergeIntervals(Interval* arr, int n, Interval* out) {
-    if (n == 0) return 0;
-    qsort(arr, n, sizeof(Interval), cmpInterval);
-    int count = 0;
-    out[0] = arr[0];
-    for (int i = 1; i < n; i++) {
-        if (arr[i].start <= out[count].end) {
-            if (arr[i].end > out[count].end) out[count].end = arr[i].end;
-        } else {
-            out[++count] = arr[i];
-        }
-    }
-    return count + 1;
+    // Write your solution here
+    return 0;
 }
 `,
       cpp: `#include <vector>
-#include <algorithm>
 using namespace std;
 
 class Solution {
 public:
     vector<vector<int>> merge(vector<vector<int>>& intervals) {
-        if (intervals.empty()) return {};
-        sort(intervals.begin(), intervals.end());
-        vector<vector<int>> res = {intervals[0]};
-        for (size_t i = 1; i < intervals.size(); i++) {
-            if (intervals[i][0] <= res.back()[1]) {
-                res.back()[1] = max(res.back()[1], intervals[i][1]);
-            } else {
-                res.push_back(intervals[i]);
-            }
-        }
-        return res;
+        // Write your solution here
+        return {};
     }
 };
 `,
@@ -557,55 +364,26 @@ public:
     ],
     starterCode: {
       javascript: `function isAnagram(s, t) {
-  if (s.length !== t.length) return false;
-  const counts = {};
-  for (const ch of s) counts[ch] = (counts[ch] || 0) + 1;
-  for (const ch of t) {
-    if (!counts[ch]) return false;
-    counts[ch]--;
-  }
-  return true;
+  // Write your solution here
+
 }
 `,
       python: `def is_anagram(s: str, t: str) -> bool:
-    if len(s) != len(t):
-        return False
-    counts = {}
-    for ch in s:
-        counts[ch] = counts.get(ch, 0) + 1
-    for ch in t:
-        if counts.get(ch, 0) == 0:
-            return False
-        counts[ch] -= 1
-    return True
+    # Write your solution here
+    pass
 `,
       java: `class Solution {
     public boolean isAnagram(String s, String t) {
-        if (s.length() != t.length()) return false;
-        int[] freq = new int[26];
-        for (int i = 0; i < s.length(); i++) {
-            freq[s.charAt(i) - 'a']++;
-            freq[t.charAt(i) - 'a']--;
-        }
-        for (int f : freq) if (f != 0) return false;
-        return true;
+        // Write your solution here
+        return false;
     }
 }
 `,
       c: `#include <stdbool.h>
-#include <string.h>
 
 bool isAnagram(const char* s, const char* t) {
-    if (strlen(s) != strlen(t)) return false;
-    int freq[26] = {0};
-    for (int i = 0; s[i]; i++) {
-        freq[s[i] - 'a']++;
-        freq[t[i] - 'a']--;
-    }
-    for (int i = 0; i < 26; i++) {
-        if (freq[i] != 0) return false;
-    }
-    return true;
+    // Write your solution here
+    return false;
 }
 `,
       cpp: `#include <string>
@@ -614,14 +392,8 @@ using namespace std;
 class Solution {
 public:
     bool isAnagram(string s, string t) {
-        if (s.size() != t.size()) return false;
-        int freq[26] = {0};
-        for (size_t i = 0; i < s.size(); i++) {
-            freq[s[i] - 'a']++;
-            freq[t[i] - 'a']--;
-        }
-        for (int f : freq) if (f != 0) return false;
-        return true;
+        // Write your solution here
+        return false;
     }
 };
 `,
@@ -650,57 +422,34 @@ public:
     ],
     starterCode: {
       javascript: `function maxProfit(prices) {
-  let minPrice = Infinity;
-  let best = 0;
-  for (const p of prices) {
-    if (p < minPrice) minPrice = p;
-    else if (p - minPrice > best) best = p - minPrice;
-  }
-  return best;
+  // Write your solution here
+
 }
 `,
       python: `def max_profit(prices: list[int]) -> int:
-    min_price = float('inf')
-    best = 0
-    for p in prices:
-        min_price = min(min_price, p)
-        best = max(best, p - min_price)
-    return int(best)
+    # Write your solution here
+    pass
 `,
       java: `class Solution {
     public int maxProfit(int[] prices) {
-        int minPrice = Integer.MAX_VALUE, best = 0;
-        for (int p : prices) {
-            if (p < minPrice) minPrice = p;
-            else best = Math.max(best, p - minPrice);
-        }
-        return best;
+        // Write your solution here
+        return 0;
     }
 }
 `,
       c: `int maxProfit(const int* prices, int pricesSize) {
-    if (pricesSize <= 0) return 0;
-    int minPrice = prices[0], best = 0;
-    for (int i = 1; i < pricesSize; i++) {
-        if (prices[i] < minPrice) minPrice = prices[i];
-        else if (prices[i] - minPrice > best) best = prices[i] - minPrice;
-    }
-    return best;
+    // Write your solution here
+    return 0;
 }
 `,
       cpp: `#include <vector>
-#include <algorithm>
 using namespace std;
 
 class Solution {
 public:
     int maxProfit(vector<int>& prices) {
-        int minPrice = prices[0], best = 0;
-        for (int p : prices) {
-            minPrice = min(minPrice, p);
-            best = max(best, p - minPrice);
-        }
-        return best;
+        // Write your solution here
+        return 0;
     }
 };
 `,
@@ -730,80 +479,34 @@ public:
     ],
     starterCode: {
       javascript: `function lengthOfLongestSubstring(s) {
-  const lastSeen = new Map();
-  let left = 0, best = 0;
-  for (let right = 0; right < s.length; right++) {
-    const ch = s[right];
-    if (lastSeen.has(ch) && lastSeen.get(ch) >= left) {
-      left = lastSeen.get(ch) + 1;
-    }
-    lastSeen.set(ch, right);
-    best = Math.max(best, right - left + 1);
-  }
-  return best;
+  // Write your solution here
+
 }
 `,
       python: `def length_of_longest_substring(s: str) -> int:
-    last_seen = {}
-    left = best = 0
-    for right, ch in enumerate(s):
-        if ch in last_seen and last_seen[ch] >= left:
-            left = last_seen[ch] + 1
-        last_seen[ch] = right
-        best = max(best, right - left + 1)
-    return best
+    # Write your solution here
+    pass
 `,
-      java: `import java.util.*;
-
-class Solution {
+      java: `class Solution {
     public int lengthOfLongestSubstring(String s) {
-        Map<Character, Integer> lastSeen = new HashMap<>();
-        int left = 0, best = 0;
-        for (int right = 0; right < s.length(); right++) {
-            char ch = s.charAt(right);
-            if (lastSeen.containsKey(ch) && lastSeen.get(ch) >= left) {
-                left = lastSeen.get(ch) + 1;
-            }
-            lastSeen.put(ch, right);
-            best = Math.max(best, right - left + 1);
-        }
-        return best;
+        // Write your solution here
+        return 0;
     }
 }
 `,
-      c: `#include <string.h>
-
-int lengthOfLongestSubstring(const char* s) {
-    int last[256];
-    for (int i = 0; i < 256; i++) last[i] = -1;
-    int left = 0, best = 0;
-    for (int right = 0; s[right]; right++) {
-        unsigned char ch = (unsigned char)s[right];
-        if (last[ch] >= left) left = last[ch] + 1;
-        last[ch] = right;
-        int len = right - left + 1;
-        if (len > best) best = len;
-    }
-    return best;
+      c: `int lengthOfLongestSubstring(const char* s) {
+    // Write your solution here
+    return 0;
 }
 `,
       cpp: `#include <string>
-#include <vector>
-#include <algorithm>
 using namespace std;
 
 class Solution {
 public:
     int lengthOfLongestSubstring(string s) {
-        vector<int> last(256, -1);
-        int left = 0, best = 0;
-        for (int right = 0; right < (int)s.size(); right++) {
-            unsigned char ch = (unsigned char)s[right];
-            if (last[ch] >= left) left = last[ch] + 1;
-            last[ch] = right;
-            best = max(best, right - left + 1);
-        }
-        return best;
+        // Write your solution here
+        return 0;
     }
 };
 `,

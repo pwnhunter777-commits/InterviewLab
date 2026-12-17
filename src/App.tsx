@@ -651,15 +651,15 @@ function InterviewLabApp() {
                     setRoute('dashboard');
                     loadWorkspaceData(activeUid);
                   }}
-                  onCompleted={(session, resps) => {
+                  onCompleted={async (session, resps) => {
                     setLiveConfig(null);
                     setReportSession(session);
                     setReportResponses(resps);
                     setReportLoading(false);
                     setRoute('report');
-                    void handleRecordSessionEngagement(session);
-                    loadWorkspaceData(activeUid);
                     notify(`Session completed — Overall score: ${session.overallScore}/100`);
+                    await handleRecordSessionEngagement(session);
+                    void loadWorkspaceData(activeUid);
                   }}
                 />
               ) : (

@@ -5,6 +5,7 @@ import {
   getDoc,
   getDocs,
   limit,
+  orderBy,
   query,
   serverTimestamp,
   setDoc,
@@ -85,6 +86,19 @@ function sanitizeFirestoreId(raw: string | undefined, fallback: string): string 
     .replace(/^_+|_+$/g, '')
     .slice(0, 128);
   return cleaned.length > 0 ? cleaned : fallback;
+}
+
+async function commitDeleteRefsInChunks(
+  refs: Array<ReturnType<typeof doc>>
+): Promise<void> {
+  const CHUNK_SIZE = 400;
+  for (let i = 0; i < refs.length; i += CHUNK_SIZE) {
+    const batch = writeBatch(db);
+    for (const ref of refs.slice(i, i + CHUNK_SIZE)) {
+      batch.delete(ref);
+    }
+    await batch.commit();
+  }
 }
 
 function sanitizeRoadmapWeeks(weeks: RoadmapWeek[]): RoadmapWeek[] {
@@ -377,7 +391,7 @@ export async function listCustomCategories(uid: string): Promise<InterviewCatego
   }
   const path = 'categories';
   try {
-    const q = query(collection(db, path), where('ownerId', '==', uid));
+    const q = query(collection(db, path), where('ownerId', '==', uid), limit(50));
     const snap = await getDocs(q);
     return snap.docs.map((d) => ({
       id: d.id,
@@ -429,18 +443,18 @@ export async function deleteCustomCategory(categoryId: string, uid?: string): Pr
   }
   const path = `categories/${categoryId}`;
   try {
-    const batch = writeBatch(db);
+    const refsToDelete: Array<ReturnType<typeof doc>> = [];
     if (uid) {
-      const q = query(collection(db, 'questions'), where('ownerId', '==', uid));
+      const q = query(collection(db, 'questions'), where('ownerId', '==', uid), limit(500));
       const snap = await getDocs(q);
       snap.docs.forEach((d) => {
         if ((d.data() as { categoryId?: string }).categoryId === categoryId) {
-          batch.delete(d.ref);
+          refsToDelete.push(d.ref);
         }
       });
     }
-    batch.delete(doc(db, 'categories', categoryId));
-    await batch.commit();
+    refsToDelete.push(doc(db, 'categories', categoryId));
+    await commitDeleteRefsInChunks(refsToDelete);
   } catch (err) {
     handleFirestoreError(err, OperationType.DELETE, path);
   }
@@ -452,7 +466,7 @@ export async function listCustomQuestions(uid: string): Promise<InterviewQuestio
   }
   const path = 'questions';
   try {
-    const q = query(collection(db, path), where('ownerId', '==', uid));
+    const q = query(collection(db, path), where('ownerId', '==', uid), limit(200));
     const snap = await getDocs(q);
     return snap.docs.map((d) => ({
       id: d.id,
@@ -478,13 +492,14 @@ export async function saveCustomQuestion(params: {
   }
   const isEdit = Boolean(params.id);
   const id = params.id || makeSafeId('q');
+  const safeCategoryId = sanitizeFirestoreId(params.categoryId, 'cat_custom');
   const path = `questions/${id}`;
   const cleanKeywords = cleanList(params.expectedKeywords, 12, 60);
 
   try {
     if (isEdit) {
       await updateDoc(doc(db, 'questions', id), {
-        categoryId: params.categoryId,
+        categoryId: safeCategoryId,
         prompt: params.prompt.trim().slice(0, 600),
         difficulty: params.difficulty,
         expectedKeywords: cleanKeywords,
@@ -494,7 +509,7 @@ export async function saveCustomQuestion(params: {
     } else {
       await setDoc(doc(db, 'questions', id), {
         ownerId: params.ownerId,
-        categoryId: params.categoryId,
+        categoryId: safeCategoryId,
         prompt: params.prompt.trim().slice(0, 600),
         difficulty: params.difficulty,
         expectedKeywords: cleanKeywords,
@@ -506,7 +521,7 @@ export async function saveCustomQuestion(params: {
     return {
       id,
       ownerId: params.ownerId,
-      categoryId: params.categoryId,
+      categoryId: safeCategoryId,
       prompt: params.prompt.trim().slice(0, 600),
       difficulty: params.difficulty,
       expectedKeywords: cleanKeywords,
@@ -753,7 +768,11 @@ export async function listSessionResponses(
   }
   const path = `sessions/${sessionId}/responses`;
   try {
-    const q = query(collection(db, 'sessions', sessionId, 'responses'), where('userId', '==', uid));
+    const q = query(
+      collection(db, 'sessions', sessionId, 'responses'),
+      where('userId', '==', uid),
+      limit(100)
+    );
     const snap = await getDocs(q);
     const rows = snap.docs.map((d) => ({
       id: d.id,
@@ -773,14 +792,11 @@ export async function deleteInterviewSession(sessionId: string, uid: string): Pr
   const path = `sessions/${sessionId}`;
   try {
     const responses = await listSessionResponses(sessionId, uid);
-    const batch = writeBatch(db);
-    for (const r of responses) {
-      if (r.id) {
-        batch.delete(doc(db, 'sessions', sessionId, 'responses', r.id));
-      }
-    }
-    batch.delete(doc(db, 'sessions', sessionId));
-    await batch.commit();
+    const refsToDelete = responses
+      .filter((r) => Boolean(r.id))
+      .map((r) => doc(db, 'sessions', sessionId, 'responses', r.id as string));
+    refsToDelete.push(doc(db, 'sessions', sessionId));
+    await commitDeleteRefsInChunks(refsToDelete);
   } catch (err) {
     handleFirestoreError(err, OperationType.DELETE, path);
   }
@@ -961,7 +977,7 @@ export async function saveCodingSubmission(
   try {
     const payload = {
       userId: item.userId,
-      questionId: item.questionId.slice(0, 128),
+      questionId: sanitizeFirestoreId(item.questionId, 'q_coding'),
       questionTitle: item.questionTitle.slice(0, 120),
       questionPrompt: item.questionPrompt.slice(0, 1000),
       language: item.language,
@@ -1142,7 +1158,7 @@ export async function listLeaderboardEntries(uid: string): Promise<LeaderboardEn
   }
   const path = 'leaderboardEntries';
   try {
-    const snap = await getDocs(query(collection(db, path), limit(50)));
+    const snap = await getDocs(query(collection(db, path), orderBy('xp', 'desc'), limit(25)));
     return snap.docs
       .map((d) => d.data() as LeaderboardEntry)
       .sort((a, b) => b.xp - a.xp)

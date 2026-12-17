@@ -7,7 +7,9 @@ import {
   getThinkingConfigForModel,
   parseGeminiJsonSafe,
   reconcileEvaluationScores,
+  sanitizePublicErrorMessage,
   UserRateLimiter,
+  validateAudioUpload,
   validatePdfUpload,
   withTimeoutAndRetry,
   wrapUntrustedBlock,
@@ -216,6 +218,76 @@ describe('server/interviewSecurity', () => {
       })
     ).rejects.toThrow('Invalid argument');
     expect((badReqAi.models.generateContent as ReturnType<typeof vi.fn>)).toHaveBeenCalledTimes(1);
+  });
+
+  it('validates audio uploads, strips data URIs, normalizes MIME types, and enforces size limits', () => {
+    const raw = Buffer.from('fake audio bytes').toString('base64');
+    const dataUri = `data:audio/webm;codecs=opus;base64,${raw}`;
+    const valid = validateAudioUpload(dataUri, 'audio/webm;codecs=opus');
+    expect(valid.ok).toBe(true);
+    if (valid.ok) {
+      expect(valid.mimeType).toBe('audio/webm');
+      expect(valid.cleanBase64).toBe(raw);
+    }
+
+    const wavRes = validateAudioUpload(raw, 'audio/x-wav');
+    expect(wavRes.ok).toBe(true);
+    if (wavRes.ok) {
+      expect(wavRes.mimeType).toBe('audio/wav');
+    }
+
+    const unknownMimeRes = validateAudioUpload(raw, 'application/octet-stream');
+    expect(unknownMimeRes.ok).toBe(true);
+    if (unknownMimeRes.ok) {
+      expect(unknownMimeRes.mimeType).toBe('audio/webm');
+    }
+
+    const emptyRes = validateAudioUpload('   ', 'audio/webm');
+    expect(emptyRes.ok).toBe(false);
+    if (!emptyRes.ok) expect(emptyRes.status).toBe(400);
+
+    const invalidB64 = validateAudioUpload('not valid base64!!!', 'audio/webm');
+    expect(invalidB64.ok).toBe(false);
+    if (!invalidB64.ok) expect(invalidB64.status).toBe(400);
+
+    const oversized = validateAudioUpload(raw, 'audio/webm', 4);
+    expect(oversized.ok).toBe(false);
+    if (!oversized.ok) expect(oversized.status).toBe(413);
+  });
+
+  it('sanitizes sensitive tokens and stack traces in public error messages while keeping actionable hints', () => {
+    expect(
+      sanitizePublicErrorMessage(
+        new Error('GEMINI_API_KEY is not configured in env'),
+        'Fallback error'
+      )
+    ).toBe('GEMINI_API_KEY is not configured. Add it in Settings > Secrets.');
+
+    expect(
+      sanitizePublicErrorMessage(
+        new Error('AI request timed out after 18s.'),
+        'Fallback error'
+      )
+    ).toBe('AI request timed out after 18s.');
+
+    expect(
+      sanitizePublicErrorMessage(
+        new Error('Request failed with key AIzaSyAbCdEfGhIjKlMnOpQrStUvWxYz at /app/server.ts (12:4)'),
+        'Safe fallback'
+      )
+    ).toBe('Safe fallback');
+
+    expect(
+      sanitizePublicErrorMessage(
+        new Error('Bearer secret_token_123 rejected upstream'),
+        'Safe fallback'
+      )
+    ).toBe('Safe fallback');
+
+    const longSafe = 'x'.repeat(250);
+    const truncated = sanitizePublicErrorMessage(new Error(longSafe), 'Safe fallback');
+    expect(truncated.length).toBe(223);
+    expect(truncated.endsWith('...')).toBe(true);
   });
 });
 

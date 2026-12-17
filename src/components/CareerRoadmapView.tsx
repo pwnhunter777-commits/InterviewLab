@@ -324,10 +324,7 @@ export const CareerRoadmapView: React.FC<CareerRoadmapViewProps> = ({
               <div className="bg-surface border border-line rounded-xl p-5 sm:p-6 space-y-4">
                 <div className="flex items-start justify-between gap-4">
                   <div>
-                    <p className="text-xs text-muted">
-                      {activeRoadmap.experienceLevel}, {activeRoadmap.durationWeeks}-Week Plan
-                    </p>
-                    <h2 className="text-lg font-bold text-ink mt-0.5">
+                    <h2 className="text-lg font-bold text-ink">
                       {activeRoadmap.targetRole} Roadmap
                     </h2>
                   </div>
@@ -341,10 +338,6 @@ export const CareerRoadmapView: React.FC<CareerRoadmapViewProps> = ({
                     <Trash2 className="w-4 h-4" />
                   </button>
                 </div>
-
-                <p className="text-xs text-ink leading-relaxed">
-                  {activeRoadmap.overview}
-                </p>
 
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between text-xs">
@@ -369,7 +362,7 @@ export const CareerRoadmapView: React.FC<CareerRoadmapViewProps> = ({
                       Recommended Portfolio Projects
                     </p>
                     <ul className="space-y-1 text-muted">
-                      {activeRoadmap.recommendedProjects.map((p, idx) => (
+                      {activeRoadmap.recommendedProjects.slice(0, 1).map((p, idx) => (
                         <li key={idx}>{p}</li>
                       ))}
                     </ul>
@@ -395,18 +388,12 @@ export const CareerRoadmapView: React.FC<CareerRoadmapViewProps> = ({
                         </span>
                       </div>
 
-                      {week.focusSkills.length > 0 && (
-                        <p className="text-xs text-accent">
-                          Focus Skills: {week.focusSkills.join(', ')}
-                        </p>
-                      )}
-
                       <div className="space-y-2">
-                        {week.tasks.map((taskText) => {
+                        {week.tasks.map((taskText, idx) => {
                           const checked = doneSet.has(taskText);
                           return (
                             <button
-                              key={taskText}
+                              key={`${week.weekNumber}-${idx}`}
                               type="button"
                               disabled={busyAction}
                               onClick={() =>

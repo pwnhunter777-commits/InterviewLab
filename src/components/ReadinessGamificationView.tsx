@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { AlertCircle, Award } from 'lucide-react';
+import { AlertCircle, Award, CheckCircle2 } from 'lucide-react';
 import {
   CareerRoadmap,
   CoachSession,
@@ -241,9 +241,12 @@ export const ReadinessGamificationView: React.FC<ReadinessGamificationViewProps>
             <h2 className="text-base font-bold text-ink">
               {dailyChallenge.title}
             </h2>
+            <p className="text-xs text-muted leading-relaxed">
+              {dailyChallenge.description}
+            </p>
           </div>
 
-          <div className="flex items-center justify-between gap-3 pt-2 border-t border-line">
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-line">
             <button
               type="button"
               onClick={() => onNavigate(dailyChallenge.targetRoute)}
@@ -251,6 +254,12 @@ export const ReadinessGamificationView: React.FC<ReadinessGamificationViewProps>
             >
               {dailyChallenge.ctaLabel}
             </button>
+            {dailyChallenge.completedToday && (
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-accent">
+                <CheckCircle2 className="w-4 h-4 shrink-0" />
+                <span>Completed today</span>
+              </span>
+            )}
           </div>
         </div>
       </section>

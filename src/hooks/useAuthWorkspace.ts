@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { onAuthStateChanged, signInWithPopup, signOut, User } from 'firebase/auth';
 import { auth, googleAuthProvider } from '../lib/firebase';
 import {
@@ -91,7 +91,15 @@ export function useAuthWorkspace(onSignedOutReset?: () => void) {
   const [dataLoading, setDataLoading] = useState(false);
   const [workspaceError, setWorkspaceError] = useState<string | null>(null);
 
+  const activeUidRef = useRef<string>(activeUid);
+  activeUidRef.current = activeUid;
+  const workspaceReqSeqRef = useRef<number>(0);
+  const profileReqSeqRef = useRef<number>(0);
+
   const clearWorkspaceState = useCallback(() => {
+    profileReqSeqRef.current += 1;
+    workspaceReqSeqRef.current += 1;
+    activeUidRef.current = '';
     setProfile(null);
     setProfileError(null);
     setWorkspaceError(null);
@@ -107,6 +115,7 @@ export function useAuthWorkspace(onSignedOutReset?: () => void) {
   }, []);
 
   const loadWorkspaceData = useCallback(async (uid: string) => {
+    const reqSeq = ++workspaceReqSeqRef.current;
     setDataLoading(true);
     setWorkspaceError(null);
     try {
@@ -121,6 +130,9 @@ export function useAuthWorkspace(onSignedOutReset?: () => void) {
         listCertificates(uid),
         listLeaderboardEntries(uid),
       ]);
+      if (reqSeq !== workspaceReqSeqRef.current || activeUidRef.current !== uid) {
+        return;
+      }
       setCustomCategories(cats);
       setCustomQuestions(qs);
       setSessions(sess);
@@ -131,24 +143,37 @@ export function useAuthWorkspace(onSignedOutReset?: () => void) {
       setCertificates(certs);
       setLeaderboardEntries(board);
     } catch (err) {
-      setWorkspaceError(err instanceof Error ? err.message : 'Failed to load workspace data.');
+      if (reqSeq === workspaceReqSeqRef.current && activeUidRef.current === uid) {
+        setWorkspaceError(err instanceof Error ? err.message : 'Failed to load workspace data.');
+      }
     } finally {
-      setDataLoading(false);
+      if (reqSeq === workspaceReqSeqRef.current || !activeUidRef.current) {
+        setDataLoading(false);
+      }
     }
   }, []);
 
   const loadProfileAndWorkspace = useCallback(
     async (uid: string) => {
+      const reqSeq = ++profileReqSeqRef.current;
+      activeUidRef.current = uid;
       setProfileLoading(true);
       setProfileError(null);
       try {
         const existing = await getUserProfile(uid);
+        if (reqSeq !== profileReqSeqRef.current || activeUidRef.current !== uid) {
+          return;
+        }
         setProfile(existing);
         await loadWorkspaceData(uid);
       } catch (err) {
-        setProfileError(err instanceof Error ? err.message : 'Failed to load user profile.');
+        if (reqSeq === profileReqSeqRef.current && activeUidRef.current === uid) {
+          setProfileError(err instanceof Error ? err.message : 'Failed to load user profile.');
+        }
       } finally {
-        setProfileLoading(false);
+        if (reqSeq === profileReqSeqRef.current || !activeUidRef.current) {
+          setProfileLoading(false);
+        }
       }
     },
     [loadWorkspaceData]
@@ -156,7 +181,7 @@ export function useAuthWorkspace(onSignedOutReset?: () => void) {
 
   useEffect(() => {
     let mounted = true;
-    let initialized = false;
+    let unsub: (() => void) | null = null;
 
     const handleAuthSnapshot = async (nextUser: User | null) => {
       if (!mounted) return;
@@ -165,12 +190,14 @@ export function useAuthWorkspace(onSignedOutReset?: () => void) {
         clearActiveLocalSession();
         setLocalUser(null);
         setAuthError(null);
+        activeUidRef.current = nextUser.uid;
         setAuthReady(true);
         await loadProfileAndWorkspace(nextUser.uid);
       } else {
         const savedLocal = ALLOW_LOCAL_LOGIN ? getActiveLocalSession() : null;
         if (savedLocal) {
           setLocalUser(savedLocal);
+          activeUidRef.current = savedLocal.uid;
           setAuthReady(true);
           await loadProfileAndWorkspace(savedLocal.uid);
         } else {
@@ -190,24 +217,16 @@ export function useAuthWorkspace(onSignedOutReset?: () => void) {
         ? auth.authStateReady().catch(() => undefined)
         : Promise.resolve();
 
-    let latestUser: User | null = null;
-    const unsub = onAuthStateChanged(auth, async (nextUser) => {
-      latestUser = nextUser;
-      await initReady;
-      if (!mounted) return;
-      initialized = true;
-      await handleAuthSnapshot(nextUser);
-    });
-
     void initReady.then(() => {
-      if (mounted && !initialized && !latestUser) {
-        void handleAuthSnapshot(auth.currentUser);
-      }
+      if (!mounted) return;
+      unsub = onAuthStateChanged(auth, (nextUser) => {
+        void handleAuthSnapshot(nextUser);
+      });
     });
 
     return () => {
       mounted = false;
-      unsub();
+      unsub?.();
     };
   }, [clearWorkspaceState, loadProfileAndWorkspace, onSignedOutReset]);
 
@@ -256,6 +275,7 @@ export function useAuthWorkspace(onSignedOutReset?: () => void) {
     try {
       const session = setActiveLocalSession(name);
       setLocalUser(session);
+      activeUidRef.current = session.uid;
       await loadProfileAndWorkspace(session.uid);
     } catch (err) {
       setAuthError(err instanceof Error ? err.message : 'Local sign-in failed.');

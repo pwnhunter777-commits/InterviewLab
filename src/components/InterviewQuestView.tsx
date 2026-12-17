@@ -151,12 +151,14 @@ export const InterviewQuestView: React.FC<InterviewQuestViewProps> = ({ userId }
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
   const [lastEarnedStars, setLastEarnedStars] = useState<StarCount>(0);
   const [lastFirstTryCount, setLastFirstTryCount] = useState<number>(0);
+  const [roundStep, setRoundStep] = useState<number>(0);
 
   useEffect(() => {
     setBestStars(readStoredStars(userId));
     setScreen('MAP');
     setQueue([]);
     setSelectedOption(null);
+    setRoundStep(0);
   }, [userId]);
 
   const totalStarsEarned = useMemo(
@@ -180,6 +182,7 @@ export const InterviewQuestView: React.FC<InterviewQuestViewProps> = ({ userId }
     setSelectedOption(null);
     setLastEarnedStars(0);
     setLastFirstTryCount(0);
+    setRoundStep(0);
     setScreen('PLAYING');
   };
 
@@ -234,6 +237,7 @@ export const InterviewQuestView: React.FC<InterviewQuestViewProps> = ({ userId }
       setMasteredCount(nextMastered);
       setQueue(remaining);
       setSelectedOption(null);
+      setRoundStep((n) => n + 1);
       return;
     }
 
@@ -241,6 +245,7 @@ export const InterviewQuestView: React.FC<InterviewQuestViewProps> = ({ userId }
     const requeued = [...queue.slice(1), currentQuestion];
     setQueue(requeued);
     setSelectedOption(null);
+    setRoundStep((n) => n + 1);
   };
 
   if (screen === 'PLAYING' && currentQuestion) {
@@ -323,7 +328,7 @@ export const InterviewQuestView: React.FC<InterviewQuestViewProps> = ({ userId }
 
               return (
                 <button
-                  key={`${currentQuestion.id}-${idx}`}
+                  key={`${roundStep}-${currentQuestion.id}-${idx}`}
                   type="button"
                   disabled={hasAnsweredCurrent}
                   onClick={() => handleSelectOption(idx)}

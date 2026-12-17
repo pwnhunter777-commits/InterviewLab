@@ -146,6 +146,18 @@ export const InterviewSetupView: React.FC<InterviewSetupViewProps> = ({
   const [hwMessage, setHwMessage] = useState<string>('Run a quick device check or start directly.');
   const [micLevel, setMicLevel] = useState<number>(0);
 
+  useEffect(() => {
+    setMode(initialMode);
+  }, [initialMode]);
+
+  useEffect(() => {
+    if (initialCategoryId && categories.some((c) => c.id === initialCategoryId)) {
+      setSelectedCategoryId(initialCategoryId);
+      setSelectedPackId('');
+      setSelectedCompanyId('');
+    }
+  }, [categories, initialCategoryId]);
+
   const previewVideoRef = useRef<HTMLVideoElement | null>(null);
   const testStreamRef = useRef<MediaStream | null>(null);
   const audioCtxRef = useRef<AudioContext | null>(null);
@@ -394,7 +406,7 @@ export const InterviewSetupView: React.FC<InterviewSetupViewProps> = ({
     const willUseAi =
       overrideCategoryId === 'cat_resume_deep_dive'
         ? Boolean(resumeSummary)
-        : mode === 'timed_mock' || activePack
+        : mode === 'timed_mock' || activePack || activeCompanyPack
         ? false
         : useAiQuestions;
 
@@ -823,7 +835,7 @@ export const InterviewSetupView: React.FC<InterviewSetupViewProps> = ({
                     </span>
                   </label>
 
-                  {selectedCategory?.id !== 'cat_coding' && !activePack && (
+                  {selectedCategory?.id !== 'cat_coding' && !activePack && !activeCompanyPack && (
                     <label
                       htmlFor="setup-ai-questions"
                       className={`flex items-center gap-2.5 text-xs ${

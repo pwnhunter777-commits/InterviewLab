@@ -148,4 +148,13 @@ describe('src/services/localWorkspaceService', () => {
     expect(listLocalSessions(uid)).toHaveLength(0);
     expect(listLocalSessionResponses(s.id, uid)).toHaveLength(0);
   });
+
+  it('generates safe unique local UIDs including for non-Latin display names', async () => {
+    const { buildLocalUidFromName } = await import('../localWorkspaceService');
+    const a = buildLocalUidFromName('தமிழ் மாணவர்');
+    const b = buildLocalUidFromName('தமிழ் மாணவர்');
+    expect(a.startsWith('local_user_')).toBe(true);
+    expect(a).toMatch(/^[a-zA-Z0-9_-]+$/);
+    expect(a).not.toBe(b);
+  });
 });

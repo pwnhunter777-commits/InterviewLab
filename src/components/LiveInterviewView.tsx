@@ -173,6 +173,7 @@ export const LiveInterviewView: React.FC<LiveInterviewViewProps> = ({
   const targetQuestionCount = mode === 'demo' ? 2 : Math.max(questions.length, 5);
   const [questionQueue, setQuestionQueue] = useState<InterviewQuestion[]>(questions);
   const [preparingQuestion, setPreparingQuestion] = useState(false);
+  const [prepareError, setPrepareError] = useState<string | null>(null);
 
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [sessionCreateFailed, setSessionCreateFailed] = useState(false);
@@ -251,6 +252,7 @@ export const LiveInterviewView: React.FC<LiveInterviewViewProps> = ({
   const autoFinalizedMockRef = useRef<boolean>(false);
   const autoTriggeredForQRef = useRef<string>('');
   const prevTtsSpeakingRef = useRef<boolean>(false);
+  const savedQuestionIdsRef = useRef<Set<string>>(new Set());
 
   const speechRec = useSpeechRecognition();
   const tts = useSpeechSynthesis(language);
@@ -320,6 +322,21 @@ export const LiveInterviewView: React.FC<LiveInterviewViewProps> = ({
   useEffect(() => {
     const shouldGenerateResumeQuestions =
       category.id === 'cat_resume_deep_dive' && Boolean(userProfile.resumeSummary);
+    const count = mode === 'demo' ? 2 : targetDurationMin >= 25 ? 6 : 5;
+    const applyCatalogFallback = (errMsg?: string) => {
+      const fallbackPool = catalogQuestions.filter((q) => q.categoryId === category.id);
+      if (fallbackPool.length > 0) {
+        const picked = fallbackPool.slice(0, count);
+        setQuestionQueue(picked);
+        setActiveDifficulty(picked[0].difficulty);
+        setPrepareError(null);
+      } else if (questionQueue.length === 0) {
+        setPrepareError(
+          errMsg || 'No questions are available for this category. Return to setup or add questions in Question Bank.'
+        );
+      }
+    };
+
     if (!useAiQuestions && !shouldGenerateResumeQuestions && questionQueue.length > 0) return;
     if (!isFirebaseAuthenticated) {
       if (useAiQuestions || shouldGenerateResumeQuestions) {
@@ -328,13 +345,18 @@ export const LiveInterviewView: React.FC<LiveInterviewViewProps> = ({
           'AI question generation requires Google Sign-In. Practicing with standard catalog questions.'
         );
       }
+      if (questionQueue.length === 0) {
+        applyCatalogFallback(
+          'Sign in with Google to generate AI questions for this category, or choose another category.'
+        );
+      }
       return;
     }
     let cancelled = false;
     (async () => {
       setPreparingQuestion(true);
+      setPrepareError(null);
       try {
-        const count = mode === 'demo' ? 2 : targetDurationMin >= 25 ? 6 : 5;
         const baseDiff = tierToDifficulty(difficultyTier);
         const generated: InterviewQuestion[] = [];
         const askedPrompts: string[] = [];
@@ -365,18 +387,35 @@ export const LiveInterviewView: React.FC<LiveInterviewViewProps> = ({
             isBuiltIn: false,
           });
         }
-        if (!cancelled && generated.length > 0) {
-          setQuestionQueue(generated);
-          setActiveDifficulty(generated[0].difficulty);
+        if (!cancelled) {
+          if (generated.length > 0) {
+            setQuestionQueue(generated);
+            setActiveDifficulty(generated[0].difficulty);
+          } else if (questionQueue.length === 0) {
+            applyCatalogFallback();
+          }
         }
       } catch (err) {
-        if (!cancelled && isAuthRequiredError(err)) {
-          setAuthPromptRequired(true);
-          setErrorBanner(
-            err instanceof Error
-              ? err.message
-              : 'Authentication required. Sign in with Google to use AI interview endpoints.'
-          );
+        if (!cancelled) {
+          if (isAuthRequiredError(err)) {
+            setAuthPromptRequired(true);
+            setErrorBanner(
+              err instanceof Error
+                ? err.message
+                : 'Authentication required. Sign in with Google to use AI interview endpoints.'
+            );
+          } else if (questionQueue.length > 0) {
+            setErrorBanner(
+              err instanceof Error
+                ? `${err.message} Continuing with standard catalog questions.`
+                : 'AI question generation failed. Continuing with standard catalog questions.'
+            );
+          }
+          if (questionQueue.length === 0) {
+            applyCatalogFallback(
+              err instanceof Error ? err.message : 'Unable to prepare tailored interview questions.'
+            );
+          }
         }
       } finally {
         if (!cancelled) setPreparingQuestion(false);
@@ -488,8 +527,11 @@ export const LiveInterviewView: React.FC<LiveInterviewViewProps> = ({
 
   const handleStartRecording = async () => {
     const stream = streamRef.current;
-    const hasAudio = Boolean(stream && stream.getAudioTracks().length > 0);
-    const hasVideo = Boolean(stream && stream.getVideoTracks().length > 0 && !cameraMuted);
+    const liveAudioTracks = stream ? stream.getAudioTracks().filter((t) => t.readyState === 'live') : [];
+    const hasAudio = liveAudioTracks.length > 0;
+    const hasVideo = Boolean(
+      stream && stream.getVideoTracks().some((t) => t.readyState === 'live') && !cameraMuted
+    );
     if (!hasAudio) {
       setErrorBanner(
         'Microphone track is not active. Grant Chrome microphone permission and click Retry Permissions, or type your answer directly in the transcript box.'
@@ -527,7 +569,7 @@ export const LiveInterviewView: React.FC<LiveInterviewViewProps> = ({
         if (typeof MediaRecorder === 'undefined') {
           throw new Error('MediaRecorder is not supported in this browser.');
         }
-        const audioOnlyStream = new MediaStream(stream.getAudioTracks());
+        const audioOnlyStream = new MediaStream(liveAudioTracks);
         const preferredMime = MediaRecorder.isTypeSupported('audio/webm;codecs=opus')
           ? 'audio/webm;codecs=opus'
           : MediaRecorder.isTypeSupported('audio/webm')
@@ -574,6 +616,7 @@ export const LiveInterviewView: React.FC<LiveInterviewViewProps> = ({
     if (phase !== 'recording') return;
     if (timer.isPaused) {
       timer.resume();
+      audioTrackerRef.current.setPaused(false);
       try {
         if (recorderRef.current && recorderRef.current.state === 'paused') {
           recorderRef.current.resume();
@@ -583,6 +626,7 @@ export const LiveInterviewView: React.FC<LiveInterviewViewProps> = ({
       }
     } else {
       timer.pause();
+      audioTrackerRef.current.setPaused(true);
       try {
         if (recorderRef.current && recorderRef.current.state === 'recording') {
           recorderRef.current.pause();
@@ -604,15 +648,32 @@ export const LiveInterviewView: React.FC<LiveInterviewViewProps> = ({
     const audioStats = audioTrackerRef.current.stop();
     lastAudioStatsRef.current = audioStats;
 
-    const hasVideo = Boolean(streamRef.current && streamRef.current.getVideoTracks().length > 0 && !cameraMuted);
+    const hasVideo = Boolean(
+      streamRef.current &&
+        streamRef.current.getVideoTracks().some((t) => t.readyState === 'live') &&
+        !cameraMuted
+    );
     const visualStats = visualTrackerRef.current.stop(hasVideo);
     lastVisualStatsRef.current = visualStats;
 
     const recorder = recorderRef.current;
+    recorderRef.current = null;
     if (recorder && recorder.state !== 'inactive') {
       await new Promise<void>((resolve) => {
-        recorder.onstop = () => resolve();
-        recorder.stop();
+        let settled = false;
+        const finish = () => {
+          if (settled) return;
+          settled = true;
+          window.clearTimeout(fallbackTimer);
+          resolve();
+        };
+        const fallbackTimer = window.setTimeout(finish, 2000);
+        recorder.onstop = finish;
+        try {
+          recorder.stop();
+        } catch {
+          finish();
+        }
       });
     }
 
@@ -714,6 +775,10 @@ export const LiveInterviewView: React.FC<LiveInterviewViewProps> = ({
     forceLocalRubric?: boolean;
   }) => {
     if (!currentQuestion) return;
+    if (savedQuestionIdsRef.current.has(currentQuestion.id)) {
+      setPhase('evaluated');
+      return;
+    }
     const prevPhase = phase;
     const activeTranscript = overrides?.transcriptOverride ?? transcript;
     const activeSource = overrides?.transcriptSourceOverride ?? transcriptSource;
@@ -840,6 +905,7 @@ export const LiveInterviewView: React.FC<LiveInterviewViewProps> = ({
         betterSolutionCode: evaluation.betterSolutionCode || '',
       });
 
+      savedQuestionIdsRef.current.add(currentQuestion.id);
       setCurrentEval(evaluation);
       setCurrentFillerStats({
         fillerCount: fillerStats.fillerCount,
@@ -851,74 +917,78 @@ export const LiveInterviewView: React.FC<LiveInterviewViewProps> = ({
       setRecentScores(updatedScores);
       const nextQueue = [...questionQueue];
 
-      if (isFirebaseAuthenticated && enableAdaptiveDifficulty) {
-        const diffUpdate = computeNextDifficulty(activeDifficulty, updatedScores);
-        if (diffUpdate.changed) {
-          setActiveDifficulty(diffUpdate.next);
-          setDifficultyNotice(`Difficulty adapted: ${activeDifficulty} → ${diffUpdate.next}`);
-          const nextMainIdx = nextQueue.findIndex(
-            (q, idx) => idx > currentIndex && !q.isFollowUp
-          );
-          if (nextMainIdx !== -1) {
-            try {
-              const adaptedQ = await generateInterviewQuestion({
-                targetRole: userProfile.targetRole,
-                experienceLevel: userProfile.experienceLevel,
-                categoryId: category.id,
-                categoryName: category.name,
-                difficulty: diffUpdate.next,
-                previousPrompts: nextQueue.map((q) => q.prompt),
-                resumeSummary: userProfile.resumeSummary,
-                language,
-                rolePackName: activeRolePackName,
-                personality,
-                companyStyleName,
-                catalogQuestions,
-              });
-              nextQueue[nextMainIdx] = {
-                ...nextQueue[nextMainIdx],
-                id: `adapted_q_${Date.now()}`,
-                prompt: adaptedQ.prompt,
-                difficulty: adaptedQ.difficulty,
-                expectedKeywords: adaptedQ.expectedKeywords,
-                idealAnswerGuide: adaptedQ.idealAnswerGuide,
-              };
-            } catch {
-              // Keep existing queued question if adaptation fails
+      try {
+        if (isFirebaseAuthenticated && enableAdaptiveDifficulty) {
+          const diffUpdate = computeNextDifficulty(activeDifficulty, updatedScores);
+          if (diffUpdate.changed) {
+            setActiveDifficulty(diffUpdate.next);
+            setDifficultyNotice(`Difficulty adapted: ${activeDifficulty} → ${diffUpdate.next}`);
+            const nextMainIdx = nextQueue.findIndex(
+              (q, idx) => idx > currentIndex && !q.isFollowUp
+            );
+            if (nextMainIdx !== -1) {
+              try {
+                const adaptedQ = await generateInterviewQuestion({
+                  targetRole: userProfile.targetRole,
+                  experienceLevel: userProfile.experienceLevel,
+                  categoryId: category.id,
+                  categoryName: category.name,
+                  difficulty: diffUpdate.next,
+                  previousPrompts: nextQueue.map((q) => q.prompt),
+                  resumeSummary: userProfile.resumeSummary,
+                  language,
+                  rolePackName: activeRolePackName,
+                  personality,
+                  companyStyleName,
+                  catalogQuestions,
+                });
+                nextQueue[nextMainIdx] = {
+                  ...nextQueue[nextMainIdx],
+                  id: `adapted_q_${Date.now()}`,
+                  prompt: adaptedQ.prompt,
+                  difficulty: adaptedQ.difficulty,
+                  expectedKeywords: adaptedQ.expectedKeywords,
+                  idealAnswerGuide: adaptedQ.idealAnswerGuide,
+                };
+              } catch {
+                // Keep existing queued question if adaptation fails
+              }
             }
           }
         }
-      }
 
-      if (
-        isFirebaseAuthenticated &&
-        allowFollowUps &&
-        !currentQuestion.isFollowUp &&
-        activeTranscript.trim().length >= 15
-      ) {
-        const fu = await generateFollowUpQuestion({
-          questionPrompt: currentQuestion.prompt,
-          transcript: activeTranscript,
-          aiFeedback: evaluation.aiFeedback,
-          categoryName: category.name,
-          difficulty: currentQuestion.difficulty,
-          targetRole: userProfile.targetRole,
-          language,
-        });
-        if (fu.followUpQuestion) {
-          const followUpItem: InterviewQuestion = {
-            id: `followup_${currentQuestion.id}_${Date.now()}`,
-            ownerId: userId,
-            categoryId: currentQuestion.categoryId,
-            prompt: fu.followUpQuestion,
+        if (
+          isFirebaseAuthenticated &&
+          allowFollowUps &&
+          !currentQuestion.isFollowUp &&
+          activeTranscript.trim().length >= 15
+        ) {
+          const fu = await generateFollowUpQuestion({
+            questionPrompt: currentQuestion.prompt,
+            transcript: activeTranscript,
+            aiFeedback: evaluation.aiFeedback,
+            categoryName: category.name,
             difficulty: currentQuestion.difficulty,
-            expectedKeywords: fu.expectedKeywords,
-            idealAnswerGuide: fu.idealAnswerGuide,
-            isFollowUp: true,
-            parentQuestionId: currentQuestion.id,
-          };
-          nextQueue.splice(currentIndex + 1, 0, followUpItem);
+            targetRole: userProfile.targetRole,
+            language,
+          });
+          if (fu.followUpQuestion) {
+            const followUpItem: InterviewQuestion = {
+              id: `followup_${currentQuestion.id}_${Date.now()}`,
+              ownerId: userId,
+              categoryId: currentQuestion.categoryId,
+              prompt: fu.followUpQuestion,
+              difficulty: currentQuestion.difficulty,
+              expectedKeywords: fu.expectedKeywords,
+              idealAnswerGuide: fu.idealAnswerGuide,
+              isFollowUp: true,
+              parentQuestionId: currentQuestion.id,
+            };
+            nextQueue.splice(currentIndex + 1, 0, followUpItem);
+          }
         }
+      } catch {
+        // Non-fatal: response is already saved and evaluated
       }
 
       setQuestionQueue(nextQueue);
@@ -1098,13 +1168,53 @@ export const LiveInterviewView: React.FC<LiveInterviewViewProps> = ({
     return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
   };
 
-  if (preparingQuestion || !currentQuestion) {
+  if (preparingQuestion) {
     return (
-      <div className="bg-surface border border-line rounded-xl p-10 text-center space-y-3">
+      <div className="bg-surface border border-line rounded-xl p-10 text-center space-y-4">
         <Loader2 className="w-6 h-6 animate-spin text-accent mx-auto" />
         <p className="text-sm font-medium text-ink">
           Preparing tailored interview questions...
         </p>
+        <div>
+          <button
+            type="button"
+            onClick={onExit}
+            className="px-4 py-2 text-xs font-medium text-ink bg-canvas border border-line rounded-lg hover:border-accent/50 cursor-pointer"
+          >
+            Exit Session
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (!currentQuestion) {
+    return (
+      <div className="bg-surface border border-line rounded-xl p-10 text-center space-y-4">
+        <AlertCircle className="w-6 h-6 text-accent mx-auto" />
+        <p className="text-sm font-semibold text-ink">
+          {prepareError || 'No interview questions are available for this session.'}
+        </p>
+        <div className="flex items-center justify-center gap-3">
+          {authPromptRequired && !isFirebaseAuthenticated && onGoogleSignIn && (
+            <button
+              type="button"
+              onClick={onGoogleSignIn}
+              disabled={signingIn}
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-on-accent bg-accent rounded-lg hover:opacity-90 disabled:opacity-60 cursor-pointer"
+            >
+              <LogIn className="w-3.5 h-3.5" />
+              <span>{signingIn ? 'Signing in...' : 'Sign in with Google'}</span>
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={onExit}
+            className="px-4 py-2 text-xs font-medium text-ink bg-canvas border border-line rounded-lg hover:border-accent/50 cursor-pointer"
+          >
+            Back to Dashboard
+          </button>
+        </div>
       </div>
     );
   }

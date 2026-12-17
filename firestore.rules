@@ -636,5 +636,9 @@ service cloud.firestore {
         && incoming().updatedAt == request.time;
       allow delete: if isValidId(entryId) && (isOwner(entryId) || isAdmin());
     }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
   }
 }

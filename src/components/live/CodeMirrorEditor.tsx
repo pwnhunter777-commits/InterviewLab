@@ -65,7 +65,7 @@ export const CodeMirrorEditor: React.FC<CodeMirrorEditorProps> = ({
           '.cm-content': {
             caretColor: 'var(--accent)',
           },
-          '.cm-line, .cm-line span': {
+          '.cm-line': {
             color: 'var(--text-main)',
           },
           '.cm-cursor, .cm-dropCursor': {

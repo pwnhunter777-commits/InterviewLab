@@ -21,8 +21,10 @@ import {
   parseGeminiJsonSafe,
   reconcileEvaluationScores,
   safeNum,
+  sanitizePublicErrorMessage,
   UNTRUSTED_DATA_SYSTEM_RULE,
   UserRateLimiter,
+  validateAudioUpload,
   validatePdfUpload,
   wrapUntrustedBlock,
 } from "./server/interviewSecurity.ts";
@@ -176,16 +178,13 @@ async function startServer() {
       if (!audioBase64 || typeof audioBase64 !== "string") {
         return res.status(400).json({ error: "Missing valid audioBase64 payload." });
       }
-      if (audioBase64.length > 20_000_000) {
-        return res.status(413).json({ error: "Audio recording exceeds 15MB limit." });
+      const audioCheck = validateAudioUpload(audioBase64, mimeType, 15 * 1024 * 1024);
+      if (!audioCheck.ok) {
+        return res.status(audioCheck.status).json({ error: audioCheck.error });
       }
 
       if (!consumeDailyQuotaOrRespond(req, res)) return;
 
-      const safeMime =
-        typeof mimeType === "string" && mimeType.startsWith("audio/")
-          ? mimeType.split(";")[0]
-          : "audio/webm";
       const langInstruction =
         language === "ta"
           ? "The speaker is speaking in Tamil (possibly mixed with English technical terms). Transcribe verbatim in natural Tamil script with English technical terms preserved cleanly."
@@ -200,8 +199,8 @@ async function startServer() {
           parts: [
             {
               inlineData: {
-                mimeType: safeMime,
-                data: audioBase64,
+                mimeType: audioCheck.mimeType,
+                data: audioCheck.cleanBase64,
               },
             },
             {
@@ -224,8 +223,9 @@ async function startServer() {
       });
     } catch (err: unknown) {
       console.error("Transcription error:", err);
-      const message = err instanceof Error ? err.message : "Audio transcription failed.";
-      res.status(isTimeoutError(err) ? 504 : 500).json({ error: message });
+      res.status(isTimeoutError(err) ? 504 : 500).json({
+        error: sanitizePublicErrorMessage(err, "Audio transcription failed."),
+      });
     }
   });
 
@@ -554,8 +554,9 @@ Scoring & Output Rules:
       });
     } catch (err: unknown) {
       console.error("Evaluation error:", err);
-      const message = err instanceof Error ? err.message : "AI answer evaluation failed.";
-      res.status(isTimeoutError(err) ? 504 : 500).json({ error: message });
+      res.status(isTimeoutError(err) ? 504 : 500).json({
+        error: sanitizePublicErrorMessage(err, "AI answer evaluation failed."),
+      });
     }
   });
 
@@ -620,8 +621,9 @@ Produce:
       });
     } catch (err: unknown) {
       console.error("Session summary error:", err);
-      const message = err instanceof Error ? err.message : "Failed to synthesize session summary.";
-      res.status(isTimeoutError(err) ? 504 : 500).json({ error: message });
+      res.status(isTimeoutError(err) ? 504 : 500).json({
+        error: sanitizePublicErrorMessage(err, "Failed to synthesize session summary."),
+      });
     }
   });
 
@@ -833,8 +835,9 @@ Return a structured static code review with:
       });
     } catch (err: unknown) {
       console.error("Evaluate code error:", err);
-      const message = err instanceof Error ? err.message : "Failed to review submitted code.";
-      res.status(isTimeoutError(err) ? 504 : 500).json({ error: message });
+      res.status(isTimeoutError(err) ? 504 : 500).json({
+        error: sanitizePublicErrorMessage(err, "Failed to review submitted code."),
+      });
     }
   });
 
@@ -950,8 +953,9 @@ Requirements:
       });
     } catch (err: unknown) {
       console.error("Generate question error:", err);
-      const message = err instanceof Error ? err.message : "Failed to generate interview question.";
-      res.status(isTimeoutError(err) ? 504 : 500).json({ error: message });
+      res.status(isTimeoutError(err) ? 504 : 500).json({
+        error: sanitizePublicErrorMessage(err, "Failed to generate interview question."),
+      });
     }
   });
 
@@ -1042,8 +1046,9 @@ ${wrapUntrustedBlock("candidate_transcript", cleanTranscript, 5000)}
       });
     } catch (err: unknown) {
       console.error("Follow-up error:", err);
-      const message = err instanceof Error ? err.message : "Failed to generate follow-up question.";
-      res.status(isTimeoutError(err) ? 504 : 500).json({ error: message });
+      res.status(isTimeoutError(err) ? 504 : 500).json({
+        error: sanitizePublicErrorMessage(err, "Failed to generate follow-up question."),
+      });
     }
   });
 
@@ -1207,8 +1212,9 @@ Return:
       });
     } catch (err: unknown) {
       console.error("Parse resume error:", err);
-      const message = err instanceof Error ? err.message : "Failed to parse resume PDF.";
-      res.status(isTimeoutError(err) ? 504 : 500).json({ error: message });
+      res.status(isTimeoutError(err) ? 504 : 500).json({
+        error: sanitizePublicErrorMessage(err, "Failed to parse resume PDF."),
+      });
     }
   });
 
@@ -1235,7 +1241,7 @@ Return:
         });
       }
       return res.status(500).json({
-        error: err instanceof Error ? err.message : "Unexpected server error.",
+        error: sanitizePublicErrorMessage(err, "Unexpected server error."),
         code: "INTERNAL_ERROR",
       });
     }

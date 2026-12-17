@@ -86,6 +86,13 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
   }, [compareIds, sessions]);
 
   useEffect(() => {
+    setCompareIds((prev) => {
+      const next = prev.filter((id) => sessions.some((s) => s.id === id));
+      return next.length === prev.length ? prev : next;
+    });
+  }, [sessions, userId]);
+
+  useEffect(() => {
     let cancelled = false;
     if (selectedCompareSessions.length !== 2 || !userId) {
       setCompareResponsesA([]);

@@ -246,6 +246,89 @@ export function validatePdfUpload(
   return { ok: true, buffer, byteLength: buffer.byteLength };
 }
 
+const ALLOWED_AUDIO_MIME_TYPES = new Set([
+  "audio/webm",
+  "audio/mp4",
+  "audio/ogg",
+  "audio/wav",
+  "audio/mpeg",
+  "audio/mp3",
+  "audio/aac",
+  "audio/flac",
+]);
+
+export function validateAudioUpload(
+  base64: string,
+  mimeType: unknown,
+  maxBytes = 15 * 1024 * 1024
+):
+  | { ok: true; cleanBase64: string; mimeType: string; byteLength: number }
+  | { ok: false; status: number; error: string } {
+  const cleaned = base64
+    .replace(/^data:audio\/[a-z0-9.+-]+(?:;[^,]*)?;base64,/i, "")
+    .replace(/\s+/g, "");
+  if (!cleaned) {
+    return { ok: false, status: 400, error: "Empty audio payload." };
+  }
+  if (cleaned.length > Math.ceil((maxBytes * 4) / 3) + 1024) {
+    return { ok: false, status: 413, error: "Audio recording exceeds 15MB limit." };
+  }
+  if (!/^[A-Za-z0-9+/]+={0,2}$/.test(cleaned) || cleaned.length % 4 === 1) {
+    return { ok: false, status: 400, error: "Invalid base64 encoding for audio." };
+  }
+
+  let buffer: Buffer;
+  try {
+    buffer = Buffer.from(cleaned, "base64");
+  } catch {
+    return { ok: false, status: 400, error: "Invalid base64 encoding for audio." };
+  }
+
+  if (buffer.byteLength === 0 || buffer.byteLength > maxBytes) {
+    return {
+      ok: false,
+      status: buffer.byteLength === 0 ? 400 : 413,
+      error: buffer.byteLength === 0 ? "Audio payload is empty." : "Audio recording exceeds 15MB limit.",
+    };
+  }
+
+  const baseMime =
+    typeof mimeType === "string"
+      ? mimeType.split(";")[0].trim().toLowerCase()
+      : "";
+  const normalizedMime = baseMime === "audio/x-wav" ? "audio/wav" : baseMime;
+  const safeMime = ALLOWED_AUDIO_MIME_TYPES.has(normalizedMime)
+    ? normalizedMime
+    : "audio/webm";
+
+  return {
+    ok: true,
+    cleanBase64: buffer.toString("base64"),
+    mimeType: safeMime,
+    byteLength: buffer.byteLength,
+  };
+}
+
+export function sanitizePublicErrorMessage(err: unknown, fallback: string): string {
+  const raw = err instanceof Error ? err.message : typeof err === "string" ? err : "";
+  const trimmed = raw.trim();
+  if (!trimmed) return fallback;
+  if (/GEMINI_API_KEY is not configured/i.test(trimmed)) {
+    return "GEMINI_API_KEY is not configured. Add it in Settings > Secrets.";
+  }
+  if (isTimeoutError(err)) {
+    return trimmed.slice(0, 140);
+  }
+  if (
+    /AIza[0-9A-Za-z_-]{10,}|Bearer\s+|api[_-]?key=|ECONNREFUSED|ENOTFOUND|\/app\/|at\s+\S+\s+\(/i.test(
+      trimmed
+    )
+  ) {
+    return fallback;
+  }
+  return trimmed.length > 220 ? `${trimmed.slice(0, 220)}...` : trimmed;
+}
+
 export function validateDocxUpload(
   base64: string,
   maxBytes = 5 * 1024 * 1024
