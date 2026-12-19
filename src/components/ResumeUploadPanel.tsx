@@ -113,10 +113,10 @@ export const ResumeUploadPanel: React.FC<ResumeUploadPanelProps> = ({
   return (
     <div className="rounded-xl border border-line bg-canvas/70 overflow-hidden">
       {/* Header Band */}
-      <div className="bg-brand-soft border-b border-line px-5 py-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3 min-w-0">
-          <div className="w-9 h-9 rounded-lg bg-brand-gradient text-white flex items-center justify-center shrink-0">
-            <FileText className="w-4 h-4" />
+      <div className="bg-brand-soft border-b border-line px-4 py-3 flex flex-wrap items-center justify-between gap-2.5">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="w-8 h-8 rounded-lg bg-brand-gradient text-white flex items-center justify-center shrink-0">
+            <FileText className="w-3.5 h-3.5" />
           </div>
           <div className="min-w-0">
             <h3 className="text-sm font-semibold text-ink truncate">
@@ -171,7 +171,7 @@ export const ResumeUploadPanel: React.FC<ResumeUploadPanelProps> = ({
       </div>
 
       {/* Body */}
-      <div className="p-5 space-y-5">
+      <div className="p-4 space-y-3.5">
         {!isFirebaseAuthenticated && !error && (
           <div className="p-3.5 rounded-lg bg-brand-soft border border-accent/30 text-xs text-ink flex flex-wrap items-center justify-between gap-3">
             <span>Google Sign-In is required to analyze resume PDFs.</span>
@@ -226,7 +226,7 @@ export const ResumeUploadPanel: React.FC<ResumeUploadPanelProps> = ({
             }}
             onDragLeave={() => setIsDragging(false)}
             onDrop={handleDrop}
-            className={`rounded-xl border border-dashed px-6 py-8 text-center transition-colors cursor-pointer ${
+            className={`rounded-xl border border-dashed px-4 py-5 text-center transition-colors cursor-pointer ${
               isDragging
                 ? 'border-brand-purple bg-brand-soft'
                 : 'border-line bg-surface/60 hover:border-accent hover:bg-surface'
@@ -254,10 +254,10 @@ export const ResumeUploadPanel: React.FC<ResumeUploadPanelProps> = ({
         ) : (
           <div className="divide-y divide-line">
             {/* Resume Identity & Role Match */}
-            <div className="pb-5 space-y-4">
-              <div className="flex flex-wrap items-end justify-between gap-4">
-                <div className="min-w-0 space-y-1">
-                  <p className="text-sm font-semibold text-ink truncate">
+            <div className="pb-3.5 space-y-3">
+              <div className="flex flex-wrap items-end justify-between gap-3">
+                <div className="min-w-0 space-y-0.5">
+                  <p className="text-xs font-semibold text-ink truncate">
                     {resumeSummary.fileName || 'Analyzed Resume'}
                   </p>
                   <p className="text-xs text-muted tabular-nums">
@@ -276,7 +276,7 @@ export const ResumeUploadPanel: React.FC<ResumeUploadPanelProps> = ({
                 {compatScore !== null && (
                   <div className="text-right shrink-0">
                     <p className="text-xs text-muted">Role Match</p>
-                    <p className="font-mono tabular-nums text-2xl font-bold leading-none mt-1">
+                    <p className="font-mono tabular-nums text-xl font-bold leading-none mt-0.5">
                       <span className="text-brand-gradient">{compatScore}</span>
                       <span className="text-xs font-medium text-muted"> / 100</span>
                     </p>
@@ -303,9 +303,9 @@ export const ResumeUploadPanel: React.FC<ResumeUploadPanelProps> = ({
 
             {/* Skills Comparison */}
             {hasSkillsSection && (
-              <div className="py-5 grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <div className="py-3.5 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 {resumeSummary.skills.length > 0 && (
-                  <div className="space-y-1.5">
+                  <div className="space-y-1">
                     <div className="flex items-baseline justify-between gap-2">
                       <p className="text-xs font-semibold text-ink">Detected Skills</p>
                       <span className="text-xs font-mono tabular-nums text-muted">
@@ -319,7 +319,7 @@ export const ResumeUploadPanel: React.FC<ResumeUploadPanelProps> = ({
                 )}
 
                 {resumeSummary.missingSkills && resumeSummary.missingSkills.length > 0 && (
-                  <div className="space-y-1.5">
+                  <div className="space-y-1">
                     <div className="flex items-baseline justify-between gap-2">
                       <p className="text-xs font-semibold text-ink">Missing / Gap Skills</p>
                       <span className="text-xs font-mono tabular-nums text-muted">
@@ -336,7 +336,7 @@ export const ResumeUploadPanel: React.FC<ResumeUploadPanelProps> = ({
 
             {/* Projects */}
             {!compact && resumeSummary.projects.length > 0 && (
-              <div className="py-5 space-y-3">
+              <div className="py-3.5 space-y-2">
                 <div className="flex items-baseline justify-between gap-2">
                   <p className="text-xs font-semibold text-ink">Projects</p>
                   <span className="text-xs font-mono tabular-nums text-muted">
@@ -345,7 +345,7 @@ export const ResumeUploadPanel: React.FC<ResumeUploadPanelProps> = ({
                 </div>
                 <ul className="divide-y divide-line/60">
                   {resumeSummary.projects.map((p, i) => (
-                    <li key={i} className="py-2.5 first:pt-0 last:pb-0 space-y-0.5">
+                    <li key={i} className="py-2 first:pt-0 last:pb-0 space-y-0.5">
                       <p className="text-xs text-ink leading-snug">
                         <span className="font-semibold">{p.name}</span>
                         {p.techStack.length > 0 && (
@@ -366,14 +366,14 @@ export const ResumeUploadPanel: React.FC<ResumeUploadPanelProps> = ({
 
             {/* Strengths & Gaps */}
             {hasStrengthsOrGaps && (
-              <div className="py-5 grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <div className="py-3.5 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 {resumeSummary.strengths && resumeSummary.strengths.length > 0 && (
-                  <div className="space-y-2">
+                  <div className="space-y-1.5">
                     <p className="flex items-center gap-1.5 text-xs font-semibold text-accent">
                       <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
                       <span>Resume Strengths</span>
                     </p>
-                    <ul className="space-y-1.5 text-xs text-muted leading-relaxed">
+                    <ul className="space-y-1 text-xs text-muted leading-relaxed">
                       {resumeSummary.strengths.map((s, idx) => (
                         <li key={idx}>{s}</li>
                       ))}
@@ -382,12 +382,12 @@ export const ResumeUploadPanel: React.FC<ResumeUploadPanelProps> = ({
                 )}
 
                 {resumeSummary.weaknesses && resumeSummary.weaknesses.length > 0 && (
-                  <div className="space-y-2">
+                  <div className="space-y-1.5">
                     <p className="flex items-center gap-1.5 text-xs font-semibold text-ink">
                       <AlertCircle className="w-3.5 h-3.5 shrink-0 text-accent-purple" />
                       <span>Gaps to Address</span>
                     </p>
-                    <ul className="space-y-1.5 text-xs text-muted leading-relaxed">
+                    <ul className="space-y-1 text-xs text-muted leading-relaxed">
                       {resumeSummary.weaknesses.map((w, idx) => (
                         <li key={idx}>{w}</li>
                       ))}
@@ -398,11 +398,11 @@ export const ResumeUploadPanel: React.FC<ResumeUploadPanelProps> = ({
             )}
 
             {onPracticeResumeDeepDive && (
-              <div className="pt-5">
+              <div className="pt-3.5">
                 <button
                   type="button"
                   onClick={onPracticeResumeDeepDive}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[42px] text-xs font-semibold btn-brand-primary rounded-lg cursor-pointer"
+                  className="inline-flex items-center gap-2 px-4 py-2 min-h-[40px] text-xs font-semibold btn-brand-primary rounded-lg cursor-pointer"
                 >
                   <Play className="w-3.5 h-3.5" />
                   <span>Practice Resume Deep-Dive Questions</span>
