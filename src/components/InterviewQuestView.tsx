@@ -293,7 +293,7 @@ export const InterviewQuestView: React.FC<InterviewQuestViewProps> = ({ userId }
             aria-valuemax={QUEST_ROUND_SIZE}
           >
             <div
-              className="h-full bg-accent rounded-full transition-transform duration-200 origin-left"
+              className="h-full bg-brand-bar rounded-full transition-transform duration-200 origin-left"
               style={{
                 width: '100%',
                 transform: `scaleX(${masteredCount / QUEST_ROUND_SIZE})`,
@@ -384,7 +384,7 @@ export const InterviewQuestView: React.FC<InterviewQuestViewProps> = ({ userId }
                 <button
                   type="button"
                   onClick={handleContinue}
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-[44px] text-sm font-semibold text-on-accent bg-accent rounded-lg hover:opacity-90 cursor-pointer whitespace-nowrap"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-[44px] text-sm font-semibold btn-brand-primary rounded-lg hover:opacity-90 cursor-pointer whitespace-nowrap"
                 >
                   <span>Continue</span>
                   <ArrowRight className="w-4 h-4" />
@@ -442,7 +442,7 @@ export const InterviewQuestView: React.FC<InterviewQuestViewProps> = ({ userId }
                 type="button"
                 disabled={!nextLevelUnlocked}
                 onClick={() => startRound(nextLevelIndex)}
-                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] text-sm font-semibold text-on-accent bg-accent rounded-lg hover:opacity-90 disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] text-sm font-semibold btn-brand-primary rounded-lg hover:opacity-90 disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer whitespace-nowrap"
               >
                 {!nextLevelUnlocked && <Lock className="w-4 h-4" />}
                 <span>Next level</span>
@@ -455,7 +455,7 @@ export const InterviewQuestView: React.FC<InterviewQuestViewProps> = ({ userId }
               onClick={() => startRound(activeLevelIndex)}
               className={`inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] text-sm font-semibold rounded-lg cursor-pointer whitespace-nowrap ${
                 !hasNextLevel || !nextLevelUnlocked
-                  ? 'text-on-accent bg-accent hover:opacity-90'
+                  ? 'btn-brand-primary'
                   : 'text-ink bg-canvas border border-line hover:border-accent/50'
               }`}
             >
@@ -511,7 +511,7 @@ export const InterviewQuestView: React.FC<InterviewQuestViewProps> = ({ userId }
             <button
               type="button"
               onClick={() => startRound(activeLevelIndex)}
-              className="inline-flex items-center gap-1.5 px-4 py-2 min-h-[44px] sm:min-h-[40px] text-xs font-semibold text-on-accent bg-accent rounded-lg hover:opacity-90 cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-4 py-2 min-h-[44px] sm:min-h-[40px] text-xs font-semibold btn-brand-primary rounded-lg hover:opacity-90 cursor-pointer whitespace-nowrap"
             >
               <Gamepad2 className="w-3.5 h-3.5" />
               <span>Play round</span>
@@ -622,7 +622,7 @@ export const InterviewQuestView: React.FC<InterviewQuestViewProps> = ({ userId }
                     <button
                       type="button"
                       onClick={() => startRound(index)}
-                      className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-4 py-2 min-h-[44px] sm:min-h-[40px] text-xs font-semibold text-on-accent bg-accent rounded-lg hover:opacity-90 cursor-pointer whitespace-nowrap"
+                      className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-4 py-2 min-h-[44px] sm:min-h-[40px] text-xs font-semibold btn-brand-primary rounded-lg hover:opacity-90 cursor-pointer whitespace-nowrap"
                     >
                       <span>{stars > 0 ? 'Play again' : 'Start level'}</span>
                     </button>

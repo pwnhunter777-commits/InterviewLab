@@ -19,11 +19,13 @@ import {
   RotateCcw,
   Trophy,
   User as UserIcon,
+  Users,
   X,
 } from 'lucide-react';
 import { BUILT_IN_CATEGORIES, BUILT_IN_QUESTIONS } from './data/defaultCatalog';
 import { getUiDict } from './data/i18n';
 import { listSessionResponses } from './services/firestoreService';
+import { extractGdRoomCodeFromUrl } from './services/gdService';
 import {
   DifficultyTier,
   InterviewCategory,
@@ -80,12 +82,18 @@ const ReadinessGamificationView = lazy(() =>
 const CertificatesView = lazy(() =>
   import('./components/CertificatesView').then((m) => ({ default: m.CertificatesView }))
 );
+const GroupDiscussionArenaView = lazy(() =>
+  import('./components/GroupDiscussionArenaView').then((m) => ({
+    default: m.GroupDiscussionArenaView,
+  }))
+);
 
 type AppRoute =
   | 'dashboard'
   | 'setup'
   | 'live'
   | 'report'
+  | 'gd-arena'
   | 'coding'
   | 'quest'
   | 'resume-ats'
@@ -120,6 +128,7 @@ export interface ActiveSetupConfig {
 const VALID_TOP_ROUTES: ReadonlySet<AppRoute> = new Set([
   'dashboard',
   'setup',
+  'gd-arena',
   'coding',
   'quest',
   'resume-ats',
@@ -154,7 +163,12 @@ export default function App() {
 }
 
 function InterviewLabApp() {
-  const [route, setRoute] = useState<AppRoute>(() => parseHashRoute(window.location.hash));
+  const [pendingGdRoomCode, setPendingGdRoomCode] = useState<string | null>(() =>
+    extractGdRoomCodeFromUrl()
+  );
+  const [route, setRoute] = useState<AppRoute>(() =>
+    extractGdRoomCodeFromUrl() ? 'gd-arena' : parseHashRoute(window.location.hash)
+  );
   const [setupInitialMode, setSetupInitialMode] = useState<InterviewMode>('demo');
   const [setupInitialCategoryId, setSetupInitialCategoryId] = useState<string | undefined>(
     undefined
@@ -345,7 +359,12 @@ function InterviewLabApp() {
 
   if (!authReady) {
     return (
-      <div className="min-h-screen bg-canvas flex items-center justify-center">
+      <div className="min-h-screen bg-canvas flex flex-col items-center justify-center gap-3">
+        <img
+          src="/assets/aistudio/InterviewLab_Logo_with_Graduate_Chat_Icon_ff5eaa71.png"
+          alt="InterviewLab logo"
+          className="w-16 h-16 rounded-2xl bg-white p-1 border border-line object-contain shadow-sm"
+        />
         <div className="text-sm text-muted">
           Initializing InterviewLab...
         </div>
@@ -391,7 +410,7 @@ function InterviewLabApp() {
             <button
               type="button"
               onClick={() => loadProfileAndWorkspace(activeUid)}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 min-h-[40px] text-xs font-semibold text-on-accent bg-accent rounded-lg hover:opacity-90 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 min-h-[40px] text-xs font-semibold btn-brand-primary rounded-lg cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               Retry
@@ -399,7 +418,7 @@ function InterviewLabApp() {
             <button
               type="button"
               onClick={handleSignOut}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 min-h-[40px] text-xs font-medium text-ink border border-line rounded-lg hover:bg-canvas cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 min-h-[40px] text-xs font-medium btn-brand-secondary rounded-lg cursor-pointer"
             >
               <LogOut className="w-3.5 h-3.5" />
               Sign Out
@@ -413,10 +432,17 @@ function InterviewLabApp() {
   if (!profile) {
     return (
       <div className="min-h-screen bg-canvas text-ink">
-        <header className="border-b border-line bg-surface px-4 sm:px-6 py-4 flex items-center justify-between">
-          <span className="text-lg font-bold tracking-tight text-ink font-display">
-            InterviewLab
-          </span>
+        <header className="border-b border-line bg-surface px-4 sm:px-6 py-3.5 flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
+            <img
+              src="/assets/aistudio/InterviewLab_Logo_with_Graduate_Chat_Icon_ff5eaa71.png"
+              alt="InterviewLab logo"
+              className="w-9 h-9 rounded-lg bg-white p-0.5 border border-line object-contain shrink-0"
+            />
+            <span className="text-lg font-bold tracking-tight text-ink font-display">
+              InterviewLab
+            </span>
+          </div>
           <button
             onClick={handleSignOut}
             className="text-xs font-medium text-muted hover:text-ink px-3 py-2 rounded-lg hover:bg-canvas cursor-pointer"
@@ -458,6 +484,7 @@ function InterviewLabApp() {
       title: 'Practice Studios',
       items: [
         { id: 'setup', label: ui.navSetup, icon: <Play className="w-4 h-4" /> },
+        { id: 'gd-arena', label: ui.navGdArena, icon: <Users className="w-4 h-4" /> },
         { id: 'coding', label: ui.navCoding, icon: <Code2 className="w-4 h-4" /> },
         { id: 'quest', label: ui.navQuest, icon: <Gamepad2 className="w-4 h-4" /> },
       ],
@@ -508,15 +535,27 @@ function InterviewLabApp() {
       />
 
       <div className="flex-1 lg:pl-[252px] flex flex-col min-w-0">
-        <header className="sticky top-0 z-30 bg-surface/95 backdrop-blur border-b border-line px-4 sm:px-6 py-3 flex items-center justify-between gap-4 print:hidden">
+        <header className="sticky top-0 z-30 bg-surface/90 backdrop-blur-md border-b border-line px-4 sm:px-6 py-3 flex items-center justify-between gap-4 print:hidden">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
-              className="lg:hidden p-2 min-h-[44px] min-w-[44px] flex items-center justify-center text-muted hover:text-ink rounded-lg hover:bg-canvas cursor-pointer"
+              className="lg:hidden p-2 min-h-[44px] min-w-[44px] flex items-center justify-center text-muted hover:text-ink rounded-lg hover:bg-surface-tint cursor-pointer"
               aria-label="Open menu"
             >
               <Menu className="w-5 h-5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => navigateTo('dashboard')}
+              className="lg:hidden flex items-center gap-2 text-base font-bold tracking-tight text-ink font-display whitespace-nowrap cursor-pointer"
+            >
+              <img
+                src="/assets/aistudio/InterviewLab_Logo_with_Graduate_Chat_Icon_ff5eaa71.png"
+                alt={`${ui.appName} logo`}
+                className="w-8 h-8 rounded-lg bg-white p-0.5 border border-line object-contain shrink-0"
+              />
+              <span>{ui.appName}</span>
             </button>
           </div>
 
@@ -526,7 +565,7 @@ function InterviewLabApp() {
               <button
                 type="button"
                 onClick={() => handleLaunchSetup('pro')}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] text-xs font-semibold text-on-accent bg-accent rounded-lg hover:opacity-90 transition-opacity whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] text-xs font-semibold btn-brand-primary rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>{ui.newInterview}</span>
@@ -540,10 +579,10 @@ function InterviewLabApp() {
           {toastMessage && (
             <div
               role="status"
-              className="mb-5 p-3.5 rounded-lg bg-accent/10 border border-accent/40 text-xs text-ink flex items-center justify-between gap-4 print:hidden"
+              className="mb-5 p-3.5 rounded-lg bg-brand-soft border border-accent/35 text-xs text-ink flex items-center justify-between gap-4 print:hidden"
             >
               <div className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-accent shrink-0" />
+                <CheckCircle2 className="w-4 h-4 text-accent-purple shrink-0" />
                 <span>{toastMessage}</span>
               </div>
               <button
@@ -674,14 +713,14 @@ function InterviewLabApp() {
                     <button
                       type="button"
                       onClick={() => handleLaunchSetup('pro')}
-                      className="px-4 py-2 text-xs font-semibold text-on-accent bg-accent rounded-lg hover:opacity-90 cursor-pointer"
+                      className="px-4 py-2 text-xs font-semibold btn-brand-primary rounded-lg cursor-pointer"
                     >
                       Configure Interview
                     </button>
                     <button
                       type="button"
                       onClick={() => navigateTo('dashboard')}
-                      className="px-4 py-2 text-xs font-medium text-ink border border-line rounded-lg hover:bg-canvas cursor-pointer"
+                      className="px-4 py-2 text-xs font-medium btn-brand-secondary rounded-lg cursor-pointer"
                     >
                       Back to Dashboard
                     </button>
@@ -711,20 +750,39 @@ function InterviewLabApp() {
                     <button
                       type="button"
                       onClick={() => navigateTo('history')}
-                      className="px-4 py-2 text-xs font-semibold text-on-accent bg-accent rounded-lg hover:opacity-90 cursor-pointer"
+                      className="px-4 py-2 text-xs font-semibold btn-brand-primary rounded-lg cursor-pointer"
                     >
                       View History
                     </button>
                     <button
                       type="button"
                       onClick={() => navigateTo('dashboard')}
-                      className="px-4 py-2 text-xs font-medium text-ink border border-line rounded-lg hover:bg-canvas cursor-pointer"
+                      className="px-4 py-2 text-xs font-medium btn-brand-secondary rounded-lg cursor-pointer"
                     >
                       Back to Dashboard
                     </button>
                   </div>
                 </div>
               ))}
+
+          {route === 'gd-arena' && (
+            <GroupDiscussionArenaView
+              profile={profile}
+              isFirebaseAuthenticated={isFirebaseAuthenticated}
+              signingIn={signingIn}
+              initialRoomCode={pendingGdRoomCode}
+              onConsumeInitialRoomCode={() => {
+                setPendingGdRoomCode(null);
+                const cleanUrl = new URL(window.location.href);
+                if (cleanUrl.searchParams.has('gdRoom')) {
+                  cleanUrl.searchParams.delete('gdRoom');
+                  window.history.replaceState(null, '', cleanUrl.pathname + cleanUrl.search + '#/gd-arena');
+                }
+              }}
+              onGoogleSignIn={handleGoogleSignIn}
+              onNotify={notify}
+            />
+          )}
 
           {route === 'coding' && (
             <CodingArenaView

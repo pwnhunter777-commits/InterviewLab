@@ -176,7 +176,7 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
         <button
           type="button"
           onClick={onStartNew}
-          className="px-4 min-h-[40px] text-xs font-semibold text-on-accent bg-accent rounded-lg hover:opacity-90 whitespace-nowrap shrink-0 cursor-pointer"
+          className="px-4 min-h-[40px] text-xs font-semibold btn-brand-primary rounded-lg hover:opacity-90 whitespace-nowrap shrink-0 cursor-pointer"
         >
           New Interview
         </button>
@@ -487,7 +487,7 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
               onClick={() => setModeFilter(m)}
               className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer ${
                 modeFilter === m
-                  ? 'bg-accent text-on-accent'
+                  ? 'btn-brand-primary'
                   : 'text-muted hover:text-ink'
               }`}
             >
@@ -529,7 +529,7 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
             <button
               type="button"
               onClick={onStartNew}
-              className="px-4 min-h-[40px] text-xs font-semibold text-on-accent bg-accent rounded-lg hover:opacity-90 cursor-pointer"
+              className="px-4 min-h-[40px] text-xs font-semibold btn-brand-primary rounded-lg hover:opacity-90 cursor-pointer"
             >
               Start Mock Interview
             </button>

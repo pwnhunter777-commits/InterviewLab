@@ -29,6 +29,8 @@ import {
   wrapUntrustedBlock,
 } from "./server/interviewSecurity.ts";
 import { createCareerRouter } from "./server/careerRoutes.ts";
+import { GdRoomRegistry } from "./server/gdManager.ts";
+import { createGdRouter } from "./server/gdRoutes.ts";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -155,6 +157,27 @@ async function startServer() {
   app.use(
     "/api/interview",
     createCareerRouter({
+      geminiModel: GEMINI_MODEL,
+      fallbackGeminiModel: GEMINI_FALLBACK_MODEL,
+      getGeminiClient,
+      consumeDailyQuotaOrRespond,
+      cleanStrList,
+    })
+  );
+
+  const gdRegistry = new GdRoomRegistry();
+  const gdCleanupTimer = setInterval(() => {
+    gdRegistry.cleanupExpired();
+  }, 60_000);
+  if (typeof gdCleanupTimer.unref === "function") {
+    gdCleanupTimer.unref();
+  }
+
+  app.use("/api/gd", requireFirebaseAuth, interviewRateLimiter);
+  app.use(
+    "/api/gd",
+    createGdRouter({
+      registry: gdRegistry,
       geminiModel: GEMINI_MODEL,
       fallbackGeminiModel: GEMINI_FALLBACK_MODEL,
       getGeminiClient,

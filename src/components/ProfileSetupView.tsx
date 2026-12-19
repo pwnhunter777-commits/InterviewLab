@@ -15,12 +15,12 @@ import { INTERVIEWER_PERSONALITIES } from '../data/rolePacks';
 import { ResumeUploadPanel } from './ResumeUploadPanel';
 
 const AVATAR_PRESETS = [
-  { id: 'avatar:blue', label: 'Primary Accent', bgClass: 'bg-accent text-on-accent' },
-  { id: 'avatar:emerald', label: 'Soft Accent', bgClass: 'bg-accent/85 text-on-accent' },
-  { id: 'avatar:violet', label: 'High Contrast', bgClass: 'bg-ink text-surface' },
-  { id: 'avatar:amber', label: 'Secondary', bgClass: 'bg-muted text-surface' },
-  { id: 'avatar:rose', label: 'Tinted Accent', bgClass: 'bg-accent/15 text-accent border border-accent/40' },
-  { id: 'avatar:slate', label: 'Neutral', bgClass: 'bg-canvas text-ink border border-line' },
+  { id: 'avatar:blue', label: 'Primary Accent', bgClass: 'bg-brand-gradient text-white' },
+  { id: 'avatar:emerald', label: 'Soft Accent', bgClass: 'bg-brand-blue text-white' },
+  { id: 'avatar:violet', label: 'High Contrast', bgClass: 'bg-brand-purple text-white' },
+  { id: 'avatar:amber', label: 'Secondary', bgClass: 'bg-brand-royal text-white' },
+  { id: 'avatar:rose', label: 'Tinted Accent', bgClass: 'bg-brand-purple-deep text-white' },
+  { id: 'avatar:slate', label: 'Neutral', bgClass: 'bg-brand-midnight text-white border border-line' },
 ];
 
 interface ProfileSetupViewProps {
@@ -182,7 +182,7 @@ export const ProfileSetupView: React.FC<ProfileSetupViewProps> = ({
 
   const initials = getInitials(displayName);
   const currentAvatarClass =
-    AVATAR_PRESETS.find((p) => p.id === avatarUrl)?.bgClass || 'bg-accent text-on-accent';
+    AVATAR_PRESETS.find((p) => p.id === avatarUrl)?.bgClass || 'bg-brand-gradient text-white';
 
   return (
     <div className="min-h-[70vh] flex items-center justify-center py-4 sm:py-6 px-2 sm:px-4">
@@ -370,7 +370,7 @@ export const ProfileSetupView: React.FC<ProfileSetupViewProps> = ({
               <button
                 type="button"
                 onClick={handleAddSkills}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] text-xs font-semibold text-on-accent bg-accent rounded-lg hover:opacity-90 cursor-pointer shrink-0"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] text-xs font-semibold btn-brand-primary rounded-lg cursor-pointer shrink-0"
               >
                 <Plus className="w-3.5 h-3.5" />
                 Add
@@ -458,10 +458,10 @@ export const ProfileSetupView: React.FC<ProfileSetupViewProps> = ({
                 <button
                   type="button"
                   onClick={() => handleThemeSelect('light')}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border cursor-pointer ${
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border cursor-pointer transition-all ${
                     selectedTheme === 'light'
-                      ? 'bg-accent text-on-accent border-accent'
-                      : 'bg-surface text-muted border-line hover:text-ink'
+                      ? 'btn-brand-primary border-transparent'
+                      : 'bg-surface text-muted border-line hover:text-ink hover:border-accent/50'
                   }`}
                 >
                   <Sun className="w-3.5 h-3.5" />
@@ -470,10 +470,10 @@ export const ProfileSetupView: React.FC<ProfileSetupViewProps> = ({
                 <button
                   type="button"
                   onClick={() => handleThemeSelect('dark')}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border cursor-pointer ${
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border cursor-pointer transition-all ${
                     selectedTheme === 'dark'
-                      ? 'bg-accent text-on-accent border-accent'
-                      : 'bg-surface text-muted border-line hover:text-ink'
+                      ? 'btn-brand-primary border-transparent'
+                      : 'bg-surface text-muted border-line hover:text-ink hover:border-accent/50'
                   }`}
                 >
                   <Moon className="w-3.5 h-3.5" />
@@ -520,7 +520,7 @@ export const ProfileSetupView: React.FC<ProfileSetupViewProps> = ({
               <button
                 type="button"
                 onClick={onCancel}
-                className="px-4 py-2.5 min-h-[44px] text-xs font-medium text-ink border border-line rounded-lg hover:bg-canvas cursor-pointer"
+                className="px-4 py-2.5 min-h-[44px] text-xs font-medium btn-brand-secondary rounded-lg cursor-pointer"
               >
                 Cancel
               </button>
@@ -528,7 +528,7 @@ export const ProfileSetupView: React.FC<ProfileSetupViewProps> = ({
             <button
               type="submit"
               disabled={saving}
-              className="px-5 py-2.5 min-h-[44px] text-sm font-semibold text-on-accent bg-accent rounded-lg hover:opacity-90 disabled:opacity-60 cursor-pointer"
+              className="px-5 py-2.5 min-h-[44px] text-sm font-semibold btn-brand-primary rounded-lg disabled:opacity-60 cursor-pointer"
             >
               {saving ? 'Saving...' : existingProfile ? 'Save Profile & Settings' : 'Enter Practice Studio'}
             </button>

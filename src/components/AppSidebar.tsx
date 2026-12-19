@@ -31,12 +31,12 @@ interface AppSidebarProps<T extends string> {
 }
 
 const AVATAR_COLOR_MAP: Record<string, string> = {
-  'avatar:blue': 'bg-accent text-on-accent',
-  'avatar:emerald': 'bg-accent/85 text-on-accent',
-  'avatar:violet': 'bg-ink text-surface',
-  'avatar:amber': 'bg-muted text-surface',
-  'avatar:rose': 'bg-accent/15 text-accent border border-accent/40',
-  'avatar:slate': 'bg-canvas text-ink border border-line',
+  'avatar:blue': 'bg-brand-gradient text-white',
+  'avatar:emerald': 'bg-brand-blue text-white',
+  'avatar:violet': 'bg-brand-purple text-white',
+  'avatar:amber': 'bg-brand-royal text-white',
+  'avatar:rose': 'bg-brand-purple-deep text-white',
+  'avatar:slate': 'bg-sidebar-surface text-white border border-sidebar',
 };
 
 function getInitials(name: string): string {
@@ -67,7 +67,7 @@ export function AppSidebar<T extends string>({
       : [{ title: 'Navigation', items: navItems }];
 
   const firstNavId = groupsToRender[0]?.items[0]?.id ?? navItems[0]?.id;
-  const avatarBg = AVATAR_COLOR_MAP[profile.avatarUrl || 'avatar:blue'] || 'bg-accent text-on-accent';
+  const avatarBg = AVATAR_COLOR_MAP[profile.avatarUrl || 'avatar:blue'] || 'bg-brand-gradient text-white';
   const initials = getInitials(profile.displayName);
 
   const renderNavList = (mobile: boolean) => (
@@ -81,13 +81,13 @@ export function AppSidebar<T extends string>({
             onClick={() => onNavigate(item.id)}
             className={`w-full flex items-center gap-3 px-3 ${
               mobile ? 'py-2.5 min-h-[44px]' : 'py-2 min-h-[40px]'
-            } text-sm font-medium rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
+            } text-sm font-medium rounded-lg transition-all duration-150 whitespace-nowrap cursor-pointer ${
               active
-                ? 'bg-accent text-on-accent'
-                : 'text-muted hover:text-ink hover:bg-canvas'
+                ? 'btn-brand-primary text-white'
+                : 'text-sidebar-muted hover:text-white hover:bg-sidebar-surface'
             }`}
           >
-            {item.icon}
+            <span className={active ? 'text-white' : 'text-brand-sky'}>{item.icon}</span>
             <span className="truncate">{item.label}</span>
           </button>
         );
@@ -96,23 +96,23 @@ export function AppSidebar<T extends string>({
   );
 
   const renderAccountFooter = (mobile: boolean) => (
-    <div className="p-4 border-t border-line space-y-2.5">
+    <div className="p-4 border-t border-sidebar space-y-2.5 bg-sidebar-surface/50">
       <div className="px-1.5 flex items-center gap-2.5">
         <div
-          className={`w-9 h-9 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 ${avatarBg}`}
+          className={`w-9 h-9 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 shadow-sm ${avatarBg}`}
           aria-hidden="true"
         >
           {initials}
         </div>
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-semibold text-ink truncate">
+          <p className="text-sm font-semibold text-white truncate">
             {profile.displayName}
           </p>
         </div>
       </div>
 
       {!isFirebaseAuthenticated && (
-        <p className="px-1.5 text-[11px] text-muted">
+        <p className="px-1.5 text-[11px] text-sidebar-muted">
           Local Practice Mode (AI locked)
         </p>
       )}
@@ -124,7 +124,7 @@ export function AppSidebar<T extends string>({
           disabled={signingIn}
           className={`w-full flex items-center justify-center gap-1.5 px-3 ${
             mobile ? 'min-h-[44px]' : 'min-h-[38px]'
-          } text-xs font-semibold text-on-accent bg-accent hover:opacity-90 rounded-lg transition-opacity disabled:opacity-60 cursor-pointer whitespace-nowrap`}
+          } text-xs font-semibold text-white btn-brand-primary rounded-lg disabled:opacity-60 cursor-pointer whitespace-nowrap`}
         >
           <LogIn className="w-3.5 h-3.5" />
           <span>{signingIn ? 'Signing in...' : 'Sign in with Google'}</span>
@@ -138,16 +138,16 @@ export function AppSidebar<T extends string>({
             onClick={onToggleTheme}
             className={`flex-1 flex items-center justify-center gap-1.5 px-2.5 ${
               mobile ? 'min-h-[44px]' : 'min-h-[38px]'
-            } text-xs font-medium text-ink bg-canvas border border-line hover:border-accent/50 rounded-lg transition-colors cursor-pointer whitespace-nowrap`}
+            } text-xs font-medium text-white bg-sidebar-surface border border-sidebar hover:border-brand-sky/60 hover:bg-brand-royal/40 rounded-lg transition-colors cursor-pointer whitespace-nowrap`}
           >
             {theme === 'dark' ? (
               <>
-                {mobile && <Sun className="w-3.5 h-3.5 text-accent" />}
+                {mobile && <Sun className="w-3.5 h-3.5 text-brand-sky" />}
                 <span>{dict.lightMode}</span>
               </>
             ) : (
               <>
-                {mobile && <Moon className="w-3.5 h-3.5 text-accent" />}
+                {mobile && <Moon className="w-3.5 h-3.5 text-brand-sky" />}
                 <span>{dict.darkMode}</span>
               </>
             )}
@@ -161,7 +161,7 @@ export function AppSidebar<T extends string>({
             onToggleTheme ? 'flex-1 justify-center' : 'w-full'
           } flex items-center gap-1.5 px-3 ${
             mobile ? 'min-h-[44px]' : 'min-h-[38px]'
-          } text-xs font-medium text-muted hover:text-ink hover:bg-canvas rounded-lg transition-colors cursor-pointer whitespace-nowrap`}
+          } text-xs font-medium text-sidebar-muted hover:text-white hover:bg-sidebar-surface rounded-lg transition-colors cursor-pointer whitespace-nowrap`}
         >
           <LogOut className="w-3.5 h-3.5" />
           <span>{dict.signOut}</span>
@@ -172,14 +172,19 @@ export function AppSidebar<T extends string>({
 
   return (
     <>
-      <aside className="hidden lg:flex lg:w-[252px] lg:flex-col lg:fixed lg:inset-y-0 bg-surface border-r border-line print:hidden">
-        <div className="px-6 py-4 border-b border-line flex items-center justify-between">
+      <aside className="hidden lg:flex lg:w-[252px] lg:flex-col lg:fixed lg:inset-y-0 bg-sidebar border-r border-sidebar print:hidden shadow-lg">
+        <div className="px-5 py-3.5 border-b border-sidebar flex items-center justify-between">
           <button
             type="button"
             onClick={() => firstNavId && onNavigate(firstNavId)}
-            className="text-lg font-bold tracking-tight text-ink font-display whitespace-nowrap cursor-pointer hover:text-accent transition-colors"
+            className="flex items-center gap-2.5 text-lg font-bold tracking-tight text-white font-display whitespace-nowrap cursor-pointer hover:opacity-90 transition-opacity"
           >
-            {dict.appName}
+            <img
+              src="/assets/aistudio/InterviewLab_Logo_with_Graduate_Chat_Icon_ff5eaa71.png"
+              alt={`${dict.appName} logo`}
+              className="w-9 h-9 rounded-lg bg-white p-0.5 object-contain shrink-0 shadow-sm"
+            />
+            <span>{dict.appName}</span>
           </button>
         </div>
 
@@ -189,26 +194,31 @@ export function AppSidebar<T extends string>({
 
       {mobileMenuOpen && (
         <div
-          className="fixed inset-0 z-50 lg:hidden bg-ink/50 flex print:hidden"
+          className="fixed inset-0 z-50 lg:hidden bg-brand-navy/65 backdrop-blur-xs flex print:hidden"
           onClick={onCloseMobileMenu}
         >
           <div
-            className="w-72 max-w-[85vw] bg-surface h-full border-r border-line flex flex-col"
+            className="w-72 max-w-[85vw] bg-sidebar h-full border-r border-sidebar flex flex-col shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="px-5 py-4 border-b border-line flex items-center justify-between">
+            <div className="px-5 py-3.5 border-b border-sidebar flex items-center justify-between">
               <button
                 type="button"
                 onClick={() => firstNavId && onNavigate(firstNavId)}
-                className="text-base font-bold font-display text-ink cursor-pointer"
+                className="flex items-center gap-2.5 text-base font-bold font-display text-white cursor-pointer"
               >
-                {dict.appName}
+                <img
+                  src="/assets/aistudio/InterviewLab_Logo_with_Graduate_Chat_Icon_ff5eaa71.png"
+                  alt={`${dict.appName} logo`}
+                  className="w-8 h-8 rounded-lg bg-white p-0.5 object-contain shrink-0"
+                />
+                <span>{dict.appName}</span>
               </button>
               <button
                 type="button"
                 aria-label="Close menu"
                 onClick={onCloseMobileMenu}
-                className="p-2 min-h-[44px] min-w-[44px] flex items-center justify-center text-muted hover:text-ink rounded-lg hover:bg-canvas cursor-pointer"
+                className="p-2 min-h-[44px] min-w-[44px] flex items-center justify-center text-sidebar-muted hover:text-white rounded-lg hover:bg-sidebar-surface cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>

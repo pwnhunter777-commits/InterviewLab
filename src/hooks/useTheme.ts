@@ -23,7 +23,7 @@ export function applyThemeToDom(theme: ThemeMode): void {
   root.dataset.theme = theme;
   const metaTheme = document.querySelector('meta[name="theme-color"]');
   if (metaTheme) {
-    metaTheme.setAttribute('content', theme === 'dark' ? '#101512' : '#F7F5EF');
+    metaTheme.setAttribute('content', theme === 'dark' ? '#020D2F' : '#F3F6FC');
   }
 }
 

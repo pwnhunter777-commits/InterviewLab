@@ -399,3 +399,115 @@ export interface LeaderboardEntry {
   streakDays: number;
   updatedAt?: unknown;
 }
+
+export type GdRoomStatus = 'waiting' | 'preparing' | 'active' | 'ended';
+export type GdParticipantRole = 'host' | 'participant';
+export type GdParticipantStatus = 'approved' | 'left' | 'removed';
+export type GdJoinRequestStatus = 'pending' | 'approved' | 'rejected';
+export type GdEvaluationBasis = 'voice_and_chat' | 'voice_only' | 'text_only' | 'insufficient_data';
+
+export interface GdRoom {
+  roomId: string;
+  roomCode: string;
+  hostId: string;
+  hostName: string;
+  topic: string;
+  description: string;
+  maxParticipants: number;
+  duration: number;
+  preparationTime: number;
+  status: GdRoomStatus;
+  isLocked: boolean;
+  participantIds: string[];
+  roomSeal: string;
+  serverExpiresAtMs: number;
+  prepStartedAtMs?: number | null;
+  prepEndsAtMs?: number | null;
+  startedAtMs?: number | null;
+  discussionEndsAtMs?: number | null;
+  endedAtMs?: number | null;
+  createdAt?: unknown;
+  updatedAt?: unknown;
+  expiresAt?: unknown;
+  startedAt?: unknown;
+  endedAt?: unknown;
+}
+
+export interface GdRoomCodeLookup {
+  roomId: string;
+  roomCode: string;
+  hostId: string;
+  hostName: string;
+  topic: string;
+  description: string;
+  maxParticipants: number;
+  activeParticipantCount: number;
+  duration: number;
+  preparationTime: number;
+  status: GdRoomStatus;
+  isLocked: boolean;
+  roomSeal: string;
+  serverExpiresAtMs: number;
+  createdAt?: unknown;
+  updatedAt?: unknown;
+  expiresAt?: unknown;
+}
+
+export interface GdParticipant {
+  userId: string;
+  displayName: string;
+  role: GdParticipantRole;
+  status: GdParticipantStatus;
+  isMuted: boolean;
+  isCameraOn: boolean;
+  handRaised: boolean;
+  accessGrant: string;
+  joinedAt?: unknown;
+  updatedAt?: unknown;
+}
+
+export interface GdJoinRequest {
+  userId: string;
+  displayName: string;
+  status: GdJoinRequestStatus;
+  requestedAt?: unknown;
+  updatedAt?: unknown;
+}
+
+export interface GdMessage {
+  messageId: string;
+  senderId: string;
+  senderName: string;
+  message: string;
+  createdAt?: unknown;
+}
+
+export interface GdCategoryScores {
+  communication: number;
+  contentRelevance: number;
+  clarity: number;
+  participation: number;
+  leadership: number;
+  teamwork: number;
+  listeningAndInteraction: number;
+}
+
+export interface GdResult {
+  id: string;
+  userId: string;
+  roomId: string;
+  roomCode: string;
+  topic: string;
+  overallScore: number;
+  categoryScores: GdCategoryScores;
+  strengths: string[];
+  weaknesses: string[];
+  improvements: string[];
+  summary: string;
+  evaluationBasis: GdEvaluationBasis;
+  evaluationNote: string;
+  speakingDurationSec: number;
+  chatMessageCount: number;
+  createdAt?: unknown;
+}
+

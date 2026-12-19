@@ -1,6 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="96" fill="#101512"/>
-  <rect x="128" y="144" width="256" height="224" rx="28" fill="none" stroke="#EEF2EC" stroke-width="28"/>
-  <circle cx="256" cy="240" r="44" fill="#5CC98F"/>
-  <path d="M184 336c16-36 44-52 72-52s56 16 72 52" fill="none" stroke="#EEF2EC" stroke-width="28" stroke-linecap="round"/>
+  <defs>
+    <linearGradient id="il-brand" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1C59C7"/>
+      <stop offset="100%" stop-color="#7039EF"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="96" fill="#020D2F"/>
+  <rect x="128" y="144" width="256" height="224" rx="28" fill="none" stroke="#FFFFFF" stroke-width="28"/>
+  <circle cx="256" cy="240" r="44" fill="url(#il-brand)"/>
+  <path d="M184 336c16-36 44-52 72-52s56 16 72 52" fill="none" stroke="#7EADE9" stroke-width="28" stroke-linecap="round"/>
 </svg>

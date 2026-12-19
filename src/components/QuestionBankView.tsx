@@ -326,7 +326,7 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
           <button
             type="button"
             onClick={openCreateQuestion}
-            className="inline-flex items-center gap-1.5 px-4 py-2 min-h-[40px] text-xs font-semibold text-on-accent bg-accent rounded-lg hover:opacity-90 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-2 min-h-[40px] text-xs font-semibold btn-brand-primary rounded-lg hover:opacity-90 cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Add Question</span>
@@ -432,7 +432,7 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
               onClick={() => setDifficultyFilter(diff)}
               className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer ${
                 difficultyFilter === diff
-                  ? 'bg-accent text-on-accent'
+                  ? 'btn-brand-primary'
                   : 'text-muted hover:text-ink'
               }`}
             >
@@ -626,7 +626,7 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-4 py-2 min-h-[40px] text-xs font-semibold text-on-accent bg-accent rounded-lg hover:opacity-90 disabled:opacity-60 cursor-pointer"
+                  className="px-4 py-2 min-h-[40px] text-xs font-semibold btn-brand-primary rounded-lg hover:opacity-90 disabled:opacity-60 cursor-pointer"
                 >
                   {saving ? 'Saving...' : 'Create Category'}
                 </button>
@@ -777,7 +777,7 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-4 py-2 min-h-[40px] text-xs font-semibold text-on-accent bg-accent rounded-lg hover:opacity-90 disabled:opacity-60 cursor-pointer"
+                  className="px-4 py-2 min-h-[40px] text-xs font-semibold btn-brand-primary rounded-lg hover:opacity-90 disabled:opacity-60 cursor-pointer"
                 >
                   {saving ? 'Saving...' : 'Save Question'}
                 </button>

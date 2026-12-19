@@ -12,6 +12,11 @@
 9. **Answer Coach Sessions (`/coachSessions/{coachId}`)**: Strictly owner-isolated, bounded draft/rewritten answers, immutable after creation.
 10. **Practice Certificates (`/certificates/{certId}`)**: Strictly owner-isolated (`userId == request.auth.uid`), immutable after issuance (`issuedAt == request.time`), contains zero email/phone PII.
 11. **Opt-In Community Leaderboard (`/leaderboardEntries/{entryId}`)**: Publicly readable among signed-in verified users ONLY with zero PII (`uid`, `displayName`, `targetRole`, `xp`, `level`, `readinessScore`, `streakDays`, `updatedAt`); only the owner (`entryId == request.auth.uid`) can write or delete their own entry.
+12. **Private GD Rooms (`/gdRooms/{roomId}`) & Code Lookups (`/gdRoomCodes/{roomCode}`)**: Only verified users (`email_verified == true`) can create rooms (`hostId == request.auth.uid`, `status == 'waiting'`, `maxParticipants` 2–8, `duration` 5/10/15/20). `gdRoomCodes` denies `list` completely (`allow list: if false;`) and allows `get` only by exact unpredictable `GD-XXXXXX` ID without participant/message PII. `gdRooms` restricts `get` and `list` strictly to `hostId` or `request.auth.uid in resource.data.participantIds` (bounded `<= maxParticipants`), enforces terminal lock once `status == 'ended'`, and restricts `topic` edits to `waiting`/`preparing`.
+13. **GD Join Requests (`/gdRooms/{roomId}/joinRequests/{userId}`)**: Keyed strictly by `userId == request.auth.uid` to block duplicate requests; `create` rejects locked, expired, ended, or full rooms (`participantIds.size() < maxParticipants`) and forces `status == 'pending'`. Only the room host can list requests or transition `status` to `'approved'` / `'rejected'`.
+14. **GD Participants (`/gdRooms/{roomId}/participants/{userId}`)**: Master Gate requires parent room host to create participant documents (`role == 'host'` only for host; `'participant'` for approved joiners with server-signed `accessGrant`). Normal participants can only update their own mute/camera/hand/displayName or transition `'approved'` -> `'left'`, and are locked out once `status == 'removed'`.
+15. **GD Meeting Chat (`/gdRooms/{roomId}/messages/{messageId}`)**: Master Gate requires caller to be room host or have an `'approved'` participant document in `/gdRooms/{roomId}/participants/{request.auth.uid}` and room `status != 'ended'`; `senderId == request.auth.uid`, `message` <= 500 chars, immutable after creation.
+16. **GD Evaluation Results (`/gdResults/{resultId}`)**: Strictly owner-isolated (`userId == request.auth.uid`), bounded `categoryScores` (0–100) and arrays, immutable after creation.
 
 ## 2. Adversarial "Dirty Dozen" Payloads (Expected: PERMISSION_DENIED)
 1. **Unauthenticated read on `/users/{uid}`**: `auth = null` -> DENIED.
@@ -25,4 +30,8 @@
 9. **Orphaned response without parent session**: Creating `/sessions/nonexistent/responses/r1` -> DENIED (`exists(...)` check).
 10. **Cross-owner roadmap progress tampering**: Updating `/careerRoadmaps/{id}` owned by another user -> DENIED.
 11. **Oversized transcript or code payload (> 8000 / > 12000 chars)**: Resource exhaustion -> DENIED.
-12. **Blanket list scraping on `/sessions` or `/certificates`**: Querying without `where('userId', '==', auth.uid)` -> DENIED (`resource.data.userId == request.auth.uid`).
+12. **Blanket list scraping on `/sessions`, `/gdRooms`, or `/gdRoomCodes`**: Querying without `where('userId', '==', auth.uid)` or listing `/gdRoomCodes` -> DENIED.
+13. **GD Self-Approval / Role Escalation**: Non-host writing `/gdRooms/{roomId}/participants/{uid}` with `role: 'host'` or `status: 'approved'` -> DENIED.
+14. **Unauthorized GD Chat Read/Write**: Non-approved or removed user reading/writing `/gdRooms/{roomId}/messages/{msgId}` -> DENIED.
+15. **Locked / Full / Expired GD Join Request**: Submitting `joinRequests/{uid}` when `isLocked == true`, `participantIds.size() >= maxParticipants`, or `request.time >= expiresAt` -> DENIED.
+

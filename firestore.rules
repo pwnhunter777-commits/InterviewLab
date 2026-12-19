@@ -441,6 +441,190 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
+    function isValidGdRoomCode(code) {
+      return code is string && code.size() == 9 && code.matches('^GD-[A-Z2-9]{6}$');
+    }
+
+    function isGdHost(roomId) {
+      return isVerified()
+        && exists(/databases/$(database)/documents/gdRooms/$(roomId))
+        && get(/databases/$(database)/documents/gdRooms/$(roomId)).data.hostId == request.auth.uid;
+    }
+
+    function isApprovedGdMember(roomId) {
+      return isVerified()
+        && exists(/databases/$(database)/documents/gdRooms/$(roomId)/participants/$(request.auth.uid))
+        && get(/databases/$(database)/documents/gdRooms/$(roomId)/participants/$(request.auth.uid)).data.status == 'approved';
+    }
+
+    function isValidGdRoom(data, roomId) {
+      return data.keys().hasAll([
+          'roomId', 'roomCode', 'hostId', 'hostName', 'topic', 'description',
+          'maxParticipants', 'duration', 'preparationTime', 'status', 'isLocked',
+          'participantIds', 'roomSeal', 'serverExpiresAtMs', 'createdAt', 'updatedAt', 'expiresAt'
+        ])
+        && data.keys().hasOnly([
+          'roomId', 'roomCode', 'hostId', 'hostName', 'topic', 'description',
+          'maxParticipants', 'duration', 'preparationTime', 'status', 'isLocked',
+          'participantIds', 'roomSeal', 'serverExpiresAtMs', 'prepStartedAtMs', 'prepEndsAtMs',
+          'startedAtMs', 'discussionEndsAtMs', 'endedAtMs',
+          'createdAt', 'updatedAt', 'expiresAt', 'startedAt', 'endedAt'
+        ])
+        && isValidId(data.roomId)
+        && data.roomId == roomId
+        && isValidGdRoomCode(data.roomCode)
+        && isValidId(data.hostId)
+        && data.hostName is string && data.hostName.size() >= 1 && data.hostName.size() <= 100
+        && data.topic is string && data.topic.size() >= 3 && data.topic.size() <= 200
+        && data.description is string && data.description.size() <= 600
+        && data.maxParticipants is int && data.maxParticipants >= 2 && data.maxParticipants <= 8
+        && data.duration in [5, 10, 15, 20]
+        && data.preparationTime in [0, 30, 60, 120, 180]
+        && data.status in ['waiting', 'preparing', 'active', 'ended']
+        && data.isLocked is bool
+        && data.participantIds is list
+        && data.participantIds.size() >= 1
+        && data.participantIds.size() <= 8
+        && data.participantIds.size() <= data.maxParticipants
+        && data.participantIds[0] is string
+        && data.roomSeal is string && data.roomSeal.size() >= 16 && data.roomSeal.size() <= 256
+        && data.serverExpiresAtMs is int && data.serverExpiresAtMs > 0
+        && (!('prepStartedAtMs' in data) || data.prepStartedAtMs == null || (data.prepStartedAtMs is int && data.prepStartedAtMs > 0))
+        && (!('prepEndsAtMs' in data) || data.prepEndsAtMs == null || (data.prepEndsAtMs is int && data.prepEndsAtMs > 0))
+        && (!('startedAtMs' in data) || data.startedAtMs == null || (data.startedAtMs is int && data.startedAtMs > 0))
+        && (!('discussionEndsAtMs' in data) || data.discussionEndsAtMs == null || (data.discussionEndsAtMs is int && data.discussionEndsAtMs > 0))
+        && (!('endedAtMs' in data) || data.endedAtMs == null || (data.endedAtMs is int && data.endedAtMs > 0))
+        && (!('startedAt' in data) || data.startedAt == null || data.startedAt is timestamp)
+        && (!('endedAt' in data) || data.endedAt == null || data.endedAt is timestamp)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp
+        && data.expiresAt is timestamp;
+    }
+
+    function isValidGdRoomCodeLookup(data, roomCode) {
+      return data.keys().hasAll([
+          'roomId', 'roomCode', 'hostId', 'hostName', 'topic', 'description',
+          'maxParticipants', 'activeParticipantCount', 'duration', 'preparationTime',
+          'status', 'isLocked', 'roomSeal', 'serverExpiresAtMs', 'createdAt', 'updatedAt', 'expiresAt'
+        ])
+        && data.keys().hasOnly([
+          'roomId', 'roomCode', 'hostId', 'hostName', 'topic', 'description',
+          'maxParticipants', 'activeParticipantCount', 'duration', 'preparationTime',
+          'status', 'isLocked', 'roomSeal', 'serverExpiresAtMs', 'createdAt', 'updatedAt', 'expiresAt'
+        ])
+        && isValidId(data.roomId)
+        && isValidGdRoomCode(data.roomCode)
+        && data.roomCode == roomCode
+        && isValidId(data.hostId)
+        && data.hostName is string && data.hostName.size() >= 1 && data.hostName.size() <= 100
+        && data.topic is string && data.topic.size() >= 3 && data.topic.size() <= 200
+        && data.description is string && data.description.size() <= 600
+        && data.maxParticipants is int && data.maxParticipants >= 2 && data.maxParticipants <= 8
+        && data.activeParticipantCount is int && data.activeParticipantCount >= 0 && data.activeParticipantCount <= data.maxParticipants
+        && data.duration in [5, 10, 15, 20]
+        && data.preparationTime in [0, 30, 60, 120, 180]
+        && data.status in ['waiting', 'preparing', 'active', 'ended']
+        && data.isLocked is bool
+        && data.roomSeal is string && data.roomSeal.size() >= 16 && data.roomSeal.size() <= 256
+        && data.serverExpiresAtMs is int && data.serverExpiresAtMs > 0
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp
+        && data.expiresAt is timestamp;
+    }
+
+    function isValidGdParticipant(data, userId) {
+      return data.keys().hasAll([
+          'userId', 'displayName', 'role', 'status', 'isMuted', 'isCameraOn',
+          'handRaised', 'accessGrant', 'joinedAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'displayName', 'role', 'status', 'isMuted', 'isCameraOn',
+          'handRaised', 'accessGrant', 'joinedAt', 'updatedAt'
+        ])
+        && isValidId(data.userId)
+        && data.userId == userId
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100
+        && data.role in ['host', 'participant']
+        && data.status in ['approved', 'left', 'removed']
+        && data.isMuted is bool
+        && data.isCameraOn is bool
+        && data.handRaised is bool
+        && data.accessGrant is string && data.accessGrant.size() >= 16 && data.accessGrant.size() <= 256
+        && data.joinedAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidGdJoinRequest(data, userId) {
+      return data.keys().hasAll(['userId', 'displayName', 'status', 'requestedAt', 'updatedAt'])
+        && data.keys().hasOnly(['userId', 'displayName', 'status', 'requestedAt', 'updatedAt'])
+        && isValidId(data.userId)
+        && data.userId == userId
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100
+        && data.status in ['pending', 'approved', 'rejected']
+        && data.requestedAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidGdMessage(data, messageId) {
+      return data.keys().hasAll(['messageId', 'senderId', 'senderName', 'message', 'createdAt'])
+        && data.keys().hasOnly(['messageId', 'senderId', 'senderName', 'message', 'createdAt'])
+        && isValidId(data.messageId)
+        && data.messageId == messageId
+        && isValidId(data.senderId)
+        && data.senderId == request.auth.uid
+        && data.senderName is string && data.senderName.size() >= 1 && data.senderName.size() <= 100
+        && data.message is string && data.message.size() >= 1 && data.message.size() <= 500
+        && data.createdAt is timestamp;
+    }
+
+    function isValidGdCategoryScores(cs) {
+      return cs is map
+        && cs.keys().hasAll([
+          'communication', 'contentRelevance', 'clarity', 'participation',
+          'leadership', 'teamwork', 'listeningAndInteraction'
+        ])
+        && cs.keys().hasOnly([
+          'communication', 'contentRelevance', 'clarity', 'participation',
+          'leadership', 'teamwork', 'listeningAndInteraction'
+        ])
+        && cs.communication is number && cs.communication >= 0 && cs.communication <= 100
+        && cs.contentRelevance is number && cs.contentRelevance >= 0 && cs.contentRelevance <= 100
+        && cs.clarity is number && cs.clarity >= 0 && cs.clarity <= 100
+        && cs.participation is number && cs.participation >= 0 && cs.participation <= 100
+        && cs.leadership is number && cs.leadership >= 0 && cs.leadership <= 100
+        && cs.teamwork is number && cs.teamwork >= 0 && cs.teamwork <= 100
+        && cs.listeningAndInteraction is number && cs.listeningAndInteraction >= 0 && cs.listeningAndInteraction <= 100;
+    }
+
+    function isValidGdResult(data) {
+      return data.keys().hasAll([
+          'userId', 'roomId', 'roomCode', 'topic', 'overallScore', 'categoryScores',
+          'strengths', 'weaknesses', 'improvements', 'summary', 'evaluationBasis',
+          'evaluationNote', 'speakingDurationSec', 'chatMessageCount', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'roomId', 'roomCode', 'topic', 'overallScore', 'categoryScores',
+          'strengths', 'weaknesses', 'improvements', 'summary', 'evaluationBasis',
+          'evaluationNote', 'speakingDurationSec', 'chatMessageCount', 'createdAt'
+        ])
+        && isValidId(data.userId)
+        && data.userId == request.auth.uid
+        && isValidId(data.roomId)
+        && isValidGdRoomCode(data.roomCode)
+        && data.topic is string && data.topic.size() >= 1 && data.topic.size() <= 200
+        && data.overallScore is number && data.overallScore >= 0 && data.overallScore <= 100
+        && isValidGdCategoryScores(data.categoryScores)
+        && isValidStringList(data.strengths, 6)
+        && isValidStringList(data.weaknesses, 6)
+        && isValidStringList(data.improvements, 6)
+        && data.summary is string && data.summary.size() <= 1500
+        && data.evaluationBasis in ['voice_and_chat', 'voice_only', 'text_only', 'insufficient_data']
+        && data.evaluationNote is string && data.evaluationNote.size() <= 600
+        && data.speakingDurationSec is number && data.speakingDurationSec >= 0 && data.speakingDurationSec <= 7200
+        && data.chatMessageCount is int && data.chatMessageCount >= 0 && data.chatMessageCount <= 500
+        && data.createdAt is timestamp;
+    }
+
     match /users/{userId} {
       allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
       allow list: if isVerified() && resource.data.uid == request.auth.uid;
@@ -635,6 +819,233 @@ service cloud.firestore {
         && incoming().uid == existing().uid
         && incoming().updatedAt == request.time;
       allow delete: if isValidId(entryId) && (isOwner(entryId) || isAdmin());
+    }
+
+    match /gdRoomCodes/{roomCode} {
+      allow get: if isValidGdRoomCode(roomCode) && isVerified();
+      allow list: if false;
+      allow create: if isValidGdRoomCode(roomCode)
+        && isVerified()
+        && isValidGdRoomCodeLookup(incoming(), roomCode)
+        && incoming().hostId == request.auth.uid
+        && incoming().status == 'waiting'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidGdRoomCode(roomCode)
+        && isVerified()
+        && isValidGdRoomCodeLookup(incoming(), roomCode)
+        && (existing().hostId == request.auth.uid || isAdmin())
+        && (existing().status != 'ended' || isAdmin())
+        && incoming().roomId == existing().roomId
+        && incoming().roomCode == existing().roomCode
+        && incoming().hostId == existing().hostId
+        && incoming().roomSeal == existing().roomSeal
+        && incoming().createdAt == existing().createdAt
+        && incoming().expiresAt == existing().expiresAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'topic', 'description', 'status', 'isLocked', 'activeParticipantCount', 'updatedAt'
+          ])
+        );
+      allow delete: if isValidGdRoomCode(roomCode) && isVerified() && (existing().hostId == request.auth.uid || isAdmin());
+    }
+
+    match /gdRooms/{roomId} {
+      allow get: if isValidId(roomId)
+        && isVerified()
+        && (
+          resource.data.hostId == request.auth.uid ||
+          request.auth.uid in resource.data.participantIds ||
+          isAdmin()
+        );
+      allow list: if isVerified()
+        && (
+          resource.data.hostId == request.auth.uid ||
+          request.auth.uid in resource.data.participantIds
+        );
+      allow create: if isValidId(roomId)
+        && isVerified()
+        && isValidGdRoom(incoming(), roomId)
+        && incoming().hostId == request.auth.uid
+        && incoming().status == 'waiting'
+        && incoming().participantIds.size() == 1
+        && incoming().participantIds[0] == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(roomId)
+        && isVerified()
+        && isValidGdRoom(incoming(), roomId)
+        && (existing().hostId == request.auth.uid || isAdmin())
+        && (existing().status != 'ended' || isAdmin())
+        && incoming().roomId == existing().roomId
+        && incoming().roomCode == existing().roomCode
+        && incoming().hostId == existing().hostId
+        && incoming().roomSeal == existing().roomSeal
+        && incoming().createdAt == existing().createdAt
+        && incoming().expiresAt == existing().expiresAt
+        && incoming().updatedAt == request.time
+        && (incoming().topic == existing().topic || existing().status in ['waiting', 'preparing'])
+        && (
+          isAdmin() ||
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'topic', 'description', 'status', 'isLocked', 'participantIds',
+            'prepStartedAtMs', 'prepEndsAtMs', 'startedAtMs', 'discussionEndsAtMs',
+            'endedAtMs', 'startedAt', 'endedAt', 'updatedAt'
+          ])
+        );
+      allow delete: if isValidId(roomId) && isVerified() && (existing().hostId == request.auth.uid || isAdmin());
+
+      match /participants/{userId} {
+        allow get: if isValidId(roomId)
+          && isValidId(userId)
+          && isVerified()
+          && (
+            request.auth.uid == userId ||
+            isGdHost(roomId) ||
+            isApprovedGdMember(roomId) ||
+            isAdmin()
+          );
+        allow list: if isValidId(roomId)
+          && isVerified()
+          && (isGdHost(roomId) || isApprovedGdMember(roomId));
+        allow create: if isValidId(roomId)
+          && isValidId(userId)
+          && isVerified()
+          && isValidGdParticipant(incoming(), userId)
+          && incoming().status == 'approved'
+          && incoming().joinedAt == request.time
+          && incoming().updatedAt == request.time
+          && isGdHost(roomId)
+          && (userId == request.auth.uid ? incoming().role == 'host' : incoming().role == 'participant');
+        allow update: if isValidId(roomId)
+          && isValidId(userId)
+          && isVerified()
+          && isValidGdParticipant(incoming(), userId)
+          && incoming().userId == existing().userId
+          && incoming().role == existing().role
+          && incoming().joinedAt == existing().joinedAt
+          && incoming().updatedAt == request.time
+          && (
+            isAdmin() ||
+            (
+              isGdHost(roomId) &&
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'isMuted', 'status', 'handRaised', 'accessGrant', 'displayName', 'updatedAt'
+              ])
+            ) ||
+            (
+              request.auth.uid == userId &&
+              existing().status == 'approved' &&
+              incoming().accessGrant == existing().accessGrant &&
+              (
+                (
+                  incoming().status == 'approved' &&
+                  incoming().diff(existing()).affectedKeys().hasOnly([
+                    'isMuted', 'isCameraOn', 'handRaised', 'displayName', 'updatedAt'
+                  ])
+                ) ||
+                (
+                  incoming().status == 'left' &&
+                  incoming().diff(existing()).affectedKeys().hasOnly([
+                    'status', 'isMuted', 'isCameraOn', 'handRaised', 'updatedAt'
+                  ])
+                )
+              )
+            )
+          );
+        allow delete: if isValidId(roomId) && isValidId(userId) && isVerified() && (isGdHost(roomId) || isAdmin());
+      }
+
+      match /joinRequests/{userId} {
+        allow get: if isValidId(roomId)
+          && isValidId(userId)
+          && isVerified()
+          && (request.auth.uid == userId || isGdHost(roomId) || isAdmin());
+        allow list: if isValidId(roomId) && isVerified() && isGdHost(roomId);
+        allow create: if isValidId(roomId)
+          && isValidId(userId)
+          && isVerified()
+          && request.auth.uid == userId
+          && isValidGdJoinRequest(incoming(), userId)
+          && incoming().status == 'pending'
+          && incoming().requestedAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/gdRooms/$(roomId))
+          && get(/databases/$(database)/documents/gdRooms/$(roomId)).data.status != 'ended'
+          && get(/databases/$(database)/documents/gdRooms/$(roomId)).data.isLocked == false
+          && request.time < get(/databases/$(database)/documents/gdRooms/$(roomId)).data.expiresAt
+          && get(/databases/$(database)/documents/gdRooms/$(roomId)).data.participantIds.size() < get(/databases/$(database)/documents/gdRooms/$(roomId)).data.maxParticipants;
+        allow update: if isValidId(roomId)
+          && isValidId(userId)
+          && isVerified()
+          && isValidGdJoinRequest(incoming(), userId)
+          && incoming().userId == existing().userId
+          && incoming().requestedAt == existing().requestedAt
+          && incoming().updatedAt == request.time
+          && (
+            (
+              isGdHost(roomId) &&
+              incoming().status in ['approved', 'rejected'] &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+            ) ||
+            (
+              request.auth.uid == userId &&
+              incoming().status == 'pending' &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['status', 'displayName', 'updatedAt']) &&
+              exists(/databases/$(database)/documents/gdRooms/$(roomId)) &&
+              get(/databases/$(database)/documents/gdRooms/$(roomId)).data.status != 'ended' &&
+              get(/databases/$(database)/documents/gdRooms/$(roomId)).data.isLocked == false &&
+              request.time < get(/databases/$(database)/documents/gdRooms/$(roomId)).data.expiresAt &&
+              get(/databases/$(database)/documents/gdRooms/$(roomId)).data.participantIds.size() < get(/databases/$(database)/documents/gdRooms/$(roomId)).data.maxParticipants &&
+              (
+                existing().status == 'rejected' ||
+                (
+                  existing().status == 'approved' &&
+                  (
+                    !exists(/databases/$(database)/documents/gdRooms/$(roomId)/participants/$(userId)) ||
+                    get(/databases/$(database)/documents/gdRooms/$(roomId)/participants/$(userId)).data.status == 'left'
+                  )
+                )
+              )
+            )
+          );
+        allow delete: if isValidId(roomId)
+          && isValidId(userId)
+          && isVerified()
+          && (request.auth.uid == userId || isGdHost(roomId) || isAdmin());
+      }
+
+      match /messages/{messageId} {
+        allow get: if isValidId(roomId)
+          && isValidId(messageId)
+          && isVerified()
+          && (isGdHost(roomId) || isApprovedGdMember(roomId) || isAdmin());
+        allow list: if isValidId(roomId)
+          && isVerified()
+          && (isGdHost(roomId) || isApprovedGdMember(roomId));
+        allow create: if isValidId(roomId)
+          && isValidId(messageId)
+          && isVerified()
+          && isValidGdMessage(incoming(), messageId)
+          && incoming().createdAt == request.time
+          && (isGdHost(roomId) || isApprovedGdMember(roomId))
+          && get(/databases/$(database)/documents/gdRooms/$(roomId)).data.status != 'ended';
+        allow update: if false;
+        allow delete: if isValidId(roomId) && isValidId(messageId) && isVerified() && (isGdHost(roomId) || isAdmin());
+      }
+    }
+
+    match /gdResults/{resultId} {
+      allow get: if isValidId(resultId) && isVerified() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow list: if isVerified() && resource.data.userId == request.auth.uid;
+      allow create: if isValidId(resultId)
+        && isVerified()
+        && isValidGdResult(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(resultId) && isVerified() && (existing().userId == request.auth.uid || isAdmin());
     }
 
     match /{document=**} {

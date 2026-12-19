@@ -99,7 +99,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   return (
     <div className="space-y-6">
       {/* Welcome & Quick Mode Actions */}
-      <section className="bg-surface border border-line rounded-xl p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+      <section className="bg-surface bg-brand-soft border border-line rounded-xl p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
         <div>
           <h1 className="text-2xl font-bold text-ink tracking-tight">
             Welcome back, {profile.displayName.split(' ')[0]}
@@ -110,7 +110,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <button
               type="button"
               onClick={() => onNavigate('coding')}
-              className="inline-flex items-center gap-2 px-4 min-h-[42px] text-sm font-medium text-ink bg-canvas border border-line rounded-lg hover:border-accent/50 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 min-h-[42px] text-sm font-medium btn-brand-secondary rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Code2 className="w-4 h-4 text-accent" />
               Coding Studio
@@ -119,15 +119,15 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           <button
             type="button"
             onClick={() => onStartSetup('demo')}
-            className="inline-flex items-center gap-2 px-4 min-h-[42px] text-sm font-medium text-ink bg-canvas border border-line rounded-lg hover:border-accent/50 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 min-h-[42px] text-sm font-medium btn-brand-secondary rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
           >
-            <Play className="w-4 h-4 text-accent" />
+            <Play className="w-4 h-4 text-accent-purple" />
             Demo Mode (2 Qs)
           </button>
           <button
             type="button"
             onClick={() => onStartSetup('pro')}
-            className="inline-flex items-center gap-2 px-4 min-h-[42px] text-sm font-semibold text-on-accent bg-accent rounded-lg hover:opacity-90 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 min-h-[42px] text-sm font-semibold btn-brand-primary rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             Pro Mode Interview
@@ -140,7 +140,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         <div className="lg:col-span-12 bg-surface border border-line rounded-xl p-4 flex flex-col justify-between gap-2.5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-baseline gap-1.5">
-              <span className="text-xl font-bold font-mono tabular-nums text-accent">
+              <span className="text-xl font-bold font-mono tabular-nums text-brand-gradient">
                 {readiness.overallScore}
               </span>
               <span className="text-xs font-mono text-muted">/ 100</span>
@@ -149,7 +149,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               <button
                 type="button"
                 onClick={() => onNavigate('readiness')}
-                className="px-3 py-1.5 text-xs font-semibold text-accent bg-accent/10 border border-accent/40 rounded-lg hover:bg-accent/20 whitespace-nowrap shrink-0 cursor-pointer"
+                className="px-3 py-1.5 text-xs font-semibold text-accent-purple bg-brand-soft border border-accent/30 rounded-lg hover:border-brand-purple transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 Open Readiness Hub
               </button>
@@ -167,14 +167,14 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     {comp.hasData ? `${comp.score}%` : '—'}
                   </span>
                 </div>
-                <div className="w-full h-1.5 bg-canvas rounded-full overflow-hidden">
+                <div className="w-full h-1.5 bg-surface-tint rounded-full overflow-hidden">
                   <div
-                    className={`h-full rounded-full ${
+                    className={`h-full rounded-full transition-all ${
                       comp.score >= 75
-                        ? 'bg-accent'
+                        ? 'bg-brand-bar'
                         : comp.score >= 45
-                        ? 'bg-accent/70'
-                        : 'bg-muted/40'
+                        ? 'bg-accent'
+                        : 'bg-brand-sky/45'
                     }`}
                     style={{ width: `${comp.hasData ? Math.max(6, comp.score) : 0}%` }}
                   />
@@ -194,13 +194,6 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <span className="text-xs font-normal text-muted ml-1.5">
               / {analytics.totalInterviews} started
             </span>
-          </p>
-          <p className="text-xs text-muted mt-1.5 font-mono tabular-nums">
-            {analytics.incompleteInterviews > 0
-              ? `${analytics.incompleteInterviews} incomplete, `
-              : ''}
-            {completedSessions.filter((s) => s.mode === 'pro').length} Pro,{' '}
-            {completedSessions.filter((s) => s.mode === 'demo').length} Demo
           </p>
         </div>
 
@@ -228,9 +221,6 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </p>
           <p className="text-2xl font-bold text-ink font-mono tabular-nums mt-2">
             {loading ? '—' : analytics.avgWpm > 0 ? `${analytics.avgWpm} WPM` : 'No pace'}
-          </p>
-          <p className="text-xs text-muted mt-1.5 font-mono tabular-nums">
-            {codingSubmissions.length} coding arena runs
           </p>
         </div>
 
@@ -273,7 +263,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <button
               type="button"
               onClick={() => onNavigate('resume-ats')}
-              className="px-3.5 min-h-[38px] text-xs font-semibold text-ink bg-canvas border border-line rounded-lg hover:border-accent/50 whitespace-nowrap shrink-0 cursor-pointer"
+              className="px-3.5 min-h-[38px] text-xs font-semibold btn-brand-secondary rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
             >
               {latestAts ? 'View Analysis' : 'Scan Resume'}
             </button>
@@ -281,7 +271,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
           <div className="bg-surface border border-line rounded-xl p-5 flex items-center justify-between gap-4">
             <div className="min-w-0">
-              <div className="flex items-center gap-2 text-xs font-semibold text-accent">
+              <div className="flex items-center gap-2 text-xs font-semibold text-accent-purple">
                 <span>Active Career Roadmap</span>
               </div>
               {activeRoadmap && (
@@ -289,16 +279,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   <p className="text-lg font-bold font-mono tabular-nums text-ink mt-1">
                     {activeRoadmap.progressPercent}% complete, {activeRoadmap.durationWeeks} weeks
                   </p>
-                  <p className="text-xs text-muted truncate mt-0.5">
-                    {activeRoadmap.targetRole}
-                  </p>
                 </>
               )}
             </div>
             <button
               type="button"
               onClick={() => onNavigate('roadmap')}
-              className="px-3.5 min-h-[38px] text-xs font-semibold text-ink bg-canvas border border-line rounded-lg hover:border-accent/50 whitespace-nowrap shrink-0 cursor-pointer"
+              className="px-3.5 min-h-[38px] text-xs font-semibold btn-brand-secondary rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
             >
               {activeRoadmap ? 'Open Roadmap' : 'Build Roadmap'}
             </button>
@@ -323,7 +310,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               <button
                 type="button"
                 onClick={() => onStartSetup('demo')}
-                className="px-3 py-1.5 text-xs font-semibold text-on-accent bg-accent rounded-lg hover:opacity-90 cursor-pointer"
+                className="px-3.5 py-2 text-xs font-semibold btn-brand-primary rounded-lg cursor-pointer"
               >
                 Start First Demo Interview
               </button>
@@ -340,13 +327,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <h2 className="text-sm font-semibold text-ink">
               Practice Activity
             </h2>
-            <div className="inline-flex items-center gap-1 p-0.5 bg-canvas border border-line rounded-lg">
+            <div className="inline-flex items-center gap-1 p-0.5 bg-surface-tint border border-line rounded-lg">
               <button
                 type="button"
                 onClick={() => setActivityWindow('weekly')}
-                className={`px-2 py-0.5 text-[11px] font-medium rounded-md transition-colors cursor-pointer ${
+                className={`px-2.5 py-0.5 text-[11px] font-medium rounded-md transition-all cursor-pointer ${
                   activityWindow === 'weekly'
-                    ? 'bg-accent text-on-accent'
+                    ? 'btn-brand-primary'
                     : 'text-muted hover:text-ink'
                 }`}
               >
@@ -355,9 +342,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               <button
                 type="button"
                 onClick={() => setActivityWindow('monthly')}
-                className={`px-2 py-0.5 text-[11px] font-medium rounded-md transition-colors cursor-pointer ${
+                className={`px-2.5 py-0.5 text-[11px] font-medium rounded-md transition-all cursor-pointer ${
                   activityWindow === 'monthly'
-                    ? 'bg-accent text-on-accent'
+                    ? 'btn-brand-primary'
                     : 'text-muted hover:text-ink'
                 }`}
               >
@@ -388,9 +375,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             {(
               [
-                ['Technical Relevance', analytics.skillBreakdown.relevance, 'bg-accent'],
-                ['Keyword Coverage', analytics.skillBreakdown.keywords, 'bg-accent/80'],
-                ['Communication Clarity', analytics.skillBreakdown.communication, 'bg-accent/60'],
+                ['Technical Relevance', analytics.skillBreakdown.relevance, 'bg-brand-blue'],
+                ['Keyword Coverage', analytics.skillBreakdown.keywords, 'bg-brand-purple'],
+                ['Communication Clarity', analytics.skillBreakdown.communication, 'bg-brand-bar'],
               ] as const
             ).map(([label, score, barColor]) => (
               <div key={label}>
@@ -400,9 +387,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     {analytics.completedInterviews > 0 ? `${score}%` : '—'}
                   </span>
                 </div>
-                <div className="w-full h-1.5 bg-canvas rounded-full overflow-hidden">
+                <div className="w-full h-1.5 bg-surface-tint rounded-full overflow-hidden">
                   <div
-                    className={`h-full rounded-full ${barColor}`}
+                    className={`h-full rounded-full transition-all ${barColor}`}
                     style={{ width: `${score > 0 ? Math.max(4, score) : 0}%` }}
                   />
                 </div>
@@ -430,8 +417,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <h2 className="text-sm font-semibold text-ink">
               Readiness Goal &amp; Streak
             </h2>
-            <div className="flex items-center gap-1 px-2 py-0.5 rounded-md bg-accent/10 border border-accent/40 text-accent text-[11px] font-semibold font-mono tabular-nums">
-              <Flame className="w-3 h-3 text-accent" />
+            <div className="flex items-center gap-1 px-2 py-0.5 rounded-md bg-brand-soft border border-accent/35 text-accent-purple text-[11px] font-semibold font-mono tabular-nums">
+              <Flame className="w-3 h-3 text-accent-purple" />
               {currentStreak}d streak
             </div>
           </div>
@@ -452,9 +439,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   : `${targetGap} pts to goal`}
               </span>
             </div>
-            <div className="w-full h-1.5 bg-canvas rounded-full overflow-hidden">
+            <div className="w-full h-1.5 bg-surface-tint rounded-full overflow-hidden">
               <div
-                className="h-full rounded-full transition-all bg-accent"
+                className="h-full rounded-full transition-all bg-brand-bar"
                 style={{ width: `${Math.max(4, Math.min(100, analytics.averageScore))}%` }}
               />
             </div>
@@ -464,7 +451,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         <div className="lg:col-span-7 bg-surface border border-line rounded-xl p-4">
           <div className="flex items-center justify-between gap-3 mb-2.5">
             <div className="flex items-center gap-1.5">
-              <Award className="w-3.5 h-3.5 text-accent" />
+              <Award className="w-3.5 h-3.5 text-accent-purple" />
               <h2 className="text-sm font-semibold text-ink">
                 Milestone Badges
               </h2>
@@ -480,16 +467,16 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               return (
                 <div
                   key={badge.id}
-                  className={`p-2 rounded-lg border flex items-start gap-2 ${
+                  className={`p-2 rounded-lg border flex items-start gap-2 transition-colors ${
                     unlocked
-                      ? 'bg-accent/10 border-accent/40'
-                      : 'bg-canvas border-line opacity-70'
+                      ? 'bg-brand-soft border-accent/40'
+                      : 'bg-surface-tint/60 border-line opacity-75'
                   }`}
                 >
                   <Award
                     className={`w-3.5 h-3.5 shrink-0 mt-0.5 ${
                       unlocked
-                        ? 'text-accent'
+                        ? 'text-accent-purple'
                         : 'text-muted'
                     }`}
                   />
@@ -590,7 +577,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     <button
                       type="button"
                       onClick={() => onStartSetup('pro', topic.categoryId)}
-                      className="w-full px-3 min-h-[38px] text-xs font-semibold text-on-accent bg-accent rounded-lg hover:opacity-90 cursor-pointer"
+                      className="w-full px-3 min-h-[38px] text-xs font-semibold btn-brand-primary rounded-lg cursor-pointer"
                     >
                       Practice Track
                     </button>
@@ -640,6 +627,16 @@ const ScoreTrendSvg: React.FC<{ sessions: InterviewSession[] }> = ({ sessions })
       role="img"
       aria-label="Session score trend chart"
     >
+      <defs>
+        <linearGradient id="il-score-line" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stopColor="#1C59C7" />
+          <stop offset="100%" stopColor="#7039EF" />
+        </linearGradient>
+        <linearGradient id="il-score-area" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stopColor="#7039EF" stopOpacity="0.22" />
+          <stop offset="100%" stopColor="#1C59C7" stopOpacity="0.02" />
+        </linearGradient>
+      </defs>
       {[0, 25, 50, 75, 100].map((tick) => {
         const y = padY + plotH - (tick / 100) * plotH;
         return (
@@ -663,9 +660,9 @@ const ScoreTrendSvg: React.FC<{ sessions: InterviewSession[] }> = ({ sessions })
           </g>
         );
       })}
-      {areaPath && <path d={areaPath} fill="var(--accent)" fillOpacity="0.14" />}
+      {areaPath && <path d={areaPath} fill="url(#il-score-area)" />}
       {points.length > 1 && (
-        <polyline fill="none" stroke="var(--accent)" strokeWidth="2.5" strokeLinejoin="round" points={polyline} />
+        <polyline fill="none" stroke="url(#il-score-line)" strokeWidth="2.5" strokeLinejoin="round" points={polyline} />
       )}
       {points.map((p, idx) => (
         <g key={idx}>
@@ -673,7 +670,7 @@ const ScoreTrendSvg: React.FC<{ sessions: InterviewSession[] }> = ({ sessions })
             cx={p.x}
             cy={p.y}
             r="4.5"
-            fill="var(--accent)"
+            fill={idx === points.length - 1 ? '#7039EF' : '#1C59C7'}
             className="stroke-surface"
             strokeWidth="2"
           />
@@ -716,6 +713,12 @@ const CommunicationSparkSvg: React.FC<{
       role="img"
       aria-label="Communication trend chart"
     >
+      <defs>
+        <linearGradient id="il-comm-line" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stopColor="#1C59C7" />
+          <stop offset="100%" stopColor="#7039EF" />
+        </linearGradient>
+      </defs>
       <line
         x1={padX}
         y1={padY + plotH / 2}
@@ -724,14 +727,14 @@ const CommunicationSparkSvg: React.FC<{
         className="stroke-line"
         strokeWidth="1"
       />
-      <polyline fill="none" stroke="var(--accent)" strokeWidth="2" strokeLinejoin="round" points={line} />
+      <polyline fill="none" stroke="url(#il-comm-line)" strokeWidth="2" strokeLinejoin="round" points={line} />
       {coords.map((c, i) => (
         <g key={i}>
           <circle
             cx={c.x}
             cy={c.y}
             r="3.5"
-            fill="var(--accent)"
+            fill={i === coords.length - 1 ? '#7039EF' : '#1C59C7'}
             className="stroke-surface"
             strokeWidth="1.5"
           />
@@ -766,10 +769,10 @@ const ActivityBarChart: React.FC<{ buckets: ActivityBucket[] }> = ({ buckets }) 
               <span className="text-[10px] font-mono tabular-nums text-ink">
                 {bucket.count > 0 ? bucket.count : ''}
               </span>
-              <div className="w-full max-w-[26px] h-16 flex items-end bg-canvas rounded-md overflow-hidden p-0.5">
+              <div className="w-full max-w-[26px] h-16 flex items-end bg-surface-tint rounded-md overflow-hidden p-0.5">
                 <div
                   className={`w-full rounded-sm transition-all ${
-                    bucket.count > 0 ? 'bg-accent' : 'bg-line'
+                    bucket.count > 0 ? 'bg-brand-gradient' : 'bg-line'
                   }`}
                   style={{ height: `${heightPct}%` }}
                   title={`${bucket.label}: ${bucket.count} session(s)${

@@ -4,6 +4,7 @@ export interface UiDictionary {
   appName: string;
   navDashboard: string;
   navSetup: string;
+  navGdArena: string;
   navCoding: string;
   navQuest: string;
   navResumeAts: string;
@@ -24,6 +25,7 @@ const EN_DICT: UiDictionary = {
   appName: 'InterviewLab',
   navDashboard: 'Dashboard',
   navSetup: 'AI Mock Interview',
+  navGdArena: 'Group Discussion',
   navCoding: 'Coding Studio',
   navQuest: 'Interview Quest',
   navResumeAts: 'Resume ATS',
@@ -44,6 +46,7 @@ const TA_DICT: UiDictionary = {
   appName: 'InterviewLab',
   navDashboard: 'முகப்பு (Dashboard)',
   navSetup: 'AI நேர்காணல் பயிற்சி',
+  navGdArena: 'குழு விவாதம் (GD)',
   navCoding: 'குறியீட்டு பயிற்சி',
   navQuest: 'Interview Quest',
   navResumeAts: 'Resume ATS பகுப்பாய்வு',

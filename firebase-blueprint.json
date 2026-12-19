@@ -320,6 +320,182 @@
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["uid", "displayName", "targetRole", "xp", "level", "readinessScore", "streakDays", "updatedAt"]
+    },
+    "GdRoom": {
+      "title": "GdRoom",
+      "description": "Private Group Discussion live video meeting room metadata and server-authoritative timers.",
+      "type": "object",
+      "properties": {
+        "roomId": { "type": "string", "minLength": 4, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "roomCode": { "type": "string", "minLength": 9, "maxLength": 9, "pattern": "^GD-[A-Z2-9]{6}$" },
+        "hostId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "hostName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "topic": { "type": "string", "minLength": 3, "maxLength": 200 },
+        "description": { "type": "string", "maxLength": 600 },
+        "maxParticipants": { "type": "integer" },
+        "duration": { "type": "integer" },
+        "preparationTime": { "type": "integer" },
+        "status": { "type": "string", "enum": ["waiting", "preparing", "active", "ended"] },
+        "isLocked": { "type": "boolean" },
+        "participantIds": { "type": "array" },
+        "roomSeal": { "type": "string", "minLength": 16, "maxLength": 256 },
+        "serverExpiresAtMs": { "type": "integer" },
+        "prepStartedAtMs": { "type": ["integer", "null"] },
+        "prepEndsAtMs": { "type": ["integer", "null"] },
+        "startedAtMs": { "type": ["integer", "null"] },
+        "discussionEndsAtMs": { "type": ["integer", "null"] },
+        "endedAtMs": { "type": ["integer", "null"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "expiresAt": { "type": "string", "format": "date-time" },
+        "startedAt": { "type": ["string", "null"], "format": "date-time" },
+        "endedAt": { "type": ["string", "null"], "format": "date-time" }
+      },
+      "required": [
+        "roomId",
+        "roomCode",
+        "hostId",
+        "hostName",
+        "topic",
+        "description",
+        "maxParticipants",
+        "duration",
+        "preparationTime",
+        "status",
+        "isLocked",
+        "participantIds",
+        "roomSeal",
+        "serverExpiresAtMs",
+        "createdAt",
+        "updatedAt",
+        "expiresAt"
+      ]
+    },
+    "GdRoomCodeLookup": {
+      "title": "GdRoomCodeLookup",
+      "description": "Direct single-document lookup by unpredictable GD room code without participant or message PII.",
+      "type": "object",
+      "properties": {
+        "roomId": { "type": "string", "minLength": 4, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "roomCode": { "type": "string", "minLength": 9, "maxLength": 9, "pattern": "^GD-[A-Z2-9]{6}$" },
+        "hostId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "hostName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "topic": { "type": "string", "minLength": 3, "maxLength": 200 },
+        "description": { "type": "string", "maxLength": 600 },
+        "maxParticipants": { "type": "integer" },
+        "activeParticipantCount": { "type": "integer" },
+        "duration": { "type": "integer" },
+        "preparationTime": { "type": "integer" },
+        "status": { "type": "string", "enum": ["waiting", "preparing", "active", "ended"] },
+        "isLocked": { "type": "boolean" },
+        "roomSeal": { "type": "string", "minLength": 16, "maxLength": 256 },
+        "serverExpiresAtMs": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "expiresAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "roomId",
+        "roomCode",
+        "hostId",
+        "hostName",
+        "topic",
+        "description",
+        "maxParticipants",
+        "activeParticipantCount",
+        "duration",
+        "preparationTime",
+        "status",
+        "isLocked",
+        "roomSeal",
+        "serverExpiresAtMs",
+        "createdAt",
+        "updatedAt",
+        "expiresAt"
+      ]
+    },
+    "GdParticipant": {
+      "title": "GdParticipant",
+      "description": "Approved participant metadata inside a private Group Discussion room.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "role": { "type": "string", "enum": ["host", "participant"] },
+        "status": { "type": "string", "enum": ["approved", "left", "removed"] },
+        "isMuted": { "type": "boolean" },
+        "isCameraOn": { "type": "boolean" },
+        "handRaised": { "type": "boolean" },
+        "accessGrant": { "type": "string", "minLength": 16, "maxLength": 256 },
+        "joinedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "displayName", "role", "status", "isMuted", "isCameraOn", "handRaised", "accessGrant", "joinedAt", "updatedAt"]
+    },
+    "GdJoinRequest": {
+      "title": "GdJoinRequest",
+      "description": "Waiting room join request submitted by an authenticated student awaiting host approval.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "requestedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "displayName", "status", "requestedAt", "updatedAt"]
+    },
+    "GdMessage": {
+      "title": "GdMessage",
+      "description": "Private in-meeting text chat message visible only to approved room participants.",
+      "type": "object",
+      "properties": {
+        "messageId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "message": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["messageId", "senderId", "senderName", "message", "createdAt"]
+    },
+    "GdResult": {
+      "title": "GdResult",
+      "description": "Individual AI Group Discussion performance evaluation owned by the participant.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "roomId": { "type": "string", "minLength": 4, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "roomCode": { "type": "string", "minLength": 9, "maxLength": 16 },
+        "topic": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "overallScore": { "type": "number" },
+        "categoryScores": { "type": "object" },
+        "strengths": { "type": "array" },
+        "weaknesses": { "type": "array" },
+        "improvements": { "type": "array" },
+        "summary": { "type": "string", "maxLength": 1500 },
+        "evaluationBasis": { "type": "string", "enum": ["voice_and_chat", "voice_only", "text_only", "insufficient_data"] },
+        "evaluationNote": { "type": "string", "maxLength": 600 },
+        "speakingDurationSec": { "type": "number" },
+        "chatMessageCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "roomId",
+        "roomCode",
+        "topic",
+        "overallScore",
+        "categoryScores",
+        "strengths",
+        "weaknesses",
+        "improvements",
+        "summary",
+        "evaluationBasis",
+        "evaluationNote",
+        "speakingDurationSec",
+        "chatMessageCount",
+        "createdAt"
+      ]
     }
   },
   "firestore": {
@@ -366,6 +542,30 @@
     "/leaderboardEntries/{entryId}": {
       "schema": { "$ref": "#/entities/LeaderboardEntry" },
       "description": "Opt-in community leaderboard entries without email or PII."
+    },
+    "/gdRooms/{roomId}": {
+      "schema": { "$ref": "#/entities/GdRoom" },
+      "description": "Private Group Discussion rooms accessible only to host and approved participants."
+    },
+    "/gdRoomCodes/{roomCode}": {
+      "schema": { "$ref": "#/entities/GdRoomCodeLookup" },
+      "description": "Direct single-get waiting-room preview lookup keyed by unpredictable GD-XXXXXX code."
+    },
+    "/gdRooms/{roomId}/participants/{userId}": {
+      "schema": { "$ref": "#/entities/GdParticipant" },
+      "description": "Approved participants in a Group Discussion room."
+    },
+    "/gdRooms/{roomId}/joinRequests/{userId}": {
+      "schema": { "$ref": "#/entities/GdJoinRequest" },
+      "description": "Waiting room join requests awaiting host approval."
+    },
+    "/gdRooms/{roomId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/GdMessage" },
+      "description": "Real-time private meeting chat messages."
+    },
+    "/gdResults/{resultId}": {
+      "schema": { "$ref": "#/entities/GdResult" },
+      "description": "Individual AI Group Discussion evaluation reports owned by the participant."
     }
   }
 }

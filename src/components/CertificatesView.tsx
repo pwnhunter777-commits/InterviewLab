@@ -192,7 +192,7 @@ export const CertificatesView: React.FC<CertificatesViewProps> = ({
                       type="button"
                       onClick={() => handleClaim(m, score)}
                       disabled={isClaiming}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 min-h-[36px] text-xs font-semibold text-on-accent bg-accent rounded-lg hover:opacity-90 disabled:opacity-60 cursor-pointer shrink-0"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 min-h-[36px] text-xs font-semibold btn-brand-primary rounded-lg hover:opacity-90 disabled:opacity-60 cursor-pointer shrink-0"
                     >
                       {isClaiming && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                       <span>{isClaiming ? 'Claiming...' : 'Claim Certificate'}</span>
@@ -245,7 +245,7 @@ export const CertificatesView: React.FC<CertificatesViewProps> = ({
                       type="button"
                       onClick={() => handleDownload(cert)}
                       disabled={downloadingId === cert.id}
-                      className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[38px] text-xs font-semibold text-on-accent bg-accent rounded-lg hover:opacity-90 cursor-pointer shrink-0"
+                      className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[38px] text-xs font-semibold btn-brand-primary rounded-lg hover:opacity-90 cursor-pointer shrink-0"
                     >
                       <FileDown className="w-3.5 h-3.5" />
                       <span>PDF</span>
@@ -283,7 +283,7 @@ export const CertificatesView: React.FC<CertificatesViewProps> = ({
             />
             <button
               type="submit"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] text-xs font-semibold text-on-accent bg-accent rounded-lg hover:opacity-90 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] text-xs font-semibold btn-brand-primary rounded-lg hover:opacity-90 cursor-pointer"
             >
               <Search className="w-3.5 h-3.5" />
               <span>Verify</span>

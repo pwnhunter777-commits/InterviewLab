@@ -216,7 +216,7 @@ export const ResultsReportView: React.FC<ResultsReportViewProps> = ({
           <button
             type="button"
             onClick={onStartNew}
-            className="px-4 min-h-[38px] text-xs font-semibold text-on-accent bg-accent rounded-lg hover:opacity-90 cursor-pointer"
+            className="px-4 min-h-[38px] text-xs font-semibold btn-brand-primary rounded-lg hover:opacity-90 cursor-pointer"
           >
             New Interview
           </button>
@@ -240,10 +240,10 @@ export const ResultsReportView: React.FC<ResultsReportViewProps> = ({
       )}
 
       {/* Executive Summary Banner */}
-      <section className="bg-surface border border-line rounded-xl p-6 sm:p-8 print:bg-[#FFFFFF] print:border-[#E3E0D5] print:text-[#1C2420]">
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6 border-b border-line pb-6 print:border-[#E3E0D5]">
+      <section className="bg-surface border border-line rounded-xl p-6 sm:p-8 print:bg-[#FFFFFF] print:border-[#D6E0F2] print:text-[#020D2F]">
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6 border-b border-line pb-6 print:border-[#D6E0F2]">
           <div>
-            <p className="text-xs text-muted mb-1 print:text-[#55605A]">
+            <p className="text-xs text-muted mb-1 print:text-[#465475]">
               {session.mode === 'pro'
                 ? 'Pro Mode'
                 : session.mode === 'timed_mock'
@@ -255,71 +255,71 @@ export const ResultsReportView: React.FC<ResultsReportViewProps> = ({
               {session.companyStyleName ? `, ${session.companyStyleName}` : ''},{' '}
               {formatFirestoreDate(session.createdAt)}
             </p>
-            <h1 className="text-2xl font-bold text-ink print:text-[#1C2420]">
+            <h1 className="text-2xl font-bold text-ink print:text-[#020D2F]">
               Interview Performance Report
             </h1>
           </div>
 
           <div className="flex items-baseline gap-2">
-            <span className="text-4xl font-bold font-mono tabular-nums text-accent print:text-[#1F6F4A]">
+            <span className="text-4xl font-bold font-mono tabular-nums text-accent print:text-[#1C59C7]">
               {session.overallScore}
             </span>
-            <span className="text-sm font-mono text-muted print:text-[#55605A]">
+            <span className="text-sm font-mono text-muted print:text-[#465475]">
               / 100 Overall
             </span>
           </div>
         </div>
 
         {/* 6-Metric Breakdown */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 py-6 border-b border-line print:border-[#E3E0D5]">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 py-6 border-b border-line print:border-[#D6E0F2]">
           <div>
-            <p className="text-xs text-muted print:text-[#55605A]">
+            <p className="text-xs text-muted print:text-[#465475]">
               Relevance
             </p>
-            <p className="text-xl font-semibold font-mono tabular-nums text-ink mt-1 print:text-[#1C2420]">
+            <p className="text-xl font-semibold font-mono tabular-nums text-ink mt-1 print:text-[#020D2F]">
               {session.relevanceScore}%
             </p>
           </div>
           <div>
-            <p className="text-xs text-muted print:text-[#55605A]">
+            <p className="text-xs text-muted print:text-[#465475]">
               Keyword Match
             </p>
-            <p className="text-xl font-semibold font-mono tabular-nums text-ink mt-1 print:text-[#1C2420]">
+            <p className="text-xl font-semibold font-mono tabular-nums text-ink mt-1 print:text-[#020D2F]">
               {session.keywordCoverageScore}%
             </p>
           </div>
           <div>
-            <p className="text-xs text-muted print:text-[#55605A]">
+            <p className="text-xs text-muted print:text-[#465475]">
               Communication
             </p>
-            <p className="text-xl font-semibold font-mono tabular-nums text-ink mt-1 print:text-[#1C2420]">
+            <p className="text-xl font-semibold font-mono tabular-nums text-ink mt-1 print:text-[#020D2F]">
               {session.clarityScore}%
             </p>
           </div>
           <div>
-            <p className="text-xs text-muted print:text-[#55605A]">
+            <p className="text-xs text-muted print:text-[#465475]">
               Avg Speaking Pace
             </p>
-            <p className="text-xl font-semibold font-mono tabular-nums text-ink mt-1 print:text-[#1C2420]">
+            <p className="text-xl font-semibold font-mono tabular-nums text-ink mt-1 print:text-[#020D2F]">
               {session.avgWpm} WPM
             </p>
           </div>
           <div>
-            <p className="text-xs text-muted print:text-[#55605A]">
+            <p className="text-xs text-muted print:text-[#465475]">
               Filler Words
             </p>
-            <p className="text-xl font-semibold font-mono tabular-nums text-ink mt-1 print:text-[#1C2420]">
+            <p className="text-xl font-semibold font-mono tabular-nums text-ink mt-1 print:text-[#020D2F]">
               {totalFillers}{' '}
-              <span className="text-xs font-normal text-muted print:text-[#55605A]">
+              <span className="text-xs font-normal text-muted print:text-[#465475]">
                 ({avgFillerRate}/100w)
               </span>
             </p>
           </div>
           <div>
-            <p className="text-xs text-muted print:text-[#55605A]">
+            <p className="text-xs text-muted print:text-[#465475]">
               Total Speaking Time
             </p>
-            <p className="text-xl font-semibold font-mono tabular-nums text-ink mt-1 print:text-[#1C2420]">
+            <p className="text-xl font-semibold font-mono tabular-nums text-ink mt-1 print:text-[#020D2F]">
               {session.totalDurationSec}s
             </p>
           </div>
@@ -328,31 +328,31 @@ export const ResultsReportView: React.FC<ResultsReportViewProps> = ({
         {/* Executive Feedback & Strengths/Improvements */}
         <div className="pt-6 space-y-6">
           <div>
-            <h2 className="text-sm font-semibold text-ink mb-2 print:text-[#1C2420]">
+            <h2 className="text-sm font-semibold text-ink mb-2 print:text-[#020D2F]">
               Executive AI Assessment
             </h2>
-            <p className="text-sm text-ink leading-relaxed print:text-[#1C2420]">
+            <p className="text-sm text-ink leading-relaxed print:text-[#020D2F]">
               {session.summaryFeedback || 'Session evaluation completed.'}
             </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="p-4 rounded-lg bg-canvas border border-line print:bg-[#F7F5EF] print:border-[#E3E0D5]">
-              <h3 className="text-xs font-semibold text-accent mb-2 print:text-[#1F6F4A]">
+            <div className="p-4 rounded-lg bg-canvas border border-line print:bg-[#F3F6FC] print:border-[#D6E0F2]">
+              <h3 className="text-xs font-semibold text-accent mb-2 print:text-[#1C59C7]">
                 Key Strengths Observed
               </h3>
-              <ul className="space-y-1.5 text-sm text-ink print:text-[#1C2420]">
+              <ul className="space-y-1.5 text-sm text-ink print:text-[#020D2F]">
                 {session.topStrengths.map((item, i) => (
                   <li key={i}>{item}</li>
                 ))}
               </ul>
             </div>
 
-            <div className="p-4 rounded-lg bg-canvas border border-line print:bg-[#F7F5EF] print:border-[#E3E0D5]">
-              <h3 className="text-xs font-semibold text-ink mb-2 print:text-[#1C2420]">
+            <div className="p-4 rounded-lg bg-canvas border border-line print:bg-[#F3F6FC] print:border-[#D6E0F2]">
+              <h3 className="text-xs font-semibold text-ink mb-2 print:text-[#020D2F]">
                 Actionable Next Improvements
               </h3>
-              <ul className="space-y-1.5 text-sm text-ink print:text-[#1C2420]">
+              <ul className="space-y-1.5 text-sm text-ink print:text-[#020D2F]">
                 {session.topImprovements.map((item, i) => (
                   <li key={i}>{item}</li>
                 ))}
@@ -364,32 +364,32 @@ export const ResultsReportView: React.FC<ResultsReportViewProps> = ({
 
       {/* Per-Question Score Chart */}
       {responses.length > 0 && (
-        <section className="bg-surface border border-line rounded-xl p-6 print:bg-[#FFFFFF] print:border-[#E3E0D5]">
-          <h2 className="text-base font-semibold text-ink mb-1 print:text-[#1C2420]">
+        <section className="bg-surface border border-line rounded-xl p-6 print:bg-[#FFFFFF] print:border-[#D6E0F2]">
+          <h2 className="text-base font-semibold text-ink mb-1 print:text-[#020D2F]">
             Question-by-Question Score Breakdown
           </h2>
-          <p className="text-xs text-muted mb-5 print:text-[#55605A]">
+          <p className="text-xs text-muted mb-5 print:text-[#465475]">
             Comparing overall score, content relevance, and keyword coverage across questions
           </p>
           <div className="space-y-4">
             {responses.map((resp, idx) => (
               <div key={resp.id || idx} className="space-y-1.5">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-medium text-ink truncate pr-4 print:text-[#1C2420]">
+                  <span className="font-medium text-ink truncate pr-4 print:text-[#020D2F]">
                     Q{idx + 1}: {resp.questionPrompt}
                   </span>
-                  <span className="font-mono tabular-nums font-semibold text-ink shrink-0 print:text-[#1C2420]">
+                  <span className="font-mono tabular-nums font-semibold text-ink shrink-0 print:text-[#020D2F]">
                     {resp.overallQuestionScore}/100
                   </span>
                 </div>
-                <div className="w-full h-2.5 bg-canvas rounded-full overflow-hidden print:bg-[#F7F5EF]">
+                <div className="w-full h-2.5 bg-canvas rounded-full overflow-hidden print:bg-[#F3F6FC]">
                   <div
                     className={`h-full rounded-full ${
                       resp.overallQuestionScore >= 75
-                        ? 'bg-accent print:bg-[#1F6F4A]'
+                        ? 'bg-accent print:bg-[#1C59C7]'
                         : resp.overallQuestionScore >= 55
-                        ? 'bg-accent/70 print:bg-[#1F6F4A]'
-                        : 'bg-muted print:bg-[#55605A]'
+                        ? 'bg-accent/70 print:bg-[#1C59C7]'
+                        : 'bg-muted print:bg-[#465475]'
                     }`}
                     style={{ width: `${Math.max(3, resp.overallQuestionScore)}%` }}
                   />
@@ -401,12 +401,12 @@ export const ResultsReportView: React.FC<ResultsReportViewProps> = ({
       )}
 
       {/* Detailed Question Audit List */}
-      <section className="bg-surface border border-line rounded-xl overflow-hidden print:bg-[#FFFFFF] print:border-[#E3E0D5]">
-        <div className="px-6 py-4 border-b border-line print:border-[#E3E0D5]">
-          <h2 className="text-base font-semibold text-ink print:text-[#1C2420]">
+      <section className="bg-surface border border-line rounded-xl overflow-hidden print:bg-[#FFFFFF] print:border-[#D6E0F2]">
+        <div className="px-6 py-4 border-b border-line print:border-[#D6E0F2]">
+          <h2 className="text-base font-semibold text-ink print:text-[#020D2F]">
             Detailed Question &amp; Telemetry Audit
           </h2>
-          <p className="text-xs text-muted print:text-[#55605A]">
+          <p className="text-xs text-muted print:text-[#465475]">
             Explicitly separates directly measured audio/video signals from AI rubric evaluations
           </p>
         </div>
@@ -422,7 +422,7 @@ export const ResultsReportView: React.FC<ResultsReportViewProps> = ({
             No individual question records were found for this session.
           </div>
         ) : (
-          <div className="divide-y divide-line print:divide-[#E3E0D5]">
+          <div className="divide-y divide-line print:divide-[#D6E0F2]">
             {responses.map((resp, idx) => {
               const key = resp.id || resp.questionId || String(idx);
               const isOpen = expandedId === key;
@@ -450,7 +450,7 @@ export const ResultsReportView: React.FC<ResultsReportViewProps> = ({
                     className="w-full flex items-start justify-between gap-4 text-left cursor-pointer"
                   >
                     <div>
-                      <p className="text-xs text-muted mb-1 print:text-[#55605A]">
+                      <p className="text-xs text-muted mb-1 print:text-[#465475]">
                         {resp.isFollowUp ? 'Follow-up, ' : `Question ${idx + 1}, `}
                         {resp.speakingDurationSec}s, {resp.wpm} WPM, Voice: {resp.voiceClarityLabel}
                         {resp.fillerCount !== undefined
@@ -458,13 +458,13 @@ export const ResultsReportView: React.FC<ResultsReportViewProps> = ({
                           : ''}
                         , {resp.eyeContactStatus}
                       </p>
-                      <h3 className="text-sm font-semibold text-ink print:text-[#1C2420]">
+                      <h3 className="text-sm font-semibold text-ink print:text-[#020D2F]">
                         {resp.questionPrompt}
                       </h3>
                     </div>
 
                     <div className="flex items-center gap-3 shrink-0">
-                      <span className="font-mono tabular-nums text-sm font-bold text-ink print:text-[#1C2420]">
+                      <span className="font-mono tabular-nums text-sm font-bold text-ink print:text-[#020D2F]">
                         {resp.overallQuestionScore}/100
                       </span>
                       {isOpen ? (
@@ -478,49 +478,49 @@ export const ResultsReportView: React.FC<ResultsReportViewProps> = ({
                   <div
                     className={`${
                       isOpen ? 'block' : 'hidden print:block'
-                    } mt-5 pt-5 border-t border-line space-y-5 text-sm print:border-[#E3E0D5]`}
+                    } mt-5 pt-5 border-t border-line space-y-5 text-sm print:border-[#D6E0F2]`}
                   >
                     {/* Measured Telemetry Strip */}
-                    <div className="grid grid-cols-2 sm:grid-cols-5 gap-4 bg-canvas border border-line rounded-lg p-4 text-xs print:bg-[#F7F5EF] print:border-[#E3E0D5]">
+                    <div className="grid grid-cols-2 sm:grid-cols-5 gap-4 bg-canvas border border-line rounded-lg p-4 text-xs print:bg-[#F3F6FC] print:border-[#D6E0F2]">
                       <div>
-                        <p className="text-muted print:text-[#55605A]">
+                        <p className="text-muted print:text-[#465475]">
                           Speaking Duration
                         </p>
-                        <p className="font-mono tabular-nums font-semibold text-ink mt-0.5 print:text-[#1C2420]">
+                        <p className="font-mono tabular-nums font-semibold text-ink mt-0.5 print:text-[#020D2F]">
                           {resp.speakingDurationSec}s ({resp.wordCount} words)
                         </p>
                       </div>
                       <div>
-                        <p className="text-muted print:text-[#55605A]">
+                        <p className="text-muted print:text-[#465475]">
                           Pace &amp; Pauses
                         </p>
-                        <p className="font-mono tabular-nums font-semibold text-ink mt-0.5 print:text-[#1C2420]">
+                        <p className="font-mono tabular-nums font-semibold text-ink mt-0.5 print:text-[#020D2F]">
                           {resp.wpm} WPM, {resp.pauseCount} pauses
                         </p>
                       </div>
                       <div>
-                        <p className="text-muted print:text-[#55605A]">
+                        <p className="text-muted print:text-[#465475]">
                           Filler Words
                         </p>
-                        <p className="font-mono tabular-nums font-semibold text-ink mt-0.5 print:text-[#1C2420]">
+                        <p className="font-mono tabular-nums font-semibold text-ink mt-0.5 print:text-[#020D2F]">
                           {resp.fillerCount !== undefined
                             ? `${resp.fillerCount} (${resp.fillerRatePer100 ?? 0}/100w)`
                             : '—'}
                         </p>
                       </div>
                       <div>
-                        <p className="text-muted print:text-[#55605A]">
+                        <p className="text-muted print:text-[#465475]">
                           Voice Level (Measured)
                         </p>
-                        <p className="font-mono tabular-nums font-semibold text-ink mt-0.5 print:text-[#1C2420]">
+                        <p className="font-mono tabular-nums font-semibold text-ink mt-0.5 print:text-[#020D2F]">
                           {resp.voiceClarityLabel} ({resp.voiceClarityDb} dBFS)
                         </p>
                       </div>
                       <div>
-                        <p className="text-muted print:text-[#55605A]">
+                        <p className="text-muted print:text-[#465475]">
                           Face Position (Approx. Cue)
                         </p>
-                        <p className="font-mono tabular-nums font-semibold text-ink mt-0.5 print:text-[#1C2420]">
+                        <p className="font-mono tabular-nums font-semibold text-ink mt-0.5 print:text-[#020D2F]">
                           {resp.eyeContactRatio >= 0
                             ? `${resp.eyeContactRatio}% face centered`
                             : 'Unavailable'}
@@ -530,12 +530,12 @@ export const ResultsReportView: React.FC<ResultsReportViewProps> = ({
 
                     {/* Extended AI Sub-scores */}
                     {hasExtendedScores && (
-                      <div className="p-4 rounded-lg bg-canvas border border-line space-y-2 print:bg-[#F7F5EF] print:border-[#E3E0D5]">
+                      <div className="p-4 rounded-lg bg-canvas border border-line space-y-2 print:bg-[#F3F6FC] print:border-[#D6E0F2]">
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <p className="text-xs font-semibold text-ink print:text-[#1C2420]">
+                          <p className="text-xs font-semibold text-ink print:text-[#020D2F]">
                             AI Rubric Sub-Scores
                           </p>
-                          <span className="text-[11px] text-muted print:text-[#55605A]">
+                          <span className="text-[11px] text-muted print:text-[#465475]">
                             Verbal Fluency reflects transcript phrasing only (not emotion or body language)
                           </span>
                         </div>
@@ -551,10 +551,10 @@ export const ResultsReportView: React.FC<ResultsReportViewProps> = ({
                           ).map(([label, val]) =>
                             typeof val === 'number' ? (
                               <div key={label}>
-                                <p className="text-muted print:text-[#55605A]">
+                                <p className="text-muted print:text-[#465475]">
                                   {label}
                                 </p>
-                                <p className="font-mono tabular-nums font-semibold text-ink mt-0.5 print:text-[#1C2420]">
+                                <p className="font-mono tabular-nums font-semibold text-ink mt-0.5 print:text-[#020D2F]">
                                   {val}/100
                                 </p>
                               </div>
@@ -565,23 +565,23 @@ export const ResultsReportView: React.FC<ResultsReportViewProps> = ({
                     )}
 
                     {starEntries && (
-                      <div className="p-4 rounded-lg bg-canvas border border-line space-y-2 print:bg-[#F7F5EF] print:border-[#E3E0D5]">
-                        <p className="text-xs font-semibold text-ink print:text-[#1C2420]">
+                      <div className="p-4 rounded-lg bg-canvas border border-line space-y-2 print:bg-[#F3F6FC] print:border-[#D6E0F2]">
+                        <p className="text-xs font-semibold text-ink print:text-[#020D2F]">
                           STAR Behavioral Breakdown
                         </p>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
                           {starEntries.map(([label, item]) => (
                             <div key={label} className="flex items-start gap-2">
                               {item.met ? (
-                                <CheckCircle2 className="w-3.5 h-3.5 text-accent shrink-0 mt-0.5 print:text-[#1F6F4A]" />
+                                <CheckCircle2 className="w-3.5 h-3.5 text-accent shrink-0 mt-0.5 print:text-[#1C59C7]" />
                               ) : (
-                                <CircleDashed className="w-3.5 h-3.5 text-muted shrink-0 mt-0.5 print:text-[#55605A]" />
+                                <CircleDashed className="w-3.5 h-3.5 text-muted shrink-0 mt-0.5 print:text-[#465475]" />
                               )}
                               <div>
-                                <span className="font-semibold text-ink print:text-[#1C2420]">
+                                <span className="font-semibold text-ink print:text-[#020D2F]">
                                   {label}:
                                 </span>{' '}
-                                <span className="text-muted print:text-[#55605A]">
+                                <span className="text-muted print:text-[#465475]">
                                   {item.note || (item.met ? 'Covered' : 'Missing')}
                                 </span>
                               </div>
@@ -592,11 +592,11 @@ export const ResultsReportView: React.FC<ResultsReportViewProps> = ({
                     )}
 
                     <div>
-                      <p className="text-xs font-semibold text-ink mb-1 print:text-[#1C2420]">
+                      <p className="text-xs font-semibold text-ink mb-1 print:text-[#020D2F]">
                         Captured Transcript (
                         {TRANSCRIPT_SOURCE_LABELS[resp.transcriptSource] || 'None'})
                       </p>
-                      <p className="text-sm text-ink bg-canvas border border-line rounded-lg p-3.5 leading-relaxed print:bg-[#F7F5EF] print:border-[#E3E0D5] print:text-[#1C2420]">
+                      <p className="text-sm text-ink bg-canvas border border-line rounded-lg p-3.5 leading-relaxed print:bg-[#F3F6FC] print:border-[#D6E0F2] print:text-[#020D2F]">
                         {resp.transcript || 'No transcript recorded.'}
                       </p>
                     </div>
@@ -604,7 +604,7 @@ export const ResultsReportView: React.FC<ResultsReportViewProps> = ({
                     {resp.submittedCode && (
                       <div className="space-y-3">
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <p className="text-xs font-semibold text-ink print:text-[#1C2420]">
+                          <p className="text-xs font-semibold text-ink print:text-[#020D2F]">
                             Submitted Code ({resp.codeLanguage || 'python'})
                           </p>
                           <button
@@ -621,36 +621,36 @@ export const ResultsReportView: React.FC<ResultsReportViewProps> = ({
                             Download Coding PDF
                           </button>
                         </div>
-                        <pre className="text-xs font-mono bg-canvas border border-line text-ink rounded-lg p-3.5 overflow-x-auto leading-relaxed print:bg-[#F7F5EF] print:border-[#E3E0D5] print:text-[#1C2420]">
+                        <pre className="text-xs font-mono bg-canvas border border-line text-ink rounded-lg p-3.5 overflow-x-auto leading-relaxed print:bg-[#F3F6FC] print:border-[#D6E0F2] print:text-[#020D2F]">
                           {resp.submittedCode}
                         </pre>
                         {resp.codeReviewNote && (
-                          <p className="text-xs text-ink bg-canvas border border-line rounded-lg p-3 print:bg-[#F7F5EF] print:border-[#E3E0D5] print:text-[#1C2420]">
+                          <p className="text-xs text-ink bg-canvas border border-line rounded-lg p-3 print:bg-[#F3F6FC] print:border-[#D6E0F2] print:text-[#020D2F]">
                             {resp.codeReviewNote}
                           </p>
                         )}
                         {resp.mistakesExplanation && (
-                          <div className="p-3.5 rounded-lg bg-canvas border border-line text-xs print:bg-[#F7F5EF] print:border-[#E3E0D5]">
-                            <p className="font-semibold text-ink mb-1 print:text-[#1C2420]">
+                          <div className="p-3.5 rounded-lg bg-canvas border border-line text-xs print:bg-[#F3F6FC] print:border-[#D6E0F2]">
+                            <p className="font-semibold text-ink mb-1 print:text-[#020D2F]">
                               Mistakes &amp; Edge-Case Gaps
                             </p>
-                            <p className="text-ink leading-relaxed print:text-[#1C2420]">
+                            <p className="text-ink leading-relaxed print:text-[#020D2F]">
                               {resp.mistakesExplanation}
                             </p>
                           </div>
                         )}
                         {(resp.betterSolution || resp.betterSolutionCode) && (
-                          <div className="p-3.5 rounded-lg bg-accent/10 border border-accent/40 text-xs space-y-2 print:bg-[#F7F5EF] print:border-[#E3E0D5]">
-                            <p className="font-semibold text-accent print:text-[#1F6F4A]">
+                          <div className="p-3.5 rounded-lg bg-accent/10 border border-accent/40 text-xs space-y-2 print:bg-[#F3F6FC] print:border-[#D6E0F2]">
+                            <p className="font-semibold text-accent print:text-[#1C59C7]">
                               Better Optimal Solution
                             </p>
                             {resp.betterSolution && (
-                              <p className="text-ink leading-relaxed print:text-[#1C2420]">
+                              <p className="text-ink leading-relaxed print:text-[#020D2F]">
                                 {resp.betterSolution}
                               </p>
                             )}
                             {resp.betterSolutionCode && (
-                              <pre className="text-xs font-mono bg-canvas border border-line text-ink rounded-lg p-3 overflow-x-auto leading-relaxed print:bg-[#FFFFFF] print:border-[#E3E0D5] print:text-[#1C2420]">
+                              <pre className="text-xs font-mono bg-canvas border border-line text-ink rounded-lg p-3 overflow-x-auto leading-relaxed print:bg-[#FFFFFF] print:border-[#D6E0F2] print:text-[#020D2F]">
                                 {resp.betterSolutionCode}
                               </pre>
                             )}
@@ -661,20 +661,20 @@ export const ResultsReportView: React.FC<ResultsReportViewProps> = ({
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
                       <div>
-                        <p className="font-semibold text-ink mb-1 print:text-[#1C2420]">
+                        <p className="font-semibold text-ink mb-1 print:text-[#020D2F]">
                           Matched Keywords
                         </p>
-                        <p className="text-accent print:text-[#1F6F4A]">
+                        <p className="text-accent print:text-[#1C59C7]">
                           {resp.matchedKeywords.length > 0
                             ? resp.matchedKeywords.join(', ')
                             : 'None matched'}
                         </p>
                       </div>
                       <div>
-                        <p className="font-semibold text-ink mb-1 print:text-[#1C2420]">
+                        <p className="font-semibold text-ink mb-1 print:text-[#020D2F]">
                           Missed Keywords
                         </p>
-                        <p className="text-muted print:text-[#55605A]">
+                        <p className="text-muted print:text-[#465475]">
                           {resp.missingKeywords.length > 0
                             ? resp.missingKeywords.join(', ')
                             : 'All key concepts covered'}
@@ -685,21 +685,21 @@ export const ResultsReportView: React.FC<ResultsReportViewProps> = ({
                     {(resp.technicalFeedback || resp.communicationFeedback) && (
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
                         {resp.technicalFeedback && (
-                          <div className="p-3.5 rounded-lg bg-canvas border border-line print:bg-[#F7F5EF] print:border-[#E3E0D5]">
-                            <p className="font-semibold text-accent mb-1 print:text-[#1F6F4A]">
+                          <div className="p-3.5 rounded-lg bg-canvas border border-line print:bg-[#F3F6FC] print:border-[#D6E0F2]">
+                            <p className="font-semibold text-accent mb-1 print:text-[#1C59C7]">
                               Technical Feedback
                             </p>
-                            <p className="text-ink leading-relaxed print:text-[#1C2420]">
+                            <p className="text-ink leading-relaxed print:text-[#020D2F]">
                               {resp.technicalFeedback}
                             </p>
                           </div>
                         )}
                         {resp.communicationFeedback && (
-                          <div className="p-3.5 rounded-lg bg-canvas border border-line print:bg-[#F7F5EF] print:border-[#E3E0D5]">
-                            <p className="font-semibold text-accent mb-1 print:text-[#1F6F4A]">
+                          <div className="p-3.5 rounded-lg bg-canvas border border-line print:bg-[#F3F6FC] print:border-[#D6E0F2]">
+                            <p className="font-semibold text-accent mb-1 print:text-[#1C59C7]">
                               Communication Feedback
                             </p>
-                            <p className="text-ink leading-relaxed print:text-[#1C2420]">
+                            <p className="text-ink leading-relaxed print:text-[#020D2F]">
                               {resp.communicationFeedback}
                             </p>
                           </div>
@@ -708,19 +708,19 @@ export const ResultsReportView: React.FC<ResultsReportViewProps> = ({
                     )}
 
                     <div>
-                      <p className="text-xs font-semibold text-ink mb-1 print:text-[#1C2420]">
+                      <p className="text-xs font-semibold text-ink mb-1 print:text-[#020D2F]">
                         AI Evaluation &amp; Feedback
                       </p>
-                      <p className="text-sm text-ink leading-relaxed print:text-[#1C2420]">
+                      <p className="text-sm text-ink leading-relaxed print:text-[#020D2F]">
                         {resp.aiFeedback}
                       </p>
-                      <p className="text-xs text-muted mt-2 print:text-[#55605A]">
+                      <p className="text-xs text-muted mt-2 print:text-[#465475]">
                         Transparency Note: {resp.measurementNotes} (Audio not stored)
                       </p>
                     </div>
 
                     {(resp.modelAnswer || resp.improvedAnswer) && (
-                      <div className="pt-3 border-t border-line print:border-[#E3E0D5]">
+                      <div className="pt-3 border-t border-line print:border-[#D6E0F2]">
                         <button
                           type="button"
                           onClick={() => toggleSampleAnswer(key)}
@@ -742,21 +742,21 @@ export const ResultsReportView: React.FC<ResultsReportViewProps> = ({
                           } mt-3 space-y-3 text-xs`}
                         >
                           {resp.improvedAnswer && (
-                            <div className="p-3.5 rounded-lg bg-accent/10 border border-accent/40 print:bg-[#F7F5EF] print:border-[#E3E0D5]">
-                              <p className="font-semibold text-accent mb-1 print:text-[#1F6F4A]">
+                            <div className="p-3.5 rounded-lg bg-accent/10 border border-accent/40 print:bg-[#F3F6FC] print:border-[#D6E0F2]">
+                              <p className="font-semibold text-accent mb-1 print:text-[#1C59C7]">
                                 Rewritten Version of Your Answer
                               </p>
-                              <p className="text-ink leading-relaxed print:text-[#1C2420]">
+                              <p className="text-ink leading-relaxed print:text-[#020D2F]">
                                 {resp.improvedAnswer}
                               </p>
                             </div>
                           )}
                           {resp.modelAnswer && (
-                            <div className="p-3.5 rounded-lg bg-canvas border border-line print:bg-[#F7F5EF] print:border-[#E3E0D5]">
-                              <p className="font-semibold text-ink mb-1 print:text-[#1C2420]">
+                            <div className="p-3.5 rounded-lg bg-canvas border border-line print:bg-[#F3F6FC] print:border-[#D6E0F2]">
+                              <p className="font-semibold text-ink mb-1 print:text-[#020D2F]">
                                 Model Benchmark Answer
                               </p>
-                              <p className="text-ink leading-relaxed print:text-[#1C2420]">
+                              <p className="text-ink leading-relaxed print:text-[#020D2F]">
                                 {resp.modelAnswer}
                               </p>
                             </div>

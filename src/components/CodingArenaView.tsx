@@ -295,7 +295,7 @@ export const CodingArenaView: React.FC<CodingArenaViewProps> = ({
               onClick={() => setDifficultyFilter(d)}
               className={`px-3 py-1.5 text-xs font-medium rounded-md cursor-pointer ${
                 difficultyFilter === d
-                  ? 'bg-accent text-on-accent'
+                  ? 'btn-brand-primary'
                   : 'text-muted hover:text-ink'
               }`}
             >
@@ -314,7 +314,7 @@ export const CodingArenaView: React.FC<CodingArenaViewProps> = ({
             type="button"
             onClick={onGoogleSignIn}
             disabled={signingIn}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-on-accent bg-accent rounded-lg hover:opacity-90 disabled:opacity-60 whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold btn-brand-primary rounded-lg hover:opacity-90 disabled:opacity-60 whitespace-nowrap shrink-0 cursor-pointer"
           >
             <LogIn className="w-3.5 h-3.5" />
             <span>{signingIn ? 'Signing in...' : 'Sign in with Google'}</span>
@@ -349,7 +349,7 @@ export const CodingArenaView: React.FC<CodingArenaViewProps> = ({
               onClick={() => selectChallenge(c.id)}
               className={`px-3.5 py-2 rounded-lg border text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                 active
-                  ? 'bg-accent text-on-accent border-accent'
+                  ? 'btn-brand-primary border-transparent'
                   : 'bg-surface text-ink border-line hover:bg-canvas'
               }`}
             >
@@ -516,7 +516,7 @@ export const CodingArenaView: React.FC<CodingArenaViewProps> = ({
                 type="button"
                 onClick={handleSubmitForReview}
                 disabled={submitting}
-                className="inline-flex items-center gap-2 px-4 py-2 min-h-[42px] text-xs font-semibold text-on-accent bg-accent rounded-lg hover:bg-accent/90 disabled:opacity-50 cursor-pointer"
+                className="inline-flex items-center gap-2 px-4 py-2 min-h-[42px] text-xs font-semibold btn-brand-primary rounded-lg hover:bg-accent/90 disabled:opacity-50 cursor-pointer"
               >
                 {submitting ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />

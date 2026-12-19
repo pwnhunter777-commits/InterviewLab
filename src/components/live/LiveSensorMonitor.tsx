@@ -143,7 +143,7 @@ export const LiveSensorMonitor: React.FC<LiveSensorMonitorProps> = ({
         </div>
         <div className="w-full h-2 bg-canvas border border-line rounded-full overflow-hidden">
           <div
-            className="h-full bg-accent transition-all duration-100 rounded-full"
+            className="h-full bg-brand-bar transition-all duration-100 rounded-full"
             style={{
               width: `${isRecording && !isPaused && effectiveMicOn ? audioSnap.rmsNormalized : 0}%`,
             }}

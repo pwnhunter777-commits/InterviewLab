@@ -3,10 +3,13 @@ import type { NextFunction, Request, Response } from 'express';
 import {
   DailyUsageTracker,
   escapePromptDelimiters,
+  formatGeminiErrorSummary,
   generateContentWithFallback,
   getThinkingConfigForModel,
+  isModelOverloadedError,
   parseGeminiJsonSafe,
   reconcileEvaluationScores,
+  resetGeminiModelCooldowns,
   sanitizePublicErrorMessage,
   UserRateLimiter,
   validateAudioUpload,
@@ -181,6 +184,7 @@ describe('server/interviewSecurity', () => {
   });
 
   it('falls back to gemini-3.5-flash-lite on 503/timeout without falling back on 400 errors', async () => {
+    resetGeminiModelCooldowns();
     const generateContent = vi
       .fn()
       .mockRejectedValueOnce(Object.assign(new Error('503 UNAVAILABLE'), { status: 503 }))
@@ -203,6 +207,7 @@ describe('server/interviewSecurity', () => {
     expect(generateContent.mock.calls[1][0].model).toBe('gemini-3.5-flash-lite');
     expect(generateContent.mock.calls[1][0].config.thinkingConfig).toBeUndefined();
 
+    resetGeminiModelCooldowns();
     const badReqAi = {
       models: {
         generateContent: vi.fn().mockRejectedValue(Object.assign(new Error('Invalid argument'), { status: 400 })),
@@ -218,6 +223,49 @@ describe('server/interviewSecurity', () => {
       })
     ).rejects.toThrow('Invalid argument');
     expect((badReqAi.models.generateContent as ReturnType<typeof vi.fn>)).toHaveBeenCalledTimes(1);
+    expect((badReqAi.models.generateContent as ReturnType<typeof vi.fn>).mock.calls[0][0].model).toBe('gemini-4-hydrogen');
+  });
+
+  it('formats nested JSON 503 errors cleanly and cools down overloaded primary models', async () => {
+    resetGeminiModelCooldowns();
+    const jsonErr = new Error(
+      '{"error":{"code":503,"message":"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later."}}'
+    );
+    expect(isModelOverloadedError(jsonErr)).toBe(true);
+    expect(formatGeminiErrorSummary(jsonErr)).toBe(
+      '503: This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.'
+    );
+
+    const generateContent = vi
+      .fn()
+      .mockRejectedValueOnce(jsonErr)
+      .mockResolvedValueOnce({ text: '{"first":true}' })
+      .mockResolvedValueOnce({ text: '{"second":true}' });
+    const fakeAi = { models: { generateContent } } as unknown as import('@google/genai').GoogleGenAI;
+
+    const first = await generateContentWithFallback({
+      ai: fakeAi,
+      primaryModel: 'gemini-4-hydrogen',
+      fallbackModel: 'gemini-3.5-flash-lite',
+      contents: 'First call',
+      overloadCooldownMs: 60_000,
+    });
+    expect(first.text).toBe('{"first":true}');
+    expect(generateContent).toHaveBeenCalledTimes(2);
+
+    const second = await generateContentWithFallback({
+      ai: fakeAi,
+      primaryModel: 'gemini-4-hydrogen',
+      fallbackModel: 'gemini-3.5-flash-lite',
+      contents: 'Second call',
+      overloadCooldownMs: 60_000,
+    });
+    expect(second.text).toBe('{"second":true}');
+    // Routed directly to fallback during cooldown without retrying overloaded primary
+    expect(generateContent).toHaveBeenCalledTimes(3);
+    expect(generateContent.mock.calls[2][0].model).toBe('gemini-3.5-flash-lite');
+
+    resetGeminiModelCooldowns();
   });
 
   it('validates audio uploads, strips data URIs, normalizes MIME types, and enforces size limits', () => {

@@ -35,7 +35,7 @@ export function clampScore(val: unknown, min = 0, max = 100): number {
 export function escapePromptDelimiters(input: string): string {
   return input
     .replace(
-      /<\s*\/?\s*(candidate_transcript|resume_text|candidate_code|question_summaries|previous_prompts|system|instructions)\b[^>]*>/gi,
+      /<\s*\/?\s*(candidate_transcript|resume_text|candidate_code|question_summaries|previous_prompts|spoken_transcript|participant_chat|system|instructions)\b[^>]*>/gi,
       "[redacted_tag]"
     )
     .replace(/"""/g, "'''");
@@ -129,6 +129,58 @@ export async function withTimeoutAndRetry<T>(
   throw lastErr instanceof Error ? lastErr : new Error("AI operation failed.");
 }
 
+const DEFAULT_OVERLOAD_COOLDOWN_MS = 60_000;
+const modelCooldownUntil = new Map<string, number>();
+
+export function resetGeminiModelCooldowns(): void {
+  modelCooldownUntil.clear();
+}
+
+export function isModelOverloadedError(err: unknown): boolean {
+  const status = (err as { status?: number; code?: number })?.status ?? (err as { code?: number })?.code;
+  if (status === 503) return true;
+  const msg = err instanceof Error ? err.message : String(err || "");
+  return /\b503\b|UNAVAILABLE|high demand|overload/i.test(msg);
+}
+
+export function formatGeminiErrorSummary(err: unknown, maxLen = 200): string {
+  const raw = err instanceof Error ? err.message : String(err || "Unknown error");
+  const trimmed = raw.trim();
+  const status = (err as { status?: number; code?: number })?.status ?? (err as { code?: number })?.code;
+
+  let extractedCode: number | string | undefined = typeof status === "number" ? status : undefined;
+  let extractedMessage: string | undefined;
+
+  if (trimmed.startsWith("{")) {
+    try {
+      const parsed = JSON.parse(trimmed) as {
+        error?: { code?: number | string; message?: string; status?: string };
+        message?: string;
+      };
+      if (parsed?.error) {
+        extractedCode = parsed.error.code ?? parsed.error.status ?? extractedCode;
+        extractedMessage = parsed.error.message;
+      } else if (parsed?.message) {
+        extractedMessage = parsed.message;
+      }
+    } catch {
+      const codeMatch = trimmed.match(/"code"\s*:\s*(\d{3})/);
+      const msgMatch = trimmed.match(/"message"\s*:\s*"([^"]+)"/);
+      if (codeMatch) extractedCode = codeMatch[1];
+      if (msgMatch) extractedMessage = msgMatch[1];
+    }
+  }
+
+  const base = extractedMessage
+    ? extractedCode
+      ? `${extractedCode}: ${extractedMessage}`
+      : extractedMessage
+    : trimmed.replace(/\s+/g, " ");
+
+  if (base.length <= maxLen) return base;
+  return `${base.slice(0, maxLen - 3).trimEnd()}...`;
+}
+
 export interface GenerateContentFallbackOptions {
   ai: GoogleGenAI;
   primaryModel: string;
@@ -140,6 +192,7 @@ export interface GenerateContentFallbackOptions {
   fallbackTimeoutMs?: number;
   primaryRetries?: number;
   fallbackRetries?: number;
+  overloadCooldownMs?: number;
 }
 
 export async function generateContentWithFallback(
@@ -155,6 +208,7 @@ export async function generateContentWithFallback(
     fallbackTimeoutMs = 20_000,
     primaryRetries = 0,
     fallbackRetries = 1,
+    overloadCooldownMs = DEFAULT_OVERLOAD_COOLDOWN_MS,
   } = options;
 
   const fallback =
@@ -163,54 +217,50 @@ export async function generateContentWithFallback(
       : (options.fallbackModel || "").trim();
   const hasFallback = Boolean(fallback) && fallback !== primaryModel;
 
-  const primaryConfig = {
-    ...config,
-    ...(thinkingLevel ? getThinkingConfigForModel(primaryModel, thinkingLevel) : {}),
-  };
-
-  try {
-    return await withTimeoutAndRetry(
+  const invokeModel = (model: string, timeoutMs: number, maxRetries: number) => {
+    const modelConfig = {
+      ...config,
+      ...(thinkingLevel ? getThinkingConfigForModel(model, thinkingLevel) : {}),
+    };
+    return withTimeoutAndRetry(
       (signal) =>
         ai.models.generateContent({
-          model: primaryModel,
+          model,
           contents: contents as never,
           config: {
-            ...primaryConfig,
+            ...modelConfig,
             abortSignal: signal,
           } as never,
         }),
-      {
-        timeoutMs: primaryTimeoutMs,
-        maxRetries: hasFallback ? primaryRetries : Math.max(1, primaryRetries),
-      }
+      { timeoutMs, maxRetries }
+    );
+  };
+
+  const cooldownExpiry = modelCooldownUntil.get(primaryModel) ?? 0;
+  if (hasFallback && cooldownExpiry > Date.now()) {
+    return await invokeModel(fallback, fallbackTimeoutMs, fallbackRetries);
+  }
+  if (cooldownExpiry > 0) {
+    modelCooldownUntil.delete(primaryModel);
+  }
+
+  try {
+    return await invokeModel(
+      primaryModel,
+      primaryTimeoutMs,
+      hasFallback ? primaryRetries : Math.max(1, primaryRetries)
     );
   } catch (err) {
     if (!hasFallback || !isTransientGeminiError(err)) {
       throw err;
     }
-    const reason = err instanceof Error ? err.message : String(err);
-    console.warn(
-      `Gemini primary model "${primaryModel}" transient failure (${reason.slice(0, 140)}); falling back to "${fallback}".`
+    if (isModelOverloadedError(err) && overloadCooldownMs > 0) {
+      modelCooldownUntil.set(primaryModel, Date.now() + overloadCooldownMs);
+    }
+    console.info(
+      `Gemini primary model "${primaryModel}" temporarily unavailable (${formatGeminiErrorSummary(err)}); using fallback "${fallback}".`
     );
-    const fallbackConfig = {
-      ...config,
-      ...(thinkingLevel ? getThinkingConfigForModel(fallback, thinkingLevel) : {}),
-    };
-    return await withTimeoutAndRetry(
-      (signal) =>
-        ai.models.generateContent({
-          model: fallback,
-          contents: contents as never,
-          config: {
-            ...fallbackConfig,
-            abortSignal: signal,
-          } as never,
-        }),
-      {
-        timeoutMs: fallbackTimeoutMs,
-        maxRetries: fallbackRetries,
-      }
-    );
+    return await invokeModel(fallback, fallbackTimeoutMs, fallbackRetries);
   }
 }
 

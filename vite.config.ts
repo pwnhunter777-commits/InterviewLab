@@ -13,7 +13,7 @@ export default defineConfig(() => {
       VitePWA({
         registerType: 'prompt',
         includeAssets: [
-          'icon.svg',
+          'assets/aistudio/InterviewLab_Logo_with_Graduate_Chat_Icon_ff5eaa71.png',
           'apple-touch-icon.png',
           'pwa-192x192.png',
           'pwa-512x512.png',
@@ -25,8 +25,8 @@ export default defineConfig(() => {
           short_name: 'InterviewLab',
           description:
             'AI-Based Mock Interview System with live webcam and audio analysis, speech transcription, and rubric scoring.',
-          theme_color: '#1F6F4A',
-          background_color: '#F7F5EF',
+          theme_color: '#123991',
+          background_color: '#F3F6FC',
           display: 'standalone',
           start_url: '/',
           scope: '/',

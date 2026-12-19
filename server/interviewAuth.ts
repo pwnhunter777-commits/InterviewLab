@@ -3,10 +3,11 @@ import { NextFunction, Request, Response } from "express";
 export interface AuthedRequest extends Request {
   authUid?: string;
   isLocalUser?: boolean;
+  emailVerified?: boolean;
 }
 
 export interface TokenVerifier {
-  verifyIdToken: (idToken: string) => Promise<{ uid: string }>;
+  verifyIdToken: (idToken: string) => Promise<{ uid: string; email_verified?: boolean }>;
 }
 
 export function extractBearerToken(authHeader: string | undefined): string | null {
@@ -66,6 +67,7 @@ export function createRequireFirebaseAuth(options: {
         }
         req.authUid = decoded.uid;
         req.isLocalUser = false;
+        req.emailVerified = decoded.email_verified === true;
         return next();
       } catch (err) {
         const mapped = mapFirebaseTokenError(err);

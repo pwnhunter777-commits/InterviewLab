@@ -568,7 +568,7 @@ export const InterviewSetupView: React.FC<InterviewSetupViewProps> = ({
                         onClick={() => setDifficultyTier(tier)}
                         className={`px-2.5 py-2 min-h-[38px] text-xs font-medium rounded-lg border transition-colors cursor-pointer ${
                           difficultyTier === tier
-                            ? 'bg-accent text-on-accent border-accent'
+                            ? 'btn-brand-primary border-transparent'
                             : 'bg-canvas text-ink border-line hover:border-accent/50'
                         }`}
                       >
@@ -587,7 +587,7 @@ export const InterviewSetupView: React.FC<InterviewSetupViewProps> = ({
                         onClick={() => setTargetDurationMin(mins)}
                         className={`px-2 py-2 min-h-[38px] text-xs font-mono tabular-nums font-medium rounded-lg border transition-colors cursor-pointer ${
                           targetDurationMin === mins
-                            ? 'bg-accent text-on-accent border-accent'
+                            ? 'btn-brand-primary border-transparent'
                             : 'bg-canvas text-ink border-line hover:border-accent/50'
                         }`}
                       >
@@ -627,7 +627,7 @@ export const InterviewSetupView: React.FC<InterviewSetupViewProps> = ({
                         onClick={() => handleSelectCompanyPack(comp)}
                         className={`text-left p-2.5 rounded-lg border transition-colors cursor-pointer ${
                           active
-                            ? 'bg-accent text-on-accent border-accent'
+                            ? 'btn-brand-primary border-transparent'
                             : 'bg-canvas text-ink border-line hover:border-accent/50'
                         }`}
                       >
@@ -684,7 +684,7 @@ export const InterviewSetupView: React.FC<InterviewSetupViewProps> = ({
                         title={pack.description}
                         className={`px-3 py-2 min-h-[38px] text-xs font-medium rounded-lg border transition-colors cursor-pointer ${
                           active
-                            ? 'bg-accent text-on-accent border-accent'
+                            ? 'btn-brand-primary border-transparent'
                             : 'bg-canvas text-ink border-line hover:border-accent/50'
                         }`}
                       >
@@ -795,7 +795,7 @@ export const InterviewSetupView: React.FC<InterviewSetupViewProps> = ({
                           type="button"
                           onClick={onGoogleSignIn}
                           disabled={signingIn}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-on-accent bg-accent rounded-lg hover:opacity-90 disabled:opacity-60 cursor-pointer shrink-0"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold btn-brand-primary rounded-lg hover:opacity-90 disabled:opacity-60 cursor-pointer shrink-0"
                         >
                           <LogIn className="w-3.5 h-3.5" />
                           <span>{signingIn ? 'Signing in...' : 'Sign in with Google'}</span>
@@ -930,7 +930,7 @@ export const InterviewSetupView: React.FC<InterviewSetupViewProps> = ({
                 </div>
                 <div className="w-full h-2 bg-canvas border border-line rounded-full overflow-hidden">
                   <div
-                    className="h-full bg-accent transition-all duration-75 rounded-full"
+                    className="h-full bg-brand-bar transition-all duration-75 rounded-full"
                     style={{ width: `${micLevel}%` }}
                   />
                 </div>
@@ -1067,7 +1067,7 @@ export const InterviewSetupView: React.FC<InterviewSetupViewProps> = ({
                 <button
                   type="button"
                   onClick={() => handleLaunch()}
-                  className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 min-h-[44px] text-sm font-semibold text-on-accent bg-accent rounded-lg hover:opacity-90 transition-colors cursor-pointer"
+                  className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 min-h-[44px] text-sm font-semibold btn-brand-primary rounded-lg hover:opacity-90 transition-colors cursor-pointer"
                 >
                   <Play className="w-4 h-4" />
                   <span>Begin Live Interview</span>

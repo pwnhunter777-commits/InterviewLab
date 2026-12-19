@@ -122,10 +122,7 @@ export const ReadinessGamificationView: React.FC<ReadinessGamificationViewProps>
       <section className="bg-surface border border-line rounded-xl p-6 space-y-5">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-line pb-5">
           <div>
-            <p className="text-xs font-medium text-accent">
-              {readiness.tierLabel}, {profile.targetRole}
-            </p>
-            <h2 className="text-lg font-bold text-ink mt-0.5">
+            <h2 className="text-lg font-bold text-ink">
               Placement Readiness Score
             </h2>
           </div>
@@ -167,12 +164,6 @@ export const ReadinessGamificationView: React.FC<ReadinessGamificationViewProps>
           ))}
         </div>
 
-        <div className="p-3.5 rounded-lg bg-canvas border border-line text-[11px] text-muted space-y-1">
-          <p>
-            <strong className="text-ink">Formula:</strong>{' '}
-            {readiness.formulaSummary}
-          </p>
-        </div>
       </section>
 
       {/* XP, Level, Weekly Goal & Daily Challenge */}
@@ -199,7 +190,7 @@ export const ReadinessGamificationView: React.FC<ReadinessGamificationViewProps>
               </div>
               <div className="w-full h-2.5 bg-surface border border-line rounded-full overflow-hidden">
                 <div
-                  className="h-full bg-accent rounded-full transition-all duration-300"
+                  className="h-full bg-brand-bar rounded-full transition-all duration-300"
                   style={{
                     width: `${Math.min(100, Math.round((xpInfo.currentLevelXp / Math.max(1, xpInfo.nextLevelXp)) * 100))}%`,
                   }}
@@ -218,7 +209,7 @@ export const ReadinessGamificationView: React.FC<ReadinessGamificationViewProps>
               </div>
               <div className="w-full h-2.5 bg-surface border border-line rounded-full overflow-hidden">
                 <div
-                  className="h-full bg-accent rounded-full transition-all duration-300"
+                  className="h-full bg-brand-bar rounded-full transition-all duration-300"
                   style={{
                     width: `${Math.min(100, Math.round((weeklyCompletedCount / Math.max(1, weeklyGoal)) * 100))}%`,
                   }}
@@ -231,9 +222,6 @@ export const ReadinessGamificationView: React.FC<ReadinessGamificationViewProps>
         <div className="lg:col-span-6 bg-surface border border-line rounded-xl p-6 flex flex-col justify-between gap-4">
           <div className="space-y-2">
             <div className="flex items-center justify-between gap-3">
-              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-accent">
-                Today&apos;s Daily Challenge
-              </span>
               <span className="text-xs font-mono font-semibold text-accent">
                 +{dailyChallenge.xpBonus} XP Bonus
               </span>
@@ -241,16 +229,13 @@ export const ReadinessGamificationView: React.FC<ReadinessGamificationViewProps>
             <h2 className="text-base font-bold text-ink">
               {dailyChallenge.title}
             </h2>
-            <p className="text-xs text-muted leading-relaxed">
-              {dailyChallenge.description}
-            </p>
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-line">
             <button
               type="button"
               onClick={() => onNavigate(dailyChallenge.targetRoute)}
-              className="px-4 py-2 min-h-[38px] text-xs font-semibold text-on-accent bg-accent rounded-lg hover:opacity-90 cursor-pointer"
+              className="px-4 py-2 min-h-[38px] text-xs font-semibold btn-brand-primary rounded-lg hover:opacity-90 cursor-pointer"
             >
               {dailyChallenge.ctaLabel}
             </button>

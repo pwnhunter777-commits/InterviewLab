@@ -3,7 +3,6 @@ import {
   AlertCircle,
   CheckCircle2,
   FileText,
-  Lightbulb,
   Loader2,
   LogIn,
   Play,
@@ -39,21 +38,20 @@ export const ResumeUploadPanel: React.FC<ResumeUploadPanelProps> = ({
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [uploading, setUploading] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [authRequired, setAuthRequired] = useState(false);
 
   useEffect(() => {
     if (isFirebaseAuthenticated) {
       setAuthRequired(false);
-      setError((prev) => (prev && /sign in with google|authentication required/i.test(prev) ? null : prev));
+      setError((prev) =>
+        prev && /sign in with google|authentication required/i.test(prev) ? null : prev
+      );
     }
   }, [isFirebaseAuthenticated]);
 
-  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = '';
-    if (!file) return;
-
+  const processFile = async (file: File) => {
     setError(null);
     setAuthRequired(false);
     setUploading(true);
@@ -68,6 +66,22 @@ export const ResumeUploadPanel: React.FC<ResumeUploadPanelProps> = ({
     } finally {
       setUploading(false);
     }
+  };
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    await processFile(file);
+  };
+
+  const handleDrop = async (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    setIsDragging(false);
+    if (uploading || deleting) return;
+    const file = e.dataTransfer.files?.[0];
+    if (!file) return;
+    await processFile(file);
   };
 
   const handleDelete = async () => {
@@ -89,14 +103,29 @@ export const ResumeUploadPanel: React.FC<ResumeUploadPanelProps> = ({
       ? Math.max(0, Math.min(100, Math.round(compatibility.score)))
       : null;
 
+  const hasSkillsSection =
+    Boolean(resumeSummary?.skills.length) ||
+    Boolean(resumeSummary?.missingSkills && resumeSummary.missingSkills.length > 0);
+  const hasStrengthsOrGaps =
+    !compact &&
+    Boolean(resumeSummary?.strengths?.length || resumeSummary?.weaknesses?.length);
+
   return (
-    <div className="border border-line rounded-xl p-4 bg-canvas space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2.5">
-        <div className="flex items-center gap-2">
-          <FileText className="w-4 h-4 text-accent shrink-0" />
-          <span className="text-xs font-semibold text-ink">
-            Resume Analyzer &amp; Context (PDF, max 5 MB)
-          </span>
+    <div className="rounded-xl border border-line bg-canvas/70 overflow-hidden">
+      {/* Header Band */}
+      <div className="bg-brand-soft border-b border-line px-5 py-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="w-9 h-9 rounded-lg bg-brand-gradient text-white flex items-center justify-center shrink-0">
+            <FileText className="w-4 h-4" />
+          </div>
+          <div className="min-w-0">
+            <h3 className="text-sm font-semibold text-ink truncate">
+              Resume Analyzer &amp; Context
+            </h3>
+            <p className="text-xs text-muted">
+              PDF <span aria-hidden="true">·</span> Max 5 MB
+            </p>
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -111,17 +140,17 @@ export const ResumeUploadPanel: React.FC<ResumeUploadPanelProps> = ({
             type="button"
             disabled={uploading || deleting}
             onClick={() => inputRef.current?.click()}
-            className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[38px] text-xs font-medium text-ink bg-surface border border-line rounded-lg hover:bg-canvas disabled:opacity-50 cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2 min-h-[40px] text-xs font-semibold btn-brand-secondary rounded-lg disabled:opacity-50 cursor-pointer"
           >
             {uploading ? (
               <>
                 <Loader2 className="w-3.5 h-3.5 animate-spin text-accent" />
-                <span>Analyzing PDF...</span>
+                <span>Analyzing...</span>
               </>
             ) : (
               <>
                 <Upload className="w-3.5 h-3.5 text-accent" />
-                <span>{resumeSummary ? 'Replace PDF' : 'Upload Resume PDF'}</span>
+                <span>{resumeSummary ? 'Replace PDF' : 'Upload PDF'}</span>
               </>
             )}
           </button>
@@ -131,7 +160,8 @@ export const ResumeUploadPanel: React.FC<ResumeUploadPanelProps> = ({
               type="button"
               disabled={uploading || deleting}
               onClick={handleDelete}
-              className="inline-flex items-center gap-1 px-2.5 py-2 min-h-[38px] text-xs font-medium text-ink bg-surface border border-line rounded-lg hover:bg-canvas disabled:opacity-50 cursor-pointer"
+              aria-label="Delete resume summary"
+              className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[40px] text-xs font-medium text-muted hover:text-ink hover:bg-surface border border-transparent hover:border-line rounded-lg transition-colors disabled:opacity-50 cursor-pointer"
             >
               <Trash2 className="w-3.5 h-3.5" />
               <span>Delete</span>
@@ -140,193 +170,248 @@ export const ResumeUploadPanel: React.FC<ResumeUploadPanelProps> = ({
         </div>
       </div>
 
-      {!compact && (
-        <p className="text-[11px] text-muted leading-relaxed">
-          Evaluates skills, project depth, missing competencies, and compatibility for{' '}
-          <span className="text-ink font-medium">{targetRole || 'your target role'}</span>. Raw PDF files are discarded right after analysis.
-        </p>
-      )}
-
-      {!isFirebaseAuthenticated && !error && (
-        <div className="p-2.5 rounded-lg bg-accent/10 border border-accent/40 text-xs text-ink flex flex-wrap items-center justify-between gap-2.5">
-          <span>Google Sign-In is required to analyze resume PDFs with Gemini AI.</span>
-          {onGoogleSignIn && (
-            <button
-              type="button"
-              onClick={onGoogleSignIn}
-              disabled={signingIn}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-on-accent bg-accent rounded-lg hover:opacity-90 disabled:opacity-60 cursor-pointer shrink-0"
-            >
-              <LogIn className="w-3.5 h-3.5" />
-              <span>{signingIn ? 'Signing in...' : 'Sign in with Google'}</span>
-            </button>
-          )}
-        </div>
-      )}
-
-      {error && (
-        <div className="p-2.5 rounded-lg bg-surface border border-line text-xs text-ink flex flex-wrap items-center justify-between gap-2.5">
-          <span>{error}</span>
-          {(authRequired || !isFirebaseAuthenticated) && onGoogleSignIn && (
-            <button
-              type="button"
-              onClick={onGoogleSignIn}
-              disabled={signingIn}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-on-accent bg-accent rounded-lg hover:opacity-90 disabled:opacity-60 cursor-pointer shrink-0"
-            >
-              <LogIn className="w-3.5 h-3.5" />
-              <span>{signingIn ? 'Signing in...' : 'Sign in with Google'}</span>
-            </button>
-          )}
-        </div>
-      )}
-
-      {resumeSummary && (
-        <div className="bg-surface border border-line rounded-lg p-3.5 space-y-3 text-xs">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-muted">
-            <span className="font-medium text-ink truncate">
-              {resumeSummary.fileName || 'Analyzed Resume'}
-            </span>
-            <span className="tabular-nums font-mono text-[11px]">
-              {resumeSummary.skills.length} skills, {resumeSummary.projects.length} projects
-            </span>
-          </div>
-
-          {compatScore !== null && (
-            <div className="p-3 rounded-lg bg-canvas border border-line space-y-1.5">
-              <div className="flex items-center justify-between gap-2">
-                <span className="font-semibold text-ink">
-                  Role Match
-                  {resumeSummary.targetRoleEvaluated ? ` (${resumeSummary.targetRoleEvaluated})` : ''}
-                </span>
-                <span
-                  className={`font-mono font-bold tabular-nums ${
-                    compatScore >= 75
-                      ? 'text-accent'
-                      : compatScore >= 50
-                      ? 'text-ink'
-                      : 'text-muted'
-                  }`}
-                >
-                  {compatScore} / 100
-                </span>
-              </div>
-              <div className="w-full h-1.5 bg-surface border border-line rounded-full overflow-hidden">
-                <div
-                  className={`h-full rounded-full transition-all ${
-                    compatScore >= 75
-                      ? 'bg-accent'
-                      : compatScore >= 50
-                      ? 'bg-accent/70'
-                      : 'bg-muted'
-                  }`}
-                  style={{ width: `${compatScore}%` }}
-                />
-              </div>
-              {compatibility?.summary && (
-                <p className="text-[11px] text-muted leading-relaxed pt-0.5">
-                  {compatibility.summary}
-                </p>
-              )}
-            </div>
-          )}
-
-          {resumeSummary.skills.length > 0 && (
-            <p className="text-muted leading-relaxed">
-              <span className="font-semibold text-ink">Detected Skills: </span>
-              {resumeSummary.skills.slice(0, compact ? 10 : 20).join(', ')}
-            </p>
-          )}
-
-          {resumeSummary.missingSkills && resumeSummary.missingSkills.length > 0 && (
-            <p className="text-muted leading-relaxed">
-              <span className="font-semibold text-ink">Missing / Gap Skills: </span>
-              {resumeSummary.missingSkills.slice(0, compact ? 6 : 12).join(', ')}
-            </p>
-          )}
-
-          {!compact && resumeSummary.projects.length > 0 && (
-            <div className="space-y-1">
-              <p className="font-semibold text-ink">Projects:</p>
-              <ul className="space-y-1 text-muted">
-                {resumeSummary.projects.map((p, i) => (
-                  <li key={i}>
-                    <span className="font-medium text-ink">{p.name}</span>
-                    {p.techStack.length > 0 ? ` (${p.techStack.slice(0, 4).join(', ')})` : ''}
-                    {p.summary ? ` — ${p.summary}` : ''}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-
-          {!compact && (resumeSummary.strengths?.length || resumeSummary.weaknesses?.length) ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-              {resumeSummary.strengths && resumeSummary.strengths.length > 0 && (
-                <div className="space-y-1">
-                  <p className="flex items-center gap-1.5 font-semibold text-accent">
-                    <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
-                    Resume Strengths
-                  </p>
-                  <ul className="space-y-1 text-[11px] text-muted">
-                    {resumeSummary.strengths.map((s, idx) => (
-                      <li key={idx}>{s}</li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-
-              {resumeSummary.weaknesses && resumeSummary.weaknesses.length > 0 && (
-                <div className="space-y-1">
-                  <p className="flex items-center gap-1.5 font-semibold text-ink">
-                    <AlertCircle className="w-3.5 h-3.5 shrink-0 text-accent" />
-                    Gaps to Address
-                  </p>
-                  <ul className="space-y-1 text-[11px] text-muted">
-                    {resumeSummary.weaknesses.map((w, idx) => (
-                      <li key={idx}>{w}</li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-            </div>
-          ) : null}
-
-          {resumeSummary.suggestedFocusAreas.length > 0 && (
-            <p className="text-muted">
-              <span className="font-semibold text-ink">Suggested Focus: </span>
-              {resumeSummary.suggestedFocusAreas.slice(0, 5).join(', ')}
-            </p>
-          )}
-
-          {!compact && resumeSummary.improvementSuggestions && resumeSummary.improvementSuggestions.length > 0 && (
-            <div className="p-2.5 rounded-lg bg-canvas border border-line space-y-1">
-              <p className="flex items-center gap-1.5 font-semibold text-accent">
-                <Lightbulb className="w-3.5 h-3.5 shrink-0" />
-                Improvement Recommendations
-              </p>
-              <ul className="space-y-1 text-[11px] text-muted">
-                {resumeSummary.improvementSuggestions.map((tip, idx) => (
-                  <li key={idx}>{tip}</li>
-                ))}
-              </ul>
-            </div>
-          )}
-
-          {onPracticeResumeDeepDive && (
-            <div className="pt-1">
+      {/* Body */}
+      <div className="p-5 space-y-5">
+        {!isFirebaseAuthenticated && !error && (
+          <div className="p-3.5 rounded-lg bg-brand-soft border border-accent/30 text-xs text-ink flex flex-wrap items-center justify-between gap-3">
+            <span>Google Sign-In is required to analyze resume PDFs.</span>
+            {onGoogleSignIn && (
               <button
                 type="button"
-                onClick={onPracticeResumeDeepDive}
-                className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[38px] text-xs font-semibold text-on-accent bg-accent rounded-lg hover:opacity-90 cursor-pointer"
+                onClick={onGoogleSignIn}
+                disabled={signingIn}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[38px] text-xs font-semibold btn-brand-primary rounded-lg disabled:opacity-60 cursor-pointer shrink-0"
               >
-                <Play className="w-3.5 h-3.5" />
-                Practice Resume Deep-Dive Questions
+                <LogIn className="w-3.5 h-3.5" />
+                <span>{signingIn ? 'Signing in...' : 'Sign in with Google'}</span>
               </button>
+            )}
+          </div>
+        )}
+
+        {error && (
+          <div className="p-3.5 rounded-lg bg-surface border border-line text-xs text-ink flex flex-wrap items-center justify-between gap-3">
+            <span className="leading-relaxed">{error}</span>
+            {(authRequired || !isFirebaseAuthenticated) && onGoogleSignIn && (
+              <button
+                type="button"
+                onClick={onGoogleSignIn}
+                disabled={signingIn}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[38px] text-xs font-semibold btn-brand-primary rounded-lg disabled:opacity-60 cursor-pointer shrink-0"
+              >
+                <LogIn className="w-3.5 h-3.5" />
+                <span>{signingIn ? 'Signing in...' : 'Sign in with Google'}</span>
+              </button>
+            )}
+          </div>
+        )}
+
+        {!resumeSummary ? (
+          <div
+            role="button"
+            tabIndex={0}
+            aria-label="Upload resume PDF by clicking or dropping a file"
+            onClick={() => {
+              if (!uploading && !deleting) inputRef.current?.click();
+            }}
+            onKeyDown={(e) => {
+              if ((e.key === 'Enter' || e.key === ' ') && !uploading && !deleting) {
+                e.preventDefault();
+                inputRef.current?.click();
+              }
+            }}
+            onDragOver={(e) => {
+              e.preventDefault();
+              if (!uploading && !deleting) setIsDragging(true);
+            }}
+            onDragLeave={() => setIsDragging(false)}
+            onDrop={handleDrop}
+            className={`rounded-xl border border-dashed px-6 py-8 text-center transition-colors cursor-pointer ${
+              isDragging
+                ? 'border-brand-purple bg-brand-soft'
+                : 'border-line bg-surface/60 hover:border-accent hover:bg-surface'
+            }`}
+          >
+            {uploading ? (
+              <div className="flex flex-col items-center gap-2.5">
+                <Loader2 className="w-6 h-6 animate-spin text-accent" />
+                <p className="text-sm font-semibold text-ink">Analyzing your resume...</p>
+              </div>
+            ) : (
+              <div className="flex flex-col items-center gap-2">
+                <div className="w-10 h-10 rounded-lg bg-brand-soft flex items-center justify-center text-accent">
+                  <Upload className="w-4 h-4" />
+                </div>
+                <p className="text-sm font-semibold text-ink">
+                  Drop your resume PDF here, or browse
+                </p>
+                <p className="text-xs text-muted">
+                  Supports standard PDF files up to 5 MB
+                </p>
+              </div>
+            )}
+          </div>
+        ) : (
+          <div className="divide-y divide-line">
+            {/* Resume Identity & Role Match */}
+            <div className="pb-5 space-y-4">
+              <div className="flex flex-wrap items-end justify-between gap-4">
+                <div className="min-w-0 space-y-1">
+                  <p className="text-sm font-semibold text-ink truncate">
+                    {resumeSummary.fileName || 'Analyzed Resume'}
+                  </p>
+                  <p className="text-xs text-muted tabular-nums">
+                    {resumeSummary.skills.length} skills
+                    <span className="mx-1.5" aria-hidden="true">·</span>
+                    {resumeSummary.projects.length} projects
+                    {resumeSummary.targetRoleEvaluated && (
+                      <>
+                        <span className="mx-1.5" aria-hidden="true">·</span>
+                        {resumeSummary.targetRoleEvaluated}
+                      </>
+                    )}
+                  </p>
+                </div>
+
+                {compatScore !== null && (
+                  <div className="text-right shrink-0">
+                    <p className="text-xs text-muted">Role Match</p>
+                    <p className="font-mono tabular-nums text-2xl font-bold leading-none mt-1">
+                      <span className="text-brand-gradient">{compatScore}</span>
+                      <span className="text-xs font-medium text-muted"> / 100</span>
+                    </p>
+                  </div>
+                )}
+              </div>
+
+              {compatScore !== null && (
+                <div className="space-y-2.5">
+                  <div className="w-full h-2 bg-line/80 rounded-full overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-brand-bar transition-all duration-300"
+                      style={{ width: `${compatScore}%` }}
+                    />
+                  </div>
+                  {compatibility?.summary && (
+                    <p className="text-xs text-muted leading-relaxed">
+                      {compatibility.summary}
+                    </p>
+                  )}
+                </div>
+              )}
             </div>
-          )}
-        </div>
-      )}
+
+            {/* Skills Comparison */}
+            {hasSkillsSection && (
+              <div className="py-5 grid grid-cols-1 sm:grid-cols-2 gap-5">
+                {resumeSummary.skills.length > 0 && (
+                  <div className="space-y-1.5">
+                    <div className="flex items-baseline justify-between gap-2">
+                      <p className="text-xs font-semibold text-ink">Detected Skills</p>
+                      <span className="text-xs font-mono tabular-nums text-muted">
+                        {resumeSummary.skills.length}
+                      </span>
+                    </div>
+                    <p className="text-xs text-muted leading-relaxed">
+                      {resumeSummary.skills.slice(0, compact ? 10 : 20).join(', ')}
+                    </p>
+                  </div>
+                )}
+
+                {resumeSummary.missingSkills && resumeSummary.missingSkills.length > 0 && (
+                  <div className="space-y-1.5">
+                    <div className="flex items-baseline justify-between gap-2">
+                      <p className="text-xs font-semibold text-ink">Missing / Gap Skills</p>
+                      <span className="text-xs font-mono tabular-nums text-muted">
+                        {resumeSummary.missingSkills.length}
+                      </span>
+                    </div>
+                    <p className="text-xs text-muted leading-relaxed">
+                      {resumeSummary.missingSkills.slice(0, compact ? 6 : 12).join(', ')}
+                    </p>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Projects */}
+            {!compact && resumeSummary.projects.length > 0 && (
+              <div className="py-5 space-y-3">
+                <div className="flex items-baseline justify-between gap-2">
+                  <p className="text-xs font-semibold text-ink">Projects</p>
+                  <span className="text-xs font-mono tabular-nums text-muted">
+                    {resumeSummary.projects.length}
+                  </span>
+                </div>
+                <ul className="divide-y divide-line/60">
+                  {resumeSummary.projects.map((p, i) => (
+                    <li key={i} className="py-2.5 first:pt-0 last:pb-0 space-y-0.5">
+                      <p className="text-xs text-ink leading-snug">
+                        <span className="font-semibold">{p.name}</span>
+                        {p.techStack.length > 0 && (
+                          <span className="text-muted">
+                            <span className="mx-1.5" aria-hidden="true">·</span>
+                            {p.techStack.slice(0, 4).join(', ')}
+                          </span>
+                        )}
+                      </p>
+                      {p.summary && (
+                        <p className="text-xs text-muted leading-relaxed">{p.summary}</p>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {/* Strengths & Gaps */}
+            {hasStrengthsOrGaps && (
+              <div className="py-5 grid grid-cols-1 sm:grid-cols-2 gap-5">
+                {resumeSummary.strengths && resumeSummary.strengths.length > 0 && (
+                  <div className="space-y-2">
+                    <p className="flex items-center gap-1.5 text-xs font-semibold text-accent">
+                      <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                      <span>Resume Strengths</span>
+                    </p>
+                    <ul className="space-y-1.5 text-xs text-muted leading-relaxed">
+                      {resumeSummary.strengths.map((s, idx) => (
+                        <li key={idx}>{s}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                {resumeSummary.weaknesses && resumeSummary.weaknesses.length > 0 && (
+                  <div className="space-y-2">
+                    <p className="flex items-center gap-1.5 text-xs font-semibold text-ink">
+                      <AlertCircle className="w-3.5 h-3.5 shrink-0 text-accent-purple" />
+                      <span>Gaps to Address</span>
+                    </p>
+                    <ul className="space-y-1.5 text-xs text-muted leading-relaxed">
+                      {resumeSummary.weaknesses.map((w, idx) => (
+                        <li key={idx}>{w}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {onPracticeResumeDeepDive && (
+              <div className="pt-5">
+                <button
+                  type="button"
+                  onClick={onPracticeResumeDeepDive}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[42px] text-xs font-semibold btn-brand-primary rounded-lg cursor-pointer"
+                >
+                  <Play className="w-3.5 h-3.5" />
+                  <span>Practice Resume Deep-Dive Questions</span>
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
     </div>
   );
 };
